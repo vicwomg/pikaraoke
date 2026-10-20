@@ -85,3 +85,9 @@ def settings():
         keep_backups=k.keep_backups,
         backup_path=k.backup_path,
     )
+
+
+@settings_bp.route("/settings/alerts")
+def alerts_section():
+    """The Alerts card, re-fetched live when alert state changes. Host-only."""
+    return render_template("alerts_section.html")
