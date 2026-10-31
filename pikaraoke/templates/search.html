@@ -513,7 +513,8 @@
 		</div>
 		{# Only one setting left: each result row carries its own queue-or-not
 		   buttons, so no global toggle is needed. Advanced reveals the direct-URL
-		   form -- a disclosure rather than a setting, so it is a link, not a tickbox. #}
+		   form, and for admins the local-file upload -- a disclosure rather than a
+		   setting, so it is a link, not a tickbox. #}
 		<div id="search-options" class="is-flex is-flex-wrap-wrap is-align-items-center is-row-gap-1 is-column-gap-3 mb-3">
 			<label class="checkbox">
 				<input type="checkbox" class="switch" id="include-non-karaoke" name="include-non-karaoke" {% if request.cookies.get('include-non-karaoke') == 'true' %}checked{% endif %} />
@@ -557,6 +558,19 @@
 					</div>
 				</div>
 			</div>
+			{% if is_admin() %}
+			<div class="control mt-4">
+				<div class="label">
+					{# MSG: Label for the admin-only link to upload karaoke files from this device. #}
+					{% trans %}Upload from this device:{% endtrans %}
+				</div>
+				<a class="button" href="{{ url_for('upload.upload_page') }}">
+					<span class="icon"><i class="ph ph-upload-simple"></i></span>
+					{# MSG: Link to the page for uploading karaoke files from this device. #}
+					<span>{% trans %}Upload files{% endtrans %}</span>
+				</a>
+			</div>
+			{% endif %}
 		</div>
 	</div>
 
