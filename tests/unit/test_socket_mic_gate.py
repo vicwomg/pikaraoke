@@ -80,6 +80,8 @@ def make_socket_app(admin: bool):
     karaoke.sound_manager = sound_manager
     # A real int: register_watcher compares the live count against it.
     karaoke.max_phone_watchers = 3
+    karaoke.url = "http://test"
+    karaoke.network_info = {}
     app.config["KARAOKE_INSTANCE"] = karaoke
 
     socketio = SocketIO(app, async_mode="threading")
