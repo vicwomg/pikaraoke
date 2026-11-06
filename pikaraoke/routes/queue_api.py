@@ -12,6 +12,7 @@ from pikaraoke.lib.current_app import (
     broadcast_event,
     get_karaoke_instance,
     is_song_owner,
+    singer_lock_barrier,
 )
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH, normalize_name
 
@@ -176,6 +177,15 @@ def _do_enqueue(song: str, user: str) -> Response | tuple[Response, int]:
         # MSG: Error when queueing under a name the host merged into another. %(name)s is the surviving name.
         message = _("This name was merged into %(name)s. Set your name to continue.", name=survivor)
         return jsonify({"song": user, "success": [False, message]})
+    barrier = singer_lock_barrier(k, user)
+    if barrier == "locked":
+        # MSG: Error when queueing under a password-protected name without being logged in to it.
+        message = _("This name is protected. Enter its password to continue.")
+        return jsonify({"song": user, "success": [False, message], "auth_required": True})
+    if barrier == "unprotected":
+        # MSG: Error when queueing under a name that needs a password set first (enforcement on).
+        message = _("This name needs a password. Set one to continue.")
+        return jsonify({"song": user, "success": [False, message], "auth_required": True})
     semitones = k.singer_manager.get_saved_key(user, song)
     rc = k.queue_manager.enqueue(song, user, semitones=semitones)
     broadcast_event("queue_update")

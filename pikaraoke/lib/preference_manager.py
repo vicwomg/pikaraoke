@@ -44,6 +44,7 @@ class PreferenceManager:
         "limit_user_songs_by": 0,
         "enable_fair_queue": False,
         "cdg_pixel_scaling": False,
+        "require_singer_password": False,
         "avsync": 0,
         "cdg_background": False,
         "browse_results_per_page": 100,
