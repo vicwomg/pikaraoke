@@ -43,6 +43,7 @@ class PreferenceManager:
         "autoplay": True,
         "limit_user_songs_by": 0,
         "enable_fair_queue": False,
+        "require_singer_password": False,
         "avsync": 0,
         "browse_results_per_page": 100,
         "low_score_phrases": "",

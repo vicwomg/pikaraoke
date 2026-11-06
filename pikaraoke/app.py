@@ -275,6 +275,7 @@ def main() -> None:
         enable_mic_passthrough=args.enable_mic_passthrough,
         limit_user_songs_by=args.limit_user_songs_by,
         enable_fair_queue=args.enable_fair_queue,
+        require_singer_password=args.require_singer_password,
         avsync=float(args.avsync) if args.avsync is not None else None,
         config_file_path=args.config_file_path,
         enable_folder_browsing=args.enable_folder_browsing,
