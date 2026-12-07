@@ -19,6 +19,7 @@
 	var NP_SNAP_THRESHOLD = 2;
 	// Bar nodes, cached so the per-second ticks don't re-query them.
 	var npFill, npBar, npElapsed, npRemaining;
+	var ratingPlaybackId = null;
 
 	// The heading a newcomer (or anyone on the idle lobby) sees; otherwise the
 	// heading is the playback state. Held here so joining can switch it without
@@ -75,6 +76,12 @@
 	// test on the payload: a song playing, a song cued but not started, or nothing.
 	function handleNowPlaying(np) {
 		var playing = !!np.now_playing;
+		ratingPlaybackId = np.playback_id || null;
+		$("#splash-sound-controls").toggle(playing);
+		if (document.getElementById("audience-rating")) {
+			$("#audience-rating").toggle(playing);
+			if (playing) refreshAudienceRatings();
+		}
 		var pending = !playing && !!np.up_next;
 		var idle = !playing && !np.up_next;
 		// Autoplay's ~2s gap between songs: a song is cued and arriving on its own.
@@ -133,7 +140,7 @@
 		// One control set fills the slot. Through the autoplay gap the transport
 		// stays mounted but inert (dimmed, non-interactive) so the box holds its
 		// height and does not flash as the song changes.
-		$("#focus-playing").toggle(playing || gap).toggleClass("is-inert", gap);
+		$("#focus-playing").toggleClass("is-inert", gap);
 		$("#focus-pending").toggle(manualWait);
 
 		// The ways-in: shown only on the idle screen, so a guest has somewhere to go.
@@ -308,6 +315,29 @@
 			$.post(window.pikaraokeConfig.basePath + "/api/vol_down");
 		});
 
+		$("#sound-applause").click(function () {
+			$.post(window.pikaraokeConfig.basePath + "/api/sound/applause");
+		});
+		$("#sound-cheer").click(function () {
+			$.post(window.pikaraokeConfig.basePath + "/api/sound/cheer");
+		});
+		$("#audience-score").on("input", function () { $("#audience-score-value").text(this.value); });
+		function refreshAudienceRatings() {
+			if (!ratingPlaybackId) return;
+			$.get(window.pikaraokeConfig.basePath + "/api/ratings/" + encodeURIComponent(ratingPlaybackId))
+				.done(function (data) { $("#audience-vote-count").text(data.count + " 人已評分"); });
+		}
+		$("#audience-submit").click(function () {
+			if (!ratingPlaybackId) return;
+			resolveSinger().done(function (name) {
+				$.ajax({
+					url: window.pikaraokeConfig.basePath + "/api/ratings/" + encodeURIComponent(ratingPlaybackId),
+					type: "POST", contentType: "application/json",
+					data: JSON.stringify({ score: Number($("#audience-score").val()), comment: $("#audience-comment").val() })
+				}).done(function () { refreshAudienceRatings(); showNotification("已送出評分", "is-success"); });
+			});
+		});
+
 		$("#restart").click(function () {
 			window.confirmAction({
 				title: window.translations.restartTitle,
@@ -359,6 +389,9 @@
 		// the bar from it between the coarser now_playing seeds.
 		window.onPageSocket("playback_position", function (position) {
 			if (npPlaying && npDuration) renderBar(position, npDuration, false);
+		});
+		window.onPageSocket("audience_ratings", function (data) {
+			if (data.playback_id === ratingPlaybackId) $("#audience-vote-count").text(data.count + " 人已評分");
 		});
 
 		document.addEventListener("visibilitychange", function () {
@@ -515,8 +548,7 @@
 	</div>
 
 	{# Playing state: the control box. #}
-	<div id="focus-playing" style="display: none">
-		{% if admin %}
+	<div id="focus-playing">
 		{# The controls sit in their own dark box; the faders toggle expands the key
 		   and mic panels within that same box. #}
 		<div class="box has-background-dark mt-3">
@@ -525,11 +557,11 @@
 				   volume group is a notch smaller. Both centred, so they stay aligned. #}
 				<span class="is-flex is-align-items-center is-size-4">
 					{# MSG: Title attribute on the button to restart the current song. #}
-					<a title="{{ _('Restart song') }}" id="restart" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-back"></i></span></a>
+					{% if admin %}<a title="{{ _('Restart song') }}" id="restart" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-back"></i></span></a>{% endif %}
 					{# MSG: Title attribute on the button to play or pause the current song. #}
 					<a title="{{ _('Play/Pause') }}" class="is-flex is-align-items-center mx-3 mx-4-tablet"><span class="icon is-text-size"><i id="pause-resume" class="ph ph-pause"></i></span></a>
 					{# MSG: Title attribute on the button to skip to the next song. #}
-					<a title="{{ _('Stop current song') }}" id="skip" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-forward"></i></span></a>
+					{% if admin %}<a title="{{ _('Stop current song') }}" id="skip" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-forward"></i></span></a>{% endif %}
 				</span>
 				<span class="is-flex is-align-items-center">
 					<span class="icon is-text-size"><i id="vol-down" class="ph ph-speaker-low"></i></span>
@@ -543,13 +575,29 @@
 						style="margin: 0 8px; width: 100px"
 					/>
 					<span class="icon is-text-size"><i id="vol-up" class="ph ph-speaker-high"></i></span>
-					{{ advanced_toggle() }}
+					{% if admin %}{{ advanced_toggle() }}{% endif %}
 				</span>
 			</div>
-
-			{{ advanced_panel() }}
+			{% if admin %}{{ advanced_panel() }}{% endif %}
 		</div>
-		{% endif %}
+	</div>
+	{% if allow_audience_rating %}
+	<div id="audience-rating" class="box mt-3" style="display:none">
+		<p class="has-text-weight-semibold mb-2">為歌唱者評分</p>
+		<div class="is-flex is-align-items-center" style="gap:.75rem">
+			<input id="audience-score" type="range" min="1" max="100" value="80" style="flex:1" aria-label="{% trans %}Score{% endtrans %}" />
+			<strong id="audience-score-value">80</strong>
+		</div>
+		<textarea id="audience-comment" class="textarea mt-2" rows="2" maxlength="240" placeholder="留下評語"></textarea>
+		<div class="is-flex is-align-items-center is-justify-content-space-between mt-2">
+			<span id="audience-vote-count" class="is-size-7 has-text-grey-light"></span>
+			<button id="audience-submit" class="button is-primary is-small">送出評分</button>
+		</div>
+	</div>
+	{% endif %}
+	<div id="splash-sound-controls" class="buttons mt-3 mb-0" style="display:none">
+		<button class="button is-small" id="sound-applause"><span class="icon"><i class="ph ph-hands-clapping"></i></span><span>掌聲</span></button>
+		<button class="button is-small" id="sound-cheer"><span class="icon"><i class="ph ph-megaphone"></i></span><span>歡呼</span></button>
 	</div>
 
 	{# Not-playing-yet state (autoplay off): Start and Skip up front, with the key

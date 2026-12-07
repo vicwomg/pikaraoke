@@ -136,6 +136,7 @@ const endSong = async (reason = null, showScore = false) => {
   const endedPlaybackId = currentPlaybackId;
   currentPlaybackId = null;
   if (showScore && !PikaraokeConfig.disableScore) {
+    PikaraokeConfig.ratingPlaybackId = endedPlaybackId;
     await startScore(withBasePath("/static/"));
   }
   // A song that started during the score screen has loaded itself into the
@@ -731,6 +732,14 @@ const setupSocketEvents = () => {
     const video = getVideoPlayer();
     video.currentTime = 0;
     if (video.paused) video.play();
+  });
+  socket.on("sound_effect", (effect) => {
+    const sound = document.getElementById(effect === "cheer" ? "crowd-applause" : "crowd-cheer");
+    if (!sound) return;
+    sound.pause();
+    sound.currentTime = 0;
+    sound.volume = 1;
+    sound.play().catch((e) => console.error("Could not play sound effect", e));
   });
   socket.on("notification", (data) => {
     const notification = data.split("::");

@@ -31,4 +31,5 @@ def home():
         mic_available=k.sound_manager.available,
         # Invites browsing on the idle screen: "Choose from N songs to sing".
         song_count=len(k.song_manager.songs),
+        allow_audience_rating=not k.disable_score,
     )

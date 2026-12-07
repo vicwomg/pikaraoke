@@ -25,6 +25,7 @@
       unsupportedBrowser: {{ _('This browser is not fully supported. You may experience streaming issues. Please use Chrome/Safari/Firefox/Edge for best results.') | tojson }},
     },
     scorePhrasesUrl: "{{ url_for('splash.get_score_phrases') }}",
+    ratingsUrl: "{{ url_for('now_playing.playback_ratings', playback_id='__PLAYBACK_ID__') }}",
   };
 </script>
 <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
@@ -193,6 +194,9 @@
 <audio id="background-music">
   <source src="" type="audio/mpeg">
 </audio>
+
+<audio id="crowd-applause" preload="auto" src="{{ url_for('static', filename='sounds/applause-h.mp3') }}"></audio>
+<audio id="crowd-cheer" preload="auto" src="{{ url_for('static', filename='sounds/applause-m.mp3') }}"></audio>
 
 <audio id="score-drums">
 	<source

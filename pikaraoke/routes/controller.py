@@ -3,6 +3,7 @@
 from flask import jsonify
 from flask_smorest import Blueprint
 
+from pikaraoke.lib.auth import public
 from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance
 
 controller_bp = Blueprint("controller", __name__)
@@ -20,6 +21,7 @@ def skip():
 
 
 @controller_bp.route("/api/pause", methods=["POST"])
+@public
 def pause():
     """Toggle pause/resume playback."""
     k = get_karaoke_instance()
@@ -66,6 +68,7 @@ def restart():
 
 
 @controller_bp.route("/api/volume/<volume>", methods=["POST"])
+@public
 def volume(volume):
     """Set the playback volume."""
     k = get_karaoke_instance()
@@ -75,6 +78,7 @@ def volume(volume):
 
 
 @controller_bp.route("/api/vol_up", methods=["POST"])
+@public
 def vol_up():
     """Increase volume by 10%."""
     k = get_karaoke_instance()
@@ -84,9 +88,20 @@ def vol_up():
 
 
 @controller_bp.route("/api/vol_down", methods=["POST"])
+@public
 def vol_down():
     """Decrease volume by 10%."""
     k = get_karaoke_instance()
     broadcast_event("volume", "down")
     k.vol_down()
+    return jsonify({"success": True})
+
+
+@controller_bp.route("/api/sound/<effect>", methods=["POST"])
+@public
+def sound_effect(effect):
+    """Play a short crowd sound on every connected splash display."""
+    if effect not in {"applause", "cheer"}:
+        return jsonify({"success": False}), 404
+    broadcast_event("sound_effect", effect)
     return jsonify({"success": True})

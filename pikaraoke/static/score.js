@@ -73,8 +73,18 @@ async function startScore(staticPath) {
   const scoreTextElement = $("#score-number-text");
   const scoreReviewElement = $("#score-review-text");
 
-  const scoreValue = getScoreValue();
+  let audience = null;
+  if (PikaraokeConfig.ratingPlaybackId) {
+    try {
+      const response = await fetch(PikaraokeConfig.ratingsUrl.replace("__PLAYBACK_ID__", encodeURIComponent(PikaraokeConfig.ratingPlaybackId)));
+      if (response.ok) audience = await response.json();
+    } catch (_e) { /* fall back to the built-in score if ratings are unavailable */ }
+  }
+  const scoreValue = audience && audience.score !== null ? audience.score : getScoreValue();
   const scoreData = getScoreData(scoreValue);
+  if (audience && audience.count > 0) {
+    scoreData.review = audience.comments.join(" · ").slice(0, 220);
+  }
 
   const drums = new Audio(staticPath + "sounds/score-drums.mp3");
   // Pre-create applause audio NOW to capture the user activation window
