@@ -7,7 +7,9 @@ PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" 
 - 📱 Instant Mobile Remote: Search and queue songs from any smartphone—just scan and sing.
 - 📺 Dedicated Player: High-performance splash screen that can be opened on any web browser for a true karaoke room feel.
 - 🌐 YouTube & Local Media: Play your own files or access more from the web.
-- 🎹 Live Pitch Shifting: Adjust the key of any song to match your vocal range.
+- 📝 Subtitle Support: Display karaoke subtitles as a current line, nearby lines, or a full transcript.
+- ⭐ Audience Scoring: Let the audience rate each performance.
+- 👏 Audience Reactions: Trigger applause and cheer sound effects for the singer.
 - 🛠️ Admin Control: Manage the queue and settings via a password-protected admin mode.
 - 📊 Session Management: Every night is recorded automatically—browse the play history, then see which songs and performers topped the charts.
 - 🎯 Hyper-accurate vocal performance scoring system: (not really, it's random. But kind of fun!)
@@ -104,6 +106,26 @@ uv tool upgrade pikaraoke
 ```
 
 ## Docker instructions
+
+The Docker files are included in this repository, but Docker does not start automatically when you clone it. The Compose file is an example under `build_scripts/docker/` and is named `docker-compose.yml.example`, so copy it to the repository root as `docker-compose.yml` before running Compose.
+
+From the repository root, run:
+
+```sh
+cp build_scripts/docker/docker-compose.yml.example docker-compose.yml
+```
+
+Edit `docker-compose.yml`: replace `<YOUR_LAN_IP>` with the LAN IP address of the computer running Docker, and set `TZ` to your timezone. Then start the prebuilt Docker Hub image:
+
+```sh
+docker compose up -d
+```
+
+Open `http://<YOUR_LAN_IP>:5555` on that computer or another device on the same network. Compose persists songs in `./songs` and settings in `./data`.
+
+To build the image from your local clone instead, edit the Compose file to uncomment the `build` block and comment out the `image` line. The build context is the repository root; `docker compose up -d --build` will then build and start the app. Docker Desktop or Docker Engine with the Compose plugin must already be installed and running.
+
+To stop the service, run `docker compose down`. Use `docker compose logs -f` to inspect startup errors.
 
 Run PiKaraoke in Docker using the command below. Note the requirements for port mapping, LAN IP specification, and persistent volume mounts (set to ~/.pikaraoke in the example for simplicity):
 
