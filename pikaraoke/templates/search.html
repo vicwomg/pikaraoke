@@ -200,6 +200,25 @@
 <script>
 	$(function () {
 		const searchInput = document.getElementById("search_string_input");
+		const qualitySelect = document.getElementById("search-quality");
+		const subtitleLanguageSelect = document.getElementById("subtitle-language");
+		function qualityStorageKey(name) { return "search-quality:" + (name || Cookies.get("user") || "guest").trim().toLowerCase(); }
+		function subtitleStorageKey(name) { return "subtitle-language:" + (name || Cookies.get("user") || "guest").trim().toLowerCase(); }
+		function loadQuality(name) { qualitySelect.value = localStorage.getItem(qualityStorageKey(name)) || "1080"; }
+		function loadSubtitleLanguage(name) { subtitleLanguageSelect.value = localStorage.getItem(subtitleStorageKey(name)) || ""; }
+		loadQuality((document.getElementById("singer-name") || {}).value);
+		loadSubtitleLanguage((document.getElementById("singer-name") || {}).value);
+		$("#singer-name").on("change", function () { loadQuality(this.value); loadSubtitleLanguage(this.value); });
+		qualitySelect.addEventListener("change", function () {
+			localStorage.setItem(qualityStorageKey((document.getElementById("singer-name") || {}).value), this.value);
+		});
+		subtitleLanguageSelect.addEventListener("change", function () {
+			localStorage.setItem(subtitleStorageKey((document.getElementById("singer-name") || {}).value), this.value);
+		});
+		function selectedQuality(name) {
+			const key = qualityStorageKey(name);
+			return Number(localStorage.getItem(key) || qualitySelect.value || 1080);
+		}
 
 		$(".direct-download").click(function () {
 			const url = $("#direct-download-url").val();
@@ -216,6 +235,15 @@
 				} else {
 					$(".direct-download").removeAttr("disabled");
 				}
+			});
+		});
+		$(".direct-stream").click(function () {
+			const url = $("#direct-download-url").val().trim();
+			if (!url || !isYoutubeURL(url)) return;
+			const $btn = $(this).prop("disabled", true).addClass("is-loading");
+			requestStream(url, "", null, function (accepted) {
+				$btn.prop("disabled", false).removeClass("is-loading");
+				if (accepted) $("#direct-download-url").val("");
 			});
 		});
 
@@ -257,6 +285,17 @@
 				runSearch();
 			}
 		});
+		searchInput.addEventListener("input", updateStreamLink);
+		$("#stream-link").on("click", function (e) {
+			e.preventDefault();
+			const url = searchInput.value.trim();
+			if (!url.toLowerCase().startsWith("https://")) return;
+			const $btn = $(this).attr("disabled", true).addClass("is-loading");
+			requestStream(url, "", null, function (accepted) {
+				$btn.removeAttr("disabled").removeClass("is-loading");
+				if (accepted) searchInput.value = "";
+			});
+		});
 
 		$("#clear-search").on("click", function (e) {
 			e.preventDefault();
@@ -274,6 +313,7 @@
 			// are the ways back in.
 			searchInput.focus();
 		}
+		updateStreamLink();
 
 		// A disclosure, not a setting: the panel starts hidden via its inline style.
 		$("#show-advanced").on("click", function (e) {
@@ -286,6 +326,7 @@
 		// handle direct download url input change
 		$("#direct-download-url").on("input", function () {
 			$(".direct-download").attr("disabled", !isYoutubeURL($(this).val()));
+			$(".direct-stream").attr("disabled", !isYoutubeURL($(this).val()));
 		});
 
 		loadSingerList();
@@ -313,6 +354,8 @@
 						song_title: songTitle || "",
 						song_added_by: name,
 						queue: addToQueue,
+						quality: selectedQuality(name),
+						subtitle_language: localStorage.getItem(subtitleStorageKey(name)) || subtitleLanguageSelect.value,
 					}),
 					success: function () { onSettled(true); },
 					error: function () { onSettled(false); },
@@ -321,6 +364,27 @@
 				// Dialog dismissed: undo the pending state the caller showed.
 				onSettled(false);
 			});
+		}
+
+		function requestStream(songUrl, songTitle, duration, onSettled) {
+			resolveSinger().done(function (name) {
+				$.ajax({
+					url: "{{ url_for('search_api.enqueue_stream') }}",
+					type: "POST", contentType: "application/json",
+					data: JSON.stringify({ song_url: songUrl, song_title: songTitle || "", duration: duration, song_added_by: name, quality: selectedQuality(name), subtitle_language: localStorage.getItem(subtitleStorageKey(name)) || subtitleLanguageSelect.value }),
+					success: function (result) { onSettled(Boolean(result && result.success)); },
+					error: function () { onSettled(false); },
+				});
+			}).fail(function () { onSettled(false); });
+		}
+
+		function updateStreamLink() {
+			$("#stream-link").toggle(searchInput.value.trim().toLowerCase().startsWith("https://"));
+		}
+
+		function durationSeconds(value) {
+			if (!value) return null;
+			return value.split(":").reduce(function (total, part) { return total * 60 + Number(part); }, 0) || null;
 		}
 
 		// Replaces the download choice for as long as the song is with the worker:
@@ -344,6 +408,10 @@
 			if (html !== undefined) {
 				$actions.html(html);
 			}
+		}
+
+		function showStreamQueued($actions) {
+			$actions.html('<span class="button is-static"><span class="icon"><i class="ph ph-broadcast"></i></span><span>已加入串流佇列</span></span>');
 		}
 
 		// Rewrites a row into the state the server renders for a song it already
@@ -382,6 +450,16 @@
 					}
 				}
 			);
+		});
+
+		$("#search-results").on("click", ".search_result_items_stream", function () {
+			const item = this.closest("li");
+			const $actions = $(this).closest(".search_result_items_actions");
+			showPending($actions);
+			requestStream(item.getAttribute("value"), item.getAttribute("data-ytTitle"), durationSeconds(item.getAttribute("data-duration")), function (accepted) {
+				if (accepted) showStreamQueued($actions);
+				else restoreChoice($actions);
+			});
 		});
 
 		window.onPageSocket("song_downloaded", function (data) {
@@ -503,6 +581,27 @@
 <div>
 	{% include 'partials/singer_field.html' %}
 	<div class="field">
+		<div class="field is-grouped is-align-items-center mb-2">
+			<label class="label mb-0" for="search-quality">播放/下載畫質</label>
+			<div class="control">
+				<div class="select">
+					<select id="search-quality">
+						<option value="2160">4K (2160p)</option><option value="1440">1440p</option><option value="1080" selected>1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option>
+					</select>
+				</div>
+			</div>
+			<label class="label mb-0 ml-3" for="subtitle-language">字幕語言</label>
+			<div class="control">
+				<div class="select">
+					<select id="subtitle-language">
+						<option value="">不下載字幕</option>
+						<option value="zh-Hant">繁體中文</option><option value="zh-Hans">簡體中文</option>
+						<option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option><option value="fr">Français</option>
+					</select>
+				</div>
+			</div>
+			<span class="help">依使用者個別記住</span>
+		</div>
 		<div id="search-field" class="field has-addons mb-1">
 			<div class="control has-icons-left is-expanded">
 				<input
@@ -518,6 +617,7 @@
 			<div class="control">
 				{# MSG: Submit button on the search form for searching YouTube. #}
 				<a class="button is-warning" id="search-link">{% trans %}Search{% endtrans %}</a>
+			<a class="button is-link" id="stream-link" style="display:none">直接串流點歌</a>
 			</div>
 		</div>
 		{# Only one setting left: each result row carries its own queue-or-not
@@ -556,12 +656,15 @@
 						{# MSG: Button which downloads a song and puts it straight in the queue. #}
 						<button class="button is-success direct-download" disabled data-queue="1">
 							<span class="icon"><i class="ph ph-plus-circle"></i></span>
-							<span>{% trans %}Add to queue{% endtrans %}</span>
+							<span>下載後點歌</span>
 						</button>
 						{# MSG: Button which downloads a song into the library without queuing it. #}
 						<button class="button direct-download" disabled data-queue="">
 							<span class="icon"><i class="ph ph-download-simple"></i></span>
 							<span>{% trans %}Save for later{% endtrans %}</span>
+						</button>
+						<button class="button is-link direct-stream" disabled type="button">
+							<span class="icon"><i class="ph ph-broadcast"></i></span><span>直接串流點歌</span>
 						</button>
 					</div>
 				</div>
@@ -595,7 +698,7 @@
 		<ul id="search-results" class="search_result_items">
 			{% for result in search_results %}
 			{% set local_path = library_matches.get(result.video_id) %}
-			<li data-ytID="{{result.video_id}}" data-ytTitle="{{result.title}}" value="{{result.url}}" data-index="{{loop.index0}}">
+			<li data-ytID="{{result.video_id}}" data-ytTitle="{{result.title}}" data-duration="{{result.duration}}" value="{{result.url}}" data-index="{{loop.index0}}">
 				<div class="img-wrapper" data-url="{{result.url}}">
 					<div class="img-frame">
 						<img src="https://img.youtube.com/vi/{{result.video_id}}/mqdefault.jpg" />
@@ -624,7 +727,7 @@
 						>
 							<span class="icon"><i class="ph ph-plus-circle"></i></span>
 							{# MSG: Button which adds an already-downloaded song to the queue. #}
-							<span>{% trans %}Add to queue{% endtrans %}</span>
+							<span>下載後點歌</span>
 						</a>
 						{% else %}
 						{# The row states the intent, so there is no global "queue once downloaded" toggle. #}
@@ -640,6 +743,9 @@
 						<button class="button search_result_items_download" data-queue="">
 							<span class="icon"><i class="ph ph-download-simple"></i></span>
 							<span>{% trans %}Save for later{% endtrans %}</span>
+						</button>
+						<button class="button is-link search_result_items_stream" type="button">
+							<span class="icon"><i class="ph ph-broadcast"></i></span><span>直接串流點歌</span>
 						</button>
 						{% endif %}
 					</div>

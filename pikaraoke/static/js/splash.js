@@ -12,6 +12,85 @@ const bgMediaResumeDelay = 2000;
 const bgVideoChoices = PikaraokeConfig.bgVideoChoices;
 let currentVideoUrl = null;
 let currentSubtitleUrl = null;
+let currentCaptionUrl = null;
+let captionCues = [];
+let captionsEnabled = true;
+let captionMode = "line";
+let activeTranscriptCue = -1;
+let activeContextLine = -1;
+let captionDragMode = "line";
+let captionDragState = null;
+
+const setCaptionModeClass = (overlay, mode) => {
+  captionDragMode = mode;
+  overlay.toggleClass("caption-transcript", mode === "all");
+  if (mode === "all") overlay.removeClass("caption-line-context");
+  if (mode !== "all") return;
+  let saved = null;
+  try { saved = localStorage.getItem("splash-caption-position:all"); } catch (e) { /* use defaults */ }
+  if (saved) {
+    try {
+      const position = JSON.parse(saved);
+      if (Number.isFinite(position.x) && Number.isFinite(position.y)) {
+        overlay.css({ left: position.x * innerWidth + "px", top: position.y * innerHeight + "px", right: "auto", bottom: "auto" });
+      }
+      if (position.width) overlay.css({ width: position.width + "px" });
+      if (position.height) overlay.css({ height: position.height + "px" });
+    } catch (e) { /* ignore an invalid saved position */ }
+  } else {
+    overlay.css({ left: "", top: "", right: "", bottom: "" });
+  }
+};
+
+const setupCaptionDragging = () => {
+  const overlay = $("#caption-subtitle-overlay");
+  if (!overlay.length) return;
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+      if (!overlay.hasClass("caption-transcript")) return;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("splash-caption-position:all") || "{}"); } catch (e) { /* use defaults */ }
+      saved.width = overlay[0].offsetWidth;
+      saved.height = overlay[0].offsetHeight;
+      try { localStorage.setItem("splash-caption-position:all", JSON.stringify(saved)); } catch (e) { /* sizing still works without storage */ }
+    }).observe(overlay[0]);
+  }
+  overlay.on("pointerdown", (event) => {
+    if ((event.button !== undefined && event.button !== 0) || !overlay.hasClass("caption-transcript")) return;
+    const rect = overlay[0].getBoundingClientRect();
+    const resizing = event.clientX >= rect.right - 24 && event.clientY >= rect.bottom - 24;
+    captionDragState = resizing
+      ? { pointerId: event.pointerId, resizing: true, x: event.clientX, y: event.clientY, width: rect.width, height: rect.height }
+      : { pointerId: event.pointerId, resizing: false, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch (e) { /* document listeners remain the fallback */ }
+    event.preventDefault();
+  });
+  $(document).on("pointermove", (event) => {
+    if (!captionDragState || event.pointerId !== captionDragState.pointerId) return;
+    if (captionDragState.resizing) {
+      const width = Math.max(160, Math.min(innerWidth, captionDragState.width + event.clientX - captionDragState.x));
+      const height = Math.max(80, Math.min(innerHeight, captionDragState.height + event.clientY - captionDragState.y));
+      overlay.css({ width: width + "px", height: height + "px" });
+      return;
+    }
+    const left = Math.max(0, Math.min(Math.max(0, innerWidth - overlay[0].offsetWidth), event.clientX - captionDragState.dx));
+    const top = Math.max(0, Math.min(Math.max(0, innerHeight - overlay[0].offsetHeight), event.clientY - captionDragState.dy));
+    overlay.css({ left: left + "px", top: top + "px", right: "auto", bottom: "auto" });
+  });
+  $(document).on("pointerup pointercancel", (event) => {
+    if (!captionDragState || event.pointerId !== captionDragState.pointerId) return;
+    const rect = overlay[0].getBoundingClientRect();
+    try {
+      localStorage.setItem("splash-caption-position:all", JSON.stringify({
+        x: rect.left / innerWidth,
+        y: rect.top / innerHeight,
+        width: rect.width,
+        height: rect.height,
+      }));
+    } catch (e) { /* positioning still works when storage is unavailable */ }
+    captionDragState = null;
+  });
+};
 let subtitleEnginePromise = null;
 let hlsInstance = null;
 let idleTime = 0;
@@ -358,6 +437,124 @@ const updateSubtitles = (subtitleUrl, video) => {
     .catch((e) => console.error(e));
 };
 
+const parseCaptionTimestamp = (value) => {
+  const match = value.trim().match(/(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{1,3})|^(\d{2}):(\d{2})[,.](\d{1,3})/);
+  return match
+    ? (match[1] !== undefined
+      ? Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]) + Number((match[4] + "00").slice(0, 3)) / 1000
+      : Number(match[5]) * 60 + Number(match[6]) + Number((match[7] + "00").slice(0, 3)) / 1000)
+    : 0;
+};
+
+const parseCaptions = (text) => text.replace(/^\uFEFF?WEBVTT[^\n]*\n/i, "").replace(/\r/g, "").trim().split(/\n\s*\n/).flatMap((block) => {
+  const lines = block.split("\n");
+  const timingIndex = lines.findIndex((line) => line.includes("-->"));
+  if (timingIndex < 0) return [];
+  const timing = lines[timingIndex].split("-->");
+  const start = parseCaptionTimestamp(timing[0]);
+  const end = parseCaptionTimestamp(timing[1]);
+  const cueLines = lines.slice(timingIndex + 1)
+    .map((line) => line.trim().replace(/<\/?[^>]+>/g, ""))
+    .filter(Boolean);
+  return end > start && cueLines.length ? [{ start, end, lines: cueLines }] : [];
+});
+
+const renderCaption = () => {
+  const overlay = $("#caption-subtitle-overlay");
+  if (!captionsEnabled || !captionCues.length) {
+    overlay.hide().empty();
+    return;
+  }
+  const time = getVideoPlayer().currentTime;
+  const cueIndex = captionCues.findIndex((item) => time >= item.start && time < item.end);
+  if (captionMode === "all") {
+    if (!overlay.hasClass("caption-transcript") || !overlay.children().length) {
+      setCaptionModeClass(overlay, "all");
+      overlay.empty();
+      captionCues.forEach((item, index) => {
+        item.lines.forEach((line) => {
+          overlay.append($("<div>").addClass("caption-transcript-line").attr("data-cue", index).text(line));
+        });
+      });
+    }
+    overlay.children().removeClass("is-current");
+    if (cueIndex >= 0) {
+      overlay.children(`[data-cue='${cueIndex}']`).addClass("is-current");
+      if (cueIndex !== activeTranscriptCue) {
+        overlay.children(".is-current")[0]?.scrollIntoView({ block: "center" });
+      }
+    }
+    activeTranscriptCue = cueIndex;
+    overlay.show();
+    return;
+  }
+  if (overlay.hasClass("caption-transcript") || overlay.hasClass("caption-line-context")) {
+    overlay.removeClass("caption-transcript").css({
+      left: "", top: "", right: "", bottom: "", width: "", height: "",
+    });
+    overlay.removeClass("caption-line-context");
+  }
+  activeTranscriptCue = -1;
+  if (cueIndex < 0) {
+    overlay.hide().empty();
+    return;
+  }
+  if (captionMode === "three") {
+    overlay.addClass("caption-line-context");
+    const cue = captionCues[cueIndex];
+    const lineDuration = (cue.end - cue.start) / cue.lines.length;
+    const currentLine = Math.min(cue.lines.length - 1, Math.floor((time - cue.start) / lineDuration));
+    const context = [];
+    captionCues.forEach((item, index) => item.lines.forEach((line, lineIndex) => context.push({
+      text: line,
+      active: index === cueIndex && lineIndex === currentLine,
+    })));
+    const activeIndex = context.findIndex((item) => item.active);
+    if (activeIndex !== activeContextLine) {
+      overlay.empty();
+      context.slice(Math.max(0, activeIndex - 1), activeIndex + 2).forEach((item) => {
+        overlay.append($(`<div class="caption-context-line${item.active ? " is-current" : ""}">`).text(item.text));
+      });
+      activeContextLine = activeIndex;
+    }
+    overlay.show();
+    return;
+  }
+  overlay.removeClass("caption-line-context");
+  activeContextLine = -1;
+  const cue = captionCues[cueIndex];
+  let text = cue.lines.join("\n");
+  if (cue.lines.length > 1) {
+    const lineDuration = (cue.end - cue.start) / cue.lines.length;
+    const index = Math.min(cue.lines.length - 1, Math.floor((time - cue.start) / lineDuration));
+    text = cue.lines[index];
+  }
+  overlay.text(text).show();
+};
+
+const updateCaptions = (subtitleUrl, enabled, mode) => {
+  captionsEnabled = enabled !== false;
+  captionMode = ["three", "all"].includes(mode) ? mode : "line";
+  if (subtitleUrl !== currentCaptionUrl) {
+    currentCaptionUrl = subtitleUrl || null;
+    captionCues = [];
+    activeTranscriptCue = -1;
+    if (currentCaptionUrl) {
+      const requestedUrl = currentCaptionUrl;
+      fetch(requestedUrl)
+        .then((response) => response.ok ? response.text() : "")
+        .then((text) => {
+          if (currentCaptionUrl === requestedUrl) {
+            captionCues = parseCaptions(text);
+            renderCaption();
+          }
+        })
+        .catch((error) => console.warn("Could not load VTT subtitles", error));
+    }
+  }
+  renderCaption();
+};
+
 const handleNowPlayingUpdate = (np) => {
   nowPlaying = np;
   if (np.session_name !== sessionName) {
@@ -404,7 +601,9 @@ const handleNowPlayingUpdate = (np) => {
 
   const video = getVideoPlayer();
 
-  updateSubtitles(np.now_playing_subtitle_url, video);
+  const subtitlesEnabled = np.subtitle_enabled !== false;
+  updateSubtitles(subtitlesEnabled ? np.now_playing_subtitle_url : null, video);
+  updateCaptions(np.now_playing_caption_url, subtitlesEnabled, np.subtitle_mode);
 
   if (np.now_playing_url && np.now_playing_url !== currentVideoUrl) {
     currentVideoUrl = np.now_playing_url;
@@ -425,8 +624,8 @@ const handleNowPlayingUpdate = (np) => {
       }
     };
 
+    const useNativeHLS = streamUrl.endsWith('.m3u8') && video.canPlayType('application/vnd.apple.mpegurl') && !isChrome && !isEdge && !isMobileSafari;
     if (streamUrl.endsWith('.m3u8')) {
-      const useNativeHLS = video.canPlayType('application/vnd.apple.mpegurl') && !isChrome && !isEdge && !isMobileSafari;
       if (useNativeHLS) {
         video.src = streamUrl;
         seekOnceLoaded();
@@ -440,7 +639,12 @@ const handleNowPlayingUpdate = (np) => {
       seekOnceLoaded();
     }
 
-    video.load();
+    // hls.js owns the media source after attachMedia(); calling load() here
+    // resets the MediaSource and can leave the video black. Native HLS and
+    // progressive MP4 still need an explicit load after the source is set.
+    if (!streamUrl.endsWith('.m3u8') || useNativeHLS) {
+      video.load();
+    }
     if (volume !== np.volume) {
       volume = np.volume;
       video.volume = volume;
@@ -530,6 +734,7 @@ const setupOverlayMenus = () => {
 
 const setupVideoPlayer = () => {
   $('#video-container').hide();
+  setupCaptionDragging();
   const video = getVideoPlayer();
   video.addEventListener("play", () => {
     $("#video-container").show();
@@ -558,6 +763,7 @@ const setupVideoPlayer = () => {
   // 0; the guard keeps that zero off the readout, which fades out with the block.
   video.addEventListener("timeupdate", (e) => {
     if (currentVideoUrl) $("#current").text(formatTime(video.currentTime));
+    renderCaption();
   });
   $("#video source")[0].addEventListener("error", (e) => {
     if (isMediaPlaying(video)) {
@@ -748,6 +954,13 @@ const setupSocketEvents = () => {
     flashNotification(message, categoryClass);
   });
   socket.on("now_playing", handleNowPlayingUpdate);
+  socket.on("subtitle_settings", (settings) => {
+    nowPlaying.subtitle_enabled = settings.enabled;
+    nowPlaying.subtitle_mode = settings.mode;
+    const video = getVideoPlayer();
+    updateSubtitles(settings.enabled ? nowPlaying.now_playing_subtitle_url : null, video);
+    updateCaptions(nowPlaying.now_playing_caption_url, settings.enabled, settings.mode);
+  });
   socket.on("preferences_update", applyPreferenceUpdate);
   socket.on("preferences_reset", applyPreferencesReset);
   socket.on("score_phrases_update", (phrases) => { scoreReviews = phrases; });

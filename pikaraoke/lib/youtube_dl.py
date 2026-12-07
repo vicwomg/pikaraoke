@@ -7,6 +7,7 @@ import re
 import shlex
 import subprocess
 import sys
+from glob import glob
 from dataclasses import dataclass
 from urllib.parse import parse_qs, urlparse
 
@@ -197,6 +198,16 @@ _POSTPROCESS_PROGRESS_TEMPLATE = f"postprocess:{POSTPROCESS_PREFIX}%(progress.po
 _SIZE_PRINT_TEMPLATE = f"before_dl:{SIZE_PREFIX}%(requested_formats.:.filesize,filesize_approx)s"
 # after_move fires past the merge, so it names the final playable file, not a fragment.
 _PATH_PRINT_TEMPLATE = f"after_move:{PATH_PREFIX}%(filepath)s"
+SUPPORTED_VIDEO_HEIGHTS = (2160, 1440, 1080, 720, 480, 360)
+SUBTITLE_LANGUAGES = {
+    "en": "^en$",
+    "zh-Hant": "^zh-Hant$",
+    "zh-Hans": "^zh-Hans$",
+    "ja": "^ja$",
+    "ko": "^ko$",
+    "es": "^es$",
+    "fr": "^fr$",
+}
 
 
 def build_ytdl_download_command(
@@ -205,6 +216,8 @@ def build_ytdl_download_command(
     high_quality: bool = False,
     youtubedl_proxy: str | None = None,
     additional_args: str | None = None,
+    max_height: int | None = None,
+    subtitle_language: str | None = None,
 ) -> list[str]:
     """Build the yt-dlp command line for downloading a video.
 
@@ -223,7 +236,7 @@ def build_ytdl_download_command(
     # on the codec is what keeps playback a stream copy instead of a libx264 transcode.
     # Both branches must be DASH: "mp4" selects the best pre-merged format, and YouTube
     # refuses those far more often than it refuses the separate streams.
-    height = 1080 if high_quality else 720
+    height = max_height or (1080 if high_quality else 720)
     # The capped fallback matters because -S sorts on resolution: without it, a video with
     # no avc1 DASH pair lands on a 1080p HLS variant no matter what the cap says.
     # Every fallback needs acodec!=none: a video-only format otherwise satisfies
@@ -261,8 +274,117 @@ def build_ytdl_download_command(
         cmd += ["--proxy", youtubedl_proxy]
     if additional_args:
         cmd += shlex.split(additional_args)
+    if subtitle_language in SUBTITLE_LANGUAGES:
+        cmd += [
+            "--ignore-errors",
+            "--write-subs",
+            "--write-auto-subs",
+            "--sub-langs",
+            SUBTITLE_LANGUAGES[subtitle_language],
+            "--sub-format",
+            "vtt",
+        ]
     cmd += ["--", video_url]
     return cmd
+
+
+def _matching_vtt_files(download_path: str, video_id: str) -> list[str]:
+    """Find yt-dlp VTT sidecars belonging to one YouTube video."""
+    return glob(os.path.join(download_path, f"*---{video_id}*.vtt"))
+
+
+def find_youtube_subtitle(
+    video_path: str, video_id: str | None = None, language: str | None = None
+) -> str | None:
+    """Find a VTT sidecar matching a downloaded video's basename and language."""
+    video_id = video_id or get_youtube_id_from_url(os.path.basename(video_path))
+    if not video_id:
+        return None
+    base, _ = os.path.splitext(video_path)
+    exact_match = base + ".vtt"
+    sidecars = glob(base + ".*.vtt")
+    if language:
+        language_pattern = SUBTITLE_LANGUAGES.get(language)
+        preferred = [
+            path
+            for path in sidecars
+            if language_pattern
+            and re.match(
+                language_pattern,
+                os.path.basename(path).rsplit(f"---{video_id}", 1)[-1].lstrip(".").rsplit(".", 1)[0],
+                re.IGNORECASE,
+            )
+        ]
+        if not preferred:
+            return exact_match if os.path.isfile(exact_match) else None
+        sidecars = preferred
+    return sidecars[0] if sidecars else (exact_match if os.path.isfile(exact_match) else None)
+
+
+def download_youtube_subtitle(
+    video_url: str,
+    download_path: str,
+    language: str,
+    proxy: str | None = None,
+    additional_args: str | None = None,
+) -> str | None:
+    """Download one selected YouTube subtitle language without downloading media."""
+    canonical_url = canonical_youtube_url(video_url)
+    language_pattern = SUBTITLE_LANGUAGES.get(language)
+    video_id = get_youtube_id_from_url(canonical_url) if canonical_url else None
+    if not canonical_url or not video_id or not language_pattern:
+        return None
+
+    os.makedirs(download_path, exist_ok=True)
+    output_template = os.path.join(download_path, "%(title)s---%(id)s.%(ext)s")
+    cmd = ytdlp_command() + [
+        "--ignore-errors",
+        "--skip-download",
+        "--write-subs",
+        "--write-auto-subs",
+        "--sub-langs",
+        language_pattern,
+        "--sub-format",
+        "vtt",
+        "--compat-options",
+        "filename-sanitization",
+        "-o",
+        output_template,
+    ]
+    cmd += _js_runtime_args()
+    if proxy:
+        cmd += ["--proxy", proxy]
+    if additional_args:
+        cmd += shlex.split(additional_args)
+    cmd += ["--", canonical_url]
+
+    try:
+        result = subprocess.run(cmd, capture_output=True, timeout=45)
+    except (subprocess.TimeoutExpired, FileNotFoundError, PermissionError) as e:
+        logging.warning("Could not download %s subtitle for %s: %s", language, canonical_url, e)
+        return None
+    if result.returncode != 0:
+        logging.info("No %s subtitle downloaded for %s", language, canonical_url)
+        return None
+
+    matches = _matching_vtt_files(download_path, video_id)
+    if not matches:
+        return None
+    # Match the requested suffix (including regional variants) rather than returning
+    # a stale sidecar left by an earlier request for another language.
+    preferred = [
+        path
+        for path in matches
+        if re.match(
+            language_pattern,
+            os.path.basename(path).rsplit(f"---{video_id}", 1)[-1].lstrip(".").rsplit(".", 1)[0],
+            re.IGNORECASE,
+        )
+    ]
+    if not preferred:
+        exact_matches = [path for path in matches if path.endswith(f"---{video_id}.vtt")]
+        return exact_matches[0] if exact_matches else None
+    return preferred[0]
 
 
 def get_search_results(query: str) -> list[SearchResult]:
@@ -303,28 +425,54 @@ def get_search_results(query: str) -> list[SearchResult]:
         raise
 
 
+def get_video_metadata(video_url: str) -> dict[str, str | int | None] | None:
+    """Read a YouTube video's title and duration without downloading media."""
+    canonical_url = canonical_youtube_url(video_url)
+    if canonical_url is None:
+        return None
+    cmd = ytdlp_command() + ["--dump-single-json", "--no-warnings", "--no-playlist"]
+    cmd += _js_runtime_args()
+    cmd += ["--", canonical_url]
+    try:
+        result = subprocess.run(cmd, capture_output=True, timeout=20)
+        if result.returncode != 0:
+            logging.warning("yt-dlp metadata lookup failed for %s", canonical_url)
+            return None
+        data = json.loads(result.stdout.decode("utf-8"))
+        return {
+            "title": str(data.get("title") or "").strip(),
+            "duration": int(data["duration"]) if data.get("duration") else None,
+            "youtube_id": str(data.get("id") or ""),
+        }
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError) as e:
+        logging.warning("Could not read YouTube metadata for %s: %s", canonical_url, e)
+        return None
+
+
 # yt-dlp reports HLS variants as ext=mp4 even though their URL is an .m3u8 playlist
 # that only Safari can play, so protocol=https is what keeps the preview progressive.
-PREVIEW_FORMAT = (
-    "worst[ext=mp4][protocol=https][vcodec!=none][acodec!=none]"
-    "/worst[protocol=https][vcodec!=none][acodec!=none]"
-)
-
 # The SABR rollout is session-dependent, so even a good client is occasionally refused,
 # and a <video> element gets one attempt at a bad URL.
 _PREVIEW_ATTEMPTS = 3
 _VERIFY_TIMEOUT_SECONDS = 5
+_STREAM_CLIENTS = ("android", "web", "ios")
 
 
-def _resolve_stream_url(video_url: str) -> str | None:
+def _resolve_stream_url(video_url: str, max_height: int, client: str = "android") -> str | None:
     """Ask yt-dlp for a progressive stream URL. No guarantee it will serve bytes."""
-    # YouTube refuses the stream URLs yt-dlp's default client resolves, but serves android's.
+    # Prefer a combined audio/video format the browser can play without a local download.
+    # Some sources only offer progressive formats below the requested cap, so yt-dlp
+    # selects the best compatible stream at or below it.
+    format_selector = (
+        f"best[ext=mp4][protocol=https][vcodec!=none][acodec!=none][height<={max_height}]"
+        f"/best[protocol=https][vcodec!=none][acodec!=none][height<={max_height}]"
+    )
     cmd = ytdlp_command() + [
         "-g",
         "-f",
-        PREVIEW_FORMAT,
+        format_selector,
         "--extractor-args",
-        "youtube:player_client=android",
+        f"youtube:player_client={client}",
     ]
     cmd += _js_runtime_args()
     cmd += ["--", video_url]
@@ -373,7 +521,7 @@ def _serves_bytes(stream_url: str) -> bool:
         return False
 
 
-def get_stream_url(video_url: str) -> str | None:
+def get_stream_url(video_url: str, max_height: int = 1080) -> str | None:
     """Get a browser-playable stream URL for a YouTube video, without downloading it.
 
     Args:
@@ -385,10 +533,19 @@ def get_stream_url(video_url: str) -> str | None:
     canonical_url = canonical_youtube_url(video_url)
     if canonical_url is None:
         return None
+    if max_height not in SUPPORTED_VIDEO_HEIGHTS:
+        max_height = 1080
     for attempt in range(_PREVIEW_ATTEMPTS):
-        stream_url = _resolve_stream_url(canonical_url)
+        client = _STREAM_CLIENTS[attempt % len(_STREAM_CLIENTS)]
+        stream_url = _resolve_stream_url(canonical_url, max_height, client)
         if stream_url is None:
-            return None
+            logging.info(
+                "Could not resolve preview stream for %s (attempt %d/%d)",
+                canonical_url,
+                attempt + 1,
+                _PREVIEW_ATTEMPTS,
+            )
+            continue
         if _serves_bytes(stream_url):
             return stream_url
         logging.info(

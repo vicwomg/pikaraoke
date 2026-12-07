@@ -55,9 +55,11 @@ def playback_ratings(playback_id: str):
     with _ratings_lock:
         votes = list(_ratings.get(playback_id, {}).values())
     if not votes:
-        return jsonify({"count": 0, "score": None, "comments": []})
+        return jsonify({"count": 0, "score": None, "comments": [], "votes": []})
+    votes.sort(key=lambda vote: vote["user"].casefold())
     return jsonify({
         "count": len(votes),
         "score": round(sum(vote["score"] for vote in votes) / len(votes)),
         "comments": [vote["comment"] for vote in votes if vote["comment"]],
+        "votes": votes,
     })

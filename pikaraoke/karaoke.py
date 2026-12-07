@@ -686,7 +686,21 @@ class Karaoke:
         user = self.playback_controller.now_playing_user
         if filename is None or user is None:
             return False
-        queued, message = self.queue_manager.enqueue(filename, user, semitones, True)
+        source_url = self.playback_controller.now_playing_source_url
+        if source_url:
+            queued, message = self.queue_manager.enqueue(
+                filename,
+                user,
+                add_to_front=True,
+                source_url=source_url,
+                duration=self.playback_controller.now_playing_duration,
+                youtube_id=self.playback_controller.now_playing_youtube_id,
+                title=self.playback_controller.now_playing,
+                source_quality=getattr(self.playback_controller, "now_playing_source_quality", 1080),
+                subtitle_path=self.playback_controller.now_playing_subtitle_path,
+            )
+        else:
+            queued, message = self.queue_manager.enqueue(filename, user, semitones, True)
         if not queued:
             # Skipping a refused requeue would strand the singer with nothing to restart.
             self.log_and_send(str(message), "danger")
@@ -818,7 +832,12 @@ class Karaoke:
             "up_next_transpose": next_song["semitones"] if next_song else 0,
             # The cued song's length, so the focus bar reads before it starts;
             # None until the row is filled, where the bar stays an empty track.
-            "up_next_duration": self.db.get_duration(next_song["file"]) if next_song else None,
+            "up_next_duration": (
+                next_song.get("duration")
+                if next_song and next_song.get("source_url")
+                else (self.db.get_duration(next_song["file"]) if next_song else None)
+            ),
+            "up_next_stream": bool(next_song and next_song.get("source_url")),
             "next_after": following_song["title"] if following_song else None,
             "next_after_user": following_song["user"] if following_song else None,
             "volume": self.volume,
@@ -903,19 +922,35 @@ class Karaoke:
                             self.playback_controller.claim(song["file"])
                     if not song:
                         continue
-                    result = self.playback_controller.play_file(
-                        song["file"], song["user"], song["semitones"]
-                    )
+                    if song.get("source_url"):
+                        result = self.playback_controller.play_stream(
+                            song["source_url"],
+                            song["title"],
+                            song["user"],
+                            song.get("duration"),
+                            song.get("youtube_id"),
+                            song.get("source_quality", 1080),
+                            song.get("subtitle_path"),
+                        )
+                    else:
+                        result = self.playback_controller.play_file(
+                            song["file"], song["user"], song["semitones"]
+                        )
 
                     # play_file() blocks only until the client connects, so this
                     # always lands before the song_ended that completes it.
                     if result.success:
-                        song_id, youtube_id = self.db.get_song_identity(song["file"])
+                        if song.get("source_url"):
+                            song_id, youtube_id = None, song.get("youtube_id")
+                            song_title = song["title"]
+                        else:
+                            song_id, youtube_id = self.db.get_song_identity(song["file"])
+                            song_title = self.song_manager.display_name_from_path(song["file"])
                         self.play_history.record_play(
                             song_id,
                             youtube_id,
                             song["user"],
-                            self.song_manager.display_name_from_path(song["file"]),
+                            song_title,
                         )
                     elif result.error:
                         self.log_and_send(result.error, "danger")

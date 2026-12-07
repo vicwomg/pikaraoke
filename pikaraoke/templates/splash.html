@@ -110,6 +110,7 @@
   <video id="video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;">
     <source id="video-source" src="" />
   </video>
+  <div id="caption-subtitle-overlay" style="display:none"></div>
 </div>
 
 <div id="bg-video-container" class="video-container">
@@ -123,6 +124,7 @@
 	</div>
 	<div id="score-number-text">
 	</div>
+	<div id="score-user-ratings"></div>
 	<div id="score-review-text">
 	</div>
 	<canvas id="fireworks"></canvas>
@@ -281,6 +283,74 @@
     height: 100%;
     width: 100%;
     object-fit: contain;
+  }
+  #caption-subtitle-overlay {
+    position: absolute;
+    z-index: 4;
+    left: 8%;
+    bottom: 8%;
+    width: 84%;
+    color: white;
+    background: rgba(0, 0, 0, 0.72);
+    border-radius: 0.35rem;
+    padding: 0.25em 0.6em;
+    font-size: clamp(1.2rem, 3.4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-shadow: 1px 1px 2px black;
+    white-space: pre-line;
+    pointer-events: none;
+  }
+  #caption-subtitle-overlay.caption-transcript {
+    left: auto;
+    right: 3%;
+    bottom: 4%;
+    width: min(40vw, 36rem);
+    height: 34vh;
+    overflow-y: auto;
+    text-align: left;
+    font-size: clamp(0.85rem, 1.45vw, 1.35rem);
+    pointer-events: auto;
+    resize: none;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+  }
+  #caption-subtitle-overlay.caption-transcript::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 16px;
+    height: 16px;
+    border-right: 3px solid rgba(255, 255, 255, 0.8);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.8);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+  .caption-transcript-line { padding: 0.08em 0.25em; }
+  .caption-transcript-line.is-current {
+    color: #ffe66d;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 0.2em;
+  }
+  #caption-subtitle-overlay.caption-line-context {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.12em;
+  }
+  .caption-context-line { opacity: 0.78; }
+  .caption-context-line.is-current { opacity: 1; color: #ffe66d; }
+  @media screen and (max-width: 768px) {
+    #caption-subtitle-overlay.caption-transcript {
+      left: auto;
+      right: 3%;
+      width: 56vw;
+      height: 30vh;
+      font-size: clamp(0.75rem, 2.5vw, 1.1rem);
+    }
   }
   .fw-fh-container {
     height: 100vh;

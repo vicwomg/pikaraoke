@@ -1,6 +1,6 @@
 """Playback control routes for skip, pause, volume, and transpose."""
 
-from flask import jsonify
+from flask import jsonify, request
 from flask_smorest import Blueprint
 
 from pikaraoke.lib.auth import public
@@ -49,6 +49,8 @@ def play():
 def transpose(semitones):
     """Transpose (pitch shift) the current song."""
     k = get_karaoke_instance()
+    if k.playback_controller.now_playing_source_url:
+        return jsonify({"success": False, "error": "Direct streams cannot be transposed"}), 409
     broadcast_event("skip", "transpose current")
     k.transpose_current(int(semitones))
     return jsonify({"success": True})
@@ -105,3 +107,20 @@ def sound_effect(effect):
         return jsonify({"success": False}), 404
     broadcast_event("sound_effect", effect)
     return jsonify({"success": True})
+
+
+@controller_bp.route("/api/subtitles", methods=["POST"])
+@public
+def subtitles():
+    """Set splash subtitle visibility and line display mode."""
+    data = request.get_json(silent=True) or {}
+    enabled = data.get("enabled")
+    mode = data.get("mode")
+    if not isinstance(enabled, bool) or mode not in {"line", "three", "all"}:
+        return jsonify({"success": False, "error": "Invalid subtitle settings"}), 400
+    controller = get_karaoke_instance().playback_controller
+    controller.subtitles_enabled = enabled
+    controller.subtitle_mode = mode
+    settings = {"enabled": enabled, "mode": mode}
+    broadcast_event("subtitle_settings", settings)
+    return jsonify({"success": True, **settings})

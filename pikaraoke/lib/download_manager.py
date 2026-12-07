@@ -24,6 +24,7 @@ from pikaraoke.lib.youtube_dl import (
     build_ytdl_download_command,
     canonical_youtube_url,
     get_youtube_id_from_url,
+    find_youtube_subtitle,
 )
 
 # YouTube refuses a freshly resolved URL with a 403 on roughly half of all downloads,
@@ -228,6 +229,8 @@ class DownloadManager:
             enqueue=entry["enqueue"],
             user=entry["user"],
             title=entry["title"],
+            max_height=entry.get("max_height"),
+            subtitle_language=entry.get("subtitle_language"),
         )
         return True
 
@@ -237,6 +240,8 @@ class DownloadManager:
         enqueue: bool = False,
         user: str = "Pikaraoke",
         title: str | None = None,
+        max_height: int | None = None,
+        subtitle_language: str | None = None,
     ) -> None:
         """Queue a video for download.
 
@@ -282,6 +287,8 @@ class DownloadManager:
             "title": title,
             "display_title": displayed_title,
             "attempts": 0,
+            "max_height": max_height,
+            "subtitle_language": subtitle_language,
         }
 
         # Add to the download queue and shadow list
@@ -471,6 +478,8 @@ class DownloadManager:
             self._preferences.get_or_default("high_quality"),
             self._youtubedl_proxy,
             self._additional_ytdl_args,
+            max_height=request.get("max_height"),
+            subtitle_language=request.get("subtitle_language"),
         )
         logging.debug("yt-dlp command: " + " ".join(cmd))
 
@@ -498,6 +507,8 @@ class DownloadManager:
                     "url": video_url,
                     "user": user,
                     "enqueue": enqueue,
+                    "max_height": request.get("max_height"),
+                    "subtitle_language": request.get("subtitle_language"),
                     "error": _summarise_ytdl_failure(output),
                 }
             )
@@ -529,6 +540,16 @@ class DownloadManager:
                     logging.warning("No video ID available to find downloaded song")
 
             if song_path:
+                if request.get("subtitle_language"):
+                    subtitle_path = find_youtube_subtitle(
+                        song_path, video_id, request.get("subtitle_language")
+                    )
+                    if not subtitle_path:
+                        logging.info(
+                            "No matching %s VTT subtitle was available for %s",
+                            request["subtitle_language"],
+                            video_url,
+                        )
                 self._events.emit("song_downloaded", song_path, video_id)
             else:
                 logging.warning(

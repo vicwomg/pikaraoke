@@ -280,3 +280,19 @@ def stream_subtitle(id):
         k.log_and_send(_("Failed to stream subtitle: ") + str(e), "danger")
         return Response("Subtitle streaming error.", status=500)
     return Response("Subtitle file not found for this stream ID.", status=404)
+
+
+@stream_bp.route("/subtitle/file/<id>")
+@public
+def stream_text_subtitle(id):
+    """Serve the current song's matching VTT or legacy SRT sidecar."""
+    controller = get_karaoke_instance().playback_controller
+    subtitle_path = controller.now_playing_subtitle_path
+    if id != controller.playback_id or not subtitle_path or not os.path.isfile(subtitle_path):
+        return Response("Subtitle file not found for this stream ID.", status=404)
+    return send_file(
+        os.path.abspath(subtitle_path),
+        mimetype="text/vtt" if subtitle_path.lower().endswith(".vtt") else "application/x-subrip",
+        as_attachment=False,
+        download_name=os.path.basename(subtitle_path),
+    )

@@ -45,3 +45,40 @@ canvas {
 	height: 100%;
 	/* z-index: 1; */
  }
+
+#score-user-ratings {
+	position: absolute;
+	top: 18vh;
+	left: 5vw;
+	width: 90vw;
+	max-height: 21vh;
+	overflow-y: auto;
+	text-align: center;
+	font-size: clamp(0.9rem, 2.2vh, 1.5rem);
+	text-shadow: -1px 1px 5px black;
+}
+
+.score-vote-row {
+	display: flex;
+	justify-content: center;
+	align-items: baseline;
+	gap: 1rem;
+	padding: 0.15rem;
+}
+
+.score-vote-user { min-width: 8rem; text-align: right; }
+.score-vote-score { min-width: 4rem; color: #ffe66d; }
+.score-vote-comment { max-width: 55vw; overflow-wrap: anywhere; text-align: left; }
+#score.has-audience-ratings #your-score-text {
+	top: 3vh;
+	font-size: 2.5rem;
+}
+
+#score.has-audience-ratings #score-user-ratings {
+	top: 12vh;
+	max-height: 26vh;
+}
+
+#score.has-audience-ratings #score-number-text {
+	top: 42vh;
+}

@@ -70,8 +70,10 @@ async function startScore(staticPath) {
   }
 
   const scoreElement = $("#score");
+  const defaultScoreTitle = $("#your-score-text").text();
   const scoreTextElement = $("#score-number-text");
   const scoreReviewElement = $("#score-review-text");
+  const userRatingsElement = $("#score-user-ratings").empty();
 
   let audience = null;
   if (PikaraokeConfig.ratingPlaybackId) {
@@ -83,7 +85,21 @@ async function startScore(staticPath) {
   const scoreValue = audience && audience.score !== null ? audience.score : getScoreValue();
   const scoreData = getScoreData(scoreValue);
   if (audience && audience.count > 0) {
-    scoreData.review = audience.comments.join(" · ").slice(0, 220);
+    scoreElement.addClass("has-audience-ratings");
+    $("#your-score-text").text("平均分數");
+    (audience.votes || []).forEach(function (vote) {
+      const row = $("<div>").addClass("score-vote-row");
+      row.append($("<strong>").addClass("score-vote-user").text(vote.user));
+      row.append($("<strong>").addClass("score-vote-score").text(vote.score + " 分"));
+      if (vote.comment) {
+        row.append($("<span>").addClass("score-vote-comment").text(vote.comment));
+      }
+      userRatingsElement.append(row);
+    });
+    scoreData.review = "";
+  } else {
+    scoreElement.removeClass("has-audience-ratings");
+    $("#your-score-text").text(defaultScoreTitle);
   }
 
   const drums = new Audio(staticPath + "sounds/score-drums.mp3");
@@ -105,5 +121,7 @@ async function startScore(staticPath) {
     applause
   );
   scoreReviewElement.text("");
+  userRatingsElement.empty();
+  scoreElement.removeClass("has-audience-ratings");
   scoreElement.hide();
 }
