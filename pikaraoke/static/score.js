@@ -86,11 +86,11 @@ async function startScore(staticPath) {
   const scoreData = getScoreData(scoreValue);
   if (audience && audience.count > 0) {
     scoreElement.addClass("has-audience-ratings");
-    $("#your-score-text").text("平均分數");
+    $("#your-score-text").text(PikaraokeConfig.averageScoreLabel);
     (audience.votes || []).forEach(function (vote) {
       const row = $("<div>").addClass("score-vote-row");
       row.append($("<strong>").addClass("score-vote-user").text(vote.user));
-      row.append($("<strong>").addClass("score-vote-score").text(vote.score + " 分"));
+      row.append($("<strong>").addClass("score-vote-score").text(PikaraokeConfig.scorePointsLabel.replace("__SCORE__", vote.score)));
       if (vote.comment) {
         row.append($("<span>").addClass("score-vote-comment").text(vote.comment));
       }

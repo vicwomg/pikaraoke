@@ -49,8 +49,6 @@ def play():
 def transpose(semitones):
     """Transpose (pitch shift) the current song."""
     k = get_karaoke_instance()
-    if k.playback_controller.now_playing_source_url:
-        return jsonify({"success": False, "error": "Direct streams cannot be transposed"}), 409
     broadcast_event("skip", "transpose current")
     k.transpose_current(int(semitones))
     return jsonify({"success": True})

@@ -26,6 +26,8 @@
     },
     scorePhrasesUrl: "{{ url_for('splash.get_score_phrases') }}",
     ratingsUrl: "{{ url_for('now_playing.playback_ratings', playback_id='__PLAYBACK_ID__') }}",
+    averageScoreLabel: {{ _('Average score') | tojson }},
+    scorePointsLabel: {{ _('%(score)s points', score='__SCORE__') | tojson }},
   };
 </script>
 <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
