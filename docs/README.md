@@ -7,13 +7,14 @@ PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" 
 - 📱 Instant Mobile Remote: Search and queue songs from any smartphone—just scan and sing.
 - 📺 Dedicated Player: High-performance splash screen that can be opened on any web browser for a true karaoke room feel.
 - 🌐 YouTube & Local Media: Play your own files or access more from the web.
+- 🎹 Live Pitch Shifting: Adjust the key of any song to match your vocal range.
+- 🛠️ Admin Control: Manage the queue and settings via a password-protected admin mode.
+- 📊 Session Management: Every night is recorded automatically—browse the play history, then see which songs and performers topped the charts.
+- 🐧 Lightweight & Versatile: Runs anywhere from a basic Raspberry Pi to a high-end PC.
+=====New features added to pikaraoke-happy=====
 - 📝 Subtitle Support: Display karaoke subtitles as a current line, nearby lines, or a full transcript.
 - ⭐ Audience Scoring: Let the audience rate each performance.
 - 👏 Audience Reactions: Trigger applause and cheer sound effects for the singer.
-- 🛠️ Admin Control: Manage the queue and settings via a password-protected admin mode.
-- 📊 Session Management: Every night is recorded automatically—browse the play history, then see which songs and performers topped the charts.
-- 🎯 Hyper-accurate vocal performance scoring system: (not really, it's random. But kind of fun!)
-- 🐧 Lightweight & Versatile: Runs anywhere from a basic Raspberry Pi to a high-end PC.
 
 Love PiKaraoke? This project is independently maintained and free for everyone to enjoy. If PiKaraoke has made your parties better and you'd like to help keep the project alive and growing, feel free to [buy me a coffee](https://www.buymeacoffee.com/vicwomg)! <br/><br/>
 <a href="https://www.buymeacoffee.com/vicwomg" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>

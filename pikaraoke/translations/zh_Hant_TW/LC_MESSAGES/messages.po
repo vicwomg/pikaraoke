@@ -1367,6 +1367,21 @@ msgstr "已下載"
 msgid "Add new songs from YouTube"
 msgstr "從 YouTube 找新歌"
 
+#. Subtitle settings label
+#: templates/home.html
+msgid "Line by line"
+msgstr "逐行"
+
+#. Subtitle settings label
+#: templates/home.html
+msgid "Three lines"
+msgstr "三行"
+
+#. Subtitle settings label
+#: templates/home.html
+msgid "Show all"
+msgstr "全部顯示"
+
 #. Placeholder in the box used to search YouTube for a song to download.
 #: templates/search.html:505
 msgid "Search YouTube by title, artist..."

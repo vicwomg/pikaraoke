@@ -5,18 +5,13 @@
 		align-items: center;
 		gap: 0.75rem;
 	}
-	@media screen and (max-width: 480px) {
-		.subtitle-controls-row {
-			align-items: stretch;
-			flex-direction: column;
-		}
-		.subtitle-controls-row > * {
-			width: 100%;
-		}
-		.subtitle-controls-row .select,
-		.subtitle-controls-row select {
-			width: 100%;
-		}
+	.subtitle-controls-row .select {
+		flex: 1;
+		min-width: 0;
+		width: 100%;
+	}
+	.subtitle-controls-row .select select {
+		width: 100%;
 	}
 </style>
 <script>
@@ -40,14 +35,23 @@
 	// Bar nodes, cached so the per-second ticks don't re-query them.
 	var npFill, npBar, npElapsed, npRemaining;
 	var ratingPlaybackId = null;
-	var subtitleLabels = {
-		enabled: {{ _('Turn subtitles off') | tojson }},
-		disabled: {{ _('Turn subtitles on') | tojson }}
-	};
 	var ratingLabels = {
 		voteCount: {{ _('%(count)s people rated', count='__COUNT__') | tojson }},
 		submitted: {{ _('Rating submitted') | tojson }}
 	};
+	var subtitleLabels = {
+		enabled: {{ _('Turn subtitles off') | tojson }},
+		disabled: {{ _('Turn subtitles on') | tojson }}
+	};
+
+	function setSubtitleSettings(enabled, mode) {
+		var isEnabled = Boolean(enabled);
+		$("#subtitle-toggle")
+			.toggleClass("is-primary", isEnabled)
+			.attr("aria-pressed", isEnabled)
+			.attr("title", isEnabled ? subtitleLabels.enabled : subtitleLabels.disabled);
+		$("#subtitle-mode").val(mode || "line");
+	}
 
 	// The heading a newcomer (or anyone on the idle lobby) sees; otherwise the
 	// heading is the playback state. Held here so joining can switch it without
@@ -207,12 +211,7 @@
 			console.log("setting volume to " + volume);
 			$("#volume-slider").val(volume);
 		}
-		$("#subtitle-toggle")
-			.toggleClass("is-primary", Boolean(np.subtitle_enabled))
-			.attr("aria-pressed", Boolean(np.subtitle_enabled))
-			.attr("title", np.subtitle_enabled ? subtitleLabels.enabled : subtitleLabels.disabled)
-			.find("span").last().text(np.subtitle_enabled ? subtitleLabels.enabled : subtitleLabels.disabled);
-		$("#subtitle-mode").val(np.subtitle_mode || "line");
+		setSubtitleSettings(np.subtitle_enabled !== false, np.subtitle_mode);
 
 		// Paused: the button resumes rather than pauses.
 		if (window.isNowPlaying(np)) {
@@ -442,12 +441,7 @@
 			if (data.playback_id === ratingPlaybackId) $("#audience-vote-count").text(ratingLabels.voteCount.replace("__COUNT__", data.count));
 		});
 		window.onPageSocket("subtitle_settings", function (settings) {
-			$("#subtitle-toggle")
-				.toggleClass("is-primary", settings.enabled)
-				.attr("aria-pressed", settings.enabled)
-				.attr("title", settings.enabled ? subtitleLabels.enabled : subtitleLabels.disabled)
-				.find("span").last().text(settings.enabled ? subtitleLabels.enabled : subtitleLabels.disabled);
-			$("#subtitle-mode").val(settings.mode);
+			setSubtitleSettings(settings.enabled, settings.mode);
 		});
 
 		document.addEventListener("visibilitychange", function () {
@@ -637,10 +631,9 @@
 			{% if admin %}{{ advanced_panel() }}{% endif %}
 		</div>
 		<div id="subtitle-controls" class="box has-background-dark mt-2">
-			<p class="label mb-2">{% trans %}Subtitles{% endtrans %}</p>
 			<div class="subtitle-controls-row">
 				<button type="button" class="button is-small is-primary" id="subtitle-toggle" aria-pressed="true" title="{{ _('Turn subtitles off') | forceescape }}">
-					<span class="icon"><i class="ph ph-subtitles"></i></span><span>{{ _('Turn subtitles off') | forceescape }}</span>
+					<span class="icon"><i class="ph ph-subtitles"></i></span>
 				</button>
 				<div class="select is-small">
 					<select id="subtitle-mode" aria-label="{{ _('Subtitle display mode') | forceescape }}">
@@ -665,8 +658,8 @@
 	</div>
 	{% endif %}
 	<div id="splash-sound-controls" class="buttons mt-3 mb-0" style="display:none">
-		<button class="button is-small" id="sound-applause"><span class="icon"><i class="ph ph-hands-clapping"></i></span><span>{% trans %}Applause{% endtrans %}</span></button>
-		<button class="button is-small" id="sound-cheer"><span class="icon"><i class="ph ph-megaphone"></i></span><span>{% trans %}Cheer{% endtrans %}</span></button>
+		<button class="button is-small" id="sound-applause"><span class="icon"><i class="ph ph-hands-clapping"></i></span></button>
+		<button class="button is-small" id="sound-cheer"><span class="icon"><i class="ph ph-megaphone"></i></span></button>
 	</div>
 
 	{# Not-playing-yet state (autoplay off): Start and Skip up front, with the key
