@@ -12,8 +12,6 @@ from pikaraoke.lib.youtube_dl import (
     canonical_youtube_url,
     download_youtube_subtitle,
     get_stream_url,
-    get_video_metadata,
-    get_youtube_id_from_url,
 )
 
 _ = flask_babel.gettext
@@ -74,28 +72,6 @@ class DownloadBody(Schema):
         data["song_url"] = _validate_youtube_target(data["song_url"], "song_url")
 
 
-class StreamEnqueueBody(Schema):
-    song_url = fields.String(required=True)
-    song_added_by = fields.String(
-        required=True,
-        validate=validate.Length(max=SINGER_NAME_MAX_LENGTH),
-    )
-    song_title = fields.String(load_default="")
-    duration = fields.Integer(load_default=None, allow_none=True, validate=validate.Range(min=1))
-    quality = fields.Integer(load_default=1080, validate=validate.OneOf((2160, 1440, 1080, 720, 480, 360)))
-    subtitle_language = fields.String(
-        load_default="", validate=validate.OneOf(_SUBTITLE_LANGUAGE_CHOICES)
-    )
-
-    @validates_schema
-    def check_fields(self, data, **kwargs):
-        name = data["song_added_by"]
-        if not name.strip() or "<" in name or ">" in name:
-            raise ValidationError(_("Invalid singer name"), "song_added_by")
-        data["song_added_by"] = name.strip()
-        data["song_url"] = _validate_youtube_target(data["song_url"], "song_url")
-
-
 @search_api_bp.route("/api/preview")
 @public
 @search_api_bp.arguments(PreviewQuery, location="query")
@@ -129,45 +105,3 @@ def download(form):
     )
 
     return jsonify({"status": "ok"})
-
-
-@search_api_bp.route("/api/stream/enqueue", methods=["POST"])
-@public
-@search_api_bp.arguments(StreamEnqueueBody, location="json")
-def enqueue_stream(form):
-    """Queue a YouTube source URL for playback without downloading it."""
-    k = get_karaoke_instance()
-    url = form["song_url"]
-    title = form["song_title"]
-    duration = form["duration"]
-    metadata = get_video_metadata(url) if not title or duration is None else None
-    title = title or (metadata and metadata["title"]) or url
-    duration = duration or (metadata and metadata["duration"])
-    youtube_id = (metadata and metadata["youtube_id"]) or get_youtube_id_from_url(url)
-    survivor = k.singer_manager.merged_into_name(form["song_added_by"])
-    if survivor:
-        return jsonify({"success": False, "error": _("This name was merged into %(name)s", name=survivor)}), 400
-
-    subtitle_path = None
-    if form["subtitle_language"]:
-        subtitle_path = download_youtube_subtitle(
-            url,
-            k.download_path,
-            form["subtitle_language"],
-            k.youtubedl_proxy,
-            k.additional_ytdl_args,
-        )
-
-    result = k.queue_manager.enqueue(
-        url,
-        form["song_added_by"],
-        source_url=url,
-        title=title,
-        duration=duration,
-        youtube_id=youtube_id,
-        source_quality=form["quality"],
-        subtitle_path=subtitle_path,
-    )
-    if result[0]:
-        broadcast_event("queue_update")
-    return jsonify({"success": bool(result[0]), "message": result[1]})

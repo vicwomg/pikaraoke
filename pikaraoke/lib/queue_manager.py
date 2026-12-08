@@ -118,12 +118,7 @@ class QueueManager:
         semitones: int = 0,
         add_to_front: bool = False,
         log_action: bool = True,
-        source_url: str | None = None,
-        duration: int | None = None,
-        youtube_id: str | None = None,
         title: str | None = None,
-        source_quality: int = 1080,
-        subtitle_path: str | None = None,
     ) -> list[bool | str]:
         """Add a song to the queue. Returns [success, message]."""
         title = title or self._resolve_title(song_path)
@@ -149,14 +144,6 @@ class QueueManager:
             "title": title,
             "semitones": semitones,
         }
-        if source_url:
-            queue_item.update(
-                source_url=source_url,
-                duration=duration,
-                youtube_id=youtube_id,
-                source_quality=source_quality,
-                subtitle_path=subtitle_path,
-            )
         if add_to_front:
             # MSG: Message shown after the song is added to the top of the queue
             self._events.emit(
@@ -182,8 +169,7 @@ class QueueManager:
         self._events.emit("now_playing_update")
         # Last, so the duration probe a subscriber runs does not sit in front of
         # the UI updates. The song waits minutes before it plays.
-        if not source_url:
-            self._events.emit("song_queued", song_path)
+        self._events.emit("song_queued", song_path)
         return [
             True,
             _("Song added to the queue: %s") % title,
@@ -340,8 +326,6 @@ class QueueManager:
         index = self._find_song_index(song_path)
         if index == -1:
             logging.error("Song not found in queue: " + song_path)
-            return False
-        if self.queue[index].get("source_url"):
             return False
         self.queue[index]["semitones"] = semitones
         self._events.emit("now_playing_update")

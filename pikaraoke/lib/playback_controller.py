@@ -3,7 +3,6 @@
 import logging
 import os
 import time
-import uuid
 from glob import glob
 from typing import TYPE_CHECKING, Callable
 
@@ -13,7 +12,6 @@ from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.file_resolver import delete_stream_files
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.stream_manager import PlaybackResult, StreamManager
-from pikaraoke.lib.youtube_dl import get_stream_url
 
 if TYPE_CHECKING:
     import subprocess
@@ -58,9 +56,6 @@ class PlaybackController:
 
     now_playing: str | None = None
     now_playing_filename: str | None = None
-    now_playing_source_url: str | None = None
-    now_playing_youtube_id: str | None = None
-    now_playing_source_quality: int = 1080
     now_playing_user: str | None = None
     now_playing_transpose: int = 0
     now_playing_duration: int | None = None
@@ -133,8 +128,6 @@ class PlaybackController:
         )
 
         self.claim(file_path)
-        self.now_playing_source_url = None
-        self.now_playing_youtube_id = None
 
         result = self.stream_manager.play_file(file_path, semitones)
 
@@ -175,57 +168,6 @@ class PlaybackController:
 
         logging.debug("Stream is playing")
         return result
-
-    def play_stream(
-        self,
-        source_url: str,
-        title: str,
-        user: str,
-        duration: int | None = None,
-        youtube_id: str | None = None,
-        max_height: int = 1080,
-        subtitle_path: str | None = None,
-    ) -> PlaybackResult:
-        """Resolve and play a remote YouTube stream without storing a media file."""
-        stream_url = get_stream_url(source_url, max_height)
-        if stream_url is None:
-            self.now_playing_filename = None
-            self.now_playing_source_url = None
-            self.now_playing_youtube_id = None
-            self.now_playing_subtitle_path = None
-            return PlaybackResult(success=False, error=_("Could not open the YouTube stream"))
-
-        playback_id = uuid.uuid4().hex
-        self.claim(source_url)
-        self.now_playing_source_url = source_url
-        self.now_playing_youtube_id = youtube_id
-        self.now_playing_source_quality = max_height
-        self.playback_id = playback_id
-        self.now_playing = title
-        self.now_playing_user = user
-        self.now_playing_transpose = 0
-        self.now_playing_duration = duration
-        self.now_playing_url = stream_url
-        self.now_playing_subtitle_url = None
-        self.now_playing_subtitle_path = (
-            subtitle_path if subtitle_path and os.path.isfile(subtitle_path) else None
-        )
-        self.now_playing_position = 0
-        self.is_paused = False
-        self.events.emit("playback_started")
-
-        if not self._wait_for_start(monitor_transcode=False):
-            error_msg = _("YouTube stream did not start")
-            logging.error(error_msg)
-            self.end_song("timeout", self.playback_id)
-            return PlaybackResult(success=False, error=error_msg)
-
-        return PlaybackResult(
-            success=True,
-            stream_url=stream_url,
-            stream_uid=playback_id,
-            duration=duration,
-        )
 
     def claim(self, file_path: str) -> None:
         """Mark a file as the one playback owns, before any of it is read.
@@ -443,7 +385,6 @@ class PlaybackController:
             "now_playing_duration": self.now_playing_duration,
             "now_playing_transpose": self.now_playing_transpose,
             "now_playing_url": self.now_playing_url,
-            "now_playing_is_stream": self.now_playing_source_url is not None,
             "now_playing_subtitle_url": self.now_playing_subtitle_url,
             "now_playing_caption_url": (
                 self.stream_manager._with_base_path(f"/subtitle/file/{self.playback_id}")
@@ -461,9 +402,6 @@ class PlaybackController:
         self.playback_id = None
         self.now_playing = None
         self.now_playing_filename = None
-        self.now_playing_source_url = None
-        self.now_playing_youtube_id = None
-        self.now_playing_source_quality = 1080
         self.now_playing_user = None
         self.now_playing_url = None
         self.now_playing_subtitle_url = None

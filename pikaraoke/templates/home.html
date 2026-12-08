@@ -40,6 +40,14 @@
 	// Bar nodes, cached so the per-second ticks don't re-query them.
 	var npFill, npBar, npElapsed, npRemaining;
 	var ratingPlaybackId = null;
+	var subtitleLabels = {
+		enabled: {{ _('Turn subtitles off') | tojson }},
+		disabled: {{ _('Turn subtitles on') | tojson }}
+	};
+	var ratingLabels = {
+		voteCount: {{ _('%(count)s people rated', count='__COUNT__') | tojson }},
+		submitted: {{ _('Rating submitted') | tojson }}
+	};
 
 	// The heading a newcomer (or anyone on the idle lobby) sees; otherwise the
 	// heading is the playback state. Held here so joining can switch it without
@@ -192,8 +200,6 @@
 		// Each key slider reflects its own song.
 		setTranspose("#transpose", "#semitones-label", np.now_playing_transpose);
 		setTranspose("#pending-transpose", "#pending-semitones-label", np.up_next_transpose);
-		$("#transpose, #submit-transpose").prop("disabled", !!np.now_playing_is_stream);
-		$("#pending-transpose, #submit-pending-transpose").prop("disabled", !!np.up_next_stream);
 
 		// set the volume slider to the current volume
 		if (np.volume != volume) {
@@ -204,8 +210,8 @@
 		$("#subtitle-toggle")
 			.toggleClass("is-primary", Boolean(np.subtitle_enabled))
 			.attr("aria-pressed", Boolean(np.subtitle_enabled))
-			.attr("title", np.subtitle_enabled ? "關閉字幕" : "開啟字幕")
-			.find("span").last().text(np.subtitle_enabled ? "關閉字幕" : "開啟字幕");
+			.attr("title", np.subtitle_enabled ? subtitleLabels.enabled : subtitleLabels.disabled)
+			.find("span").last().text(np.subtitle_enabled ? subtitleLabels.enabled : subtitleLabels.disabled);
 		$("#subtitle-mode").val(np.subtitle_mode || "line");
 
 		// Paused: the button resumes rather than pauses.
@@ -367,7 +373,7 @@
 		function refreshAudienceRatings() {
 			if (!ratingPlaybackId) return;
 			$.get(window.pikaraokeConfig.basePath + "/api/ratings/" + encodeURIComponent(ratingPlaybackId))
-				.done(function (data) { $("#audience-vote-count").text(data.count + " 人已評分"); });
+				.done(function (data) { $("#audience-vote-count").text(ratingLabels.voteCount.replace("__COUNT__", data.count)); });
 		}
 		$("#audience-submit").click(function () {
 			if (!ratingPlaybackId) return;
@@ -376,7 +382,7 @@
 					url: window.pikaraokeConfig.basePath + "/api/ratings/" + encodeURIComponent(ratingPlaybackId),
 					type: "POST", contentType: "application/json",
 					data: JSON.stringify({ score: Number($("#audience-score").val()), comment: $("#audience-comment").val() })
-				}).done(function () { refreshAudienceRatings(); showNotification("已送出評分", "is-success"); });
+				}).done(function () { refreshAudienceRatings(); showNotification(ratingLabels.submitted, "is-success"); });
 			});
 		});
 
@@ -433,14 +439,14 @@
 			if (npPlaying && npDuration) renderBar(position, npDuration, false);
 		});
 		window.onPageSocket("audience_ratings", function (data) {
-			if (data.playback_id === ratingPlaybackId) $("#audience-vote-count").text(data.count + " 人已評分");
+			if (data.playback_id === ratingPlaybackId) $("#audience-vote-count").text(ratingLabels.voteCount.replace("__COUNT__", data.count));
 		});
 		window.onPageSocket("subtitle_settings", function (settings) {
 			$("#subtitle-toggle")
 				.toggleClass("is-primary", settings.enabled)
 				.attr("aria-pressed", settings.enabled)
-				.attr("title", settings.enabled ? "關閉字幕" : "開啟字幕")
-				.find("span").last().text(settings.enabled ? "關閉字幕" : "開啟字幕");
+				.attr("title", settings.enabled ? subtitleLabels.enabled : subtitleLabels.disabled)
+				.find("span").last().text(settings.enabled ? subtitleLabels.enabled : subtitleLabels.disabled);
 			$("#subtitle-mode").val(settings.mode);
 		});
 
@@ -631,14 +637,14 @@
 			{% if admin %}{{ advanced_panel() }}{% endif %}
 		</div>
 		<div id="subtitle-controls" class="box has-background-dark mt-2">
-			<p class="label mb-2">字幕</p>
+			<p class="label mb-2">{% trans %}Subtitles{% endtrans %}</p>
 			<div class="subtitle-controls-row">
-				<button type="button" class="button is-small is-primary" id="subtitle-toggle" aria-pressed="true" title="關閉字幕">
-					<span class="icon"><i class="ph ph-subtitles"></i></span><span>關閉字幕</span>
+				<button type="button" class="button is-small is-primary" id="subtitle-toggle" aria-pressed="true" title="{{ _('Turn subtitles off') | forceescape }}">
+					<span class="icon"><i class="ph ph-subtitles"></i></span><span>{{ _('Turn subtitles off') | forceescape }}</span>
 				</button>
 				<div class="select is-small">
-					<select id="subtitle-mode" aria-label="字幕顯示方式">
-						<option value="line">逐行顯示</option><option value="three">三行顯示</option><option value="all">全部顯示</option>
+					<select id="subtitle-mode" aria-label="{{ _('Subtitle display mode') | forceescape }}">
+						<option value="line">{% trans %}Line by line{% endtrans %}</option><option value="three">{% trans %}Three lines{% endtrans %}</option><option value="all">{% trans %}Show all{% endtrans %}</option>
 					</select>
 				</div>
 			</div>
@@ -646,21 +652,21 @@
 	</div>
 	{% if allow_audience_rating %}
 	<div id="audience-rating" class="box mt-3" style="display:none">
-		<p class="has-text-weight-semibold mb-2">為歌唱者評分</p>
+		<p class="has-text-weight-semibold mb-2">{% trans %}Rate the singer{% endtrans %}</p>
 		<div class="is-flex is-align-items-center" style="gap:.75rem">
 			<input id="audience-score" type="range" min="1" max="100" value="80" style="flex:1" aria-label="{% trans %}Score{% endtrans %}" />
 			<strong id="audience-score-value">80</strong>
 		</div>
-		<textarea id="audience-comment" class="textarea mt-2" rows="2" maxlength="240" placeholder="留下評語"></textarea>
+		<textarea id="audience-comment" class="textarea mt-2" rows="2" maxlength="240" placeholder="{{ _('Leave a comment') | forceescape }}"></textarea>
 		<div class="is-flex is-align-items-center is-justify-content-space-between mt-2">
 			<span id="audience-vote-count" class="is-size-7 has-text-grey-light"></span>
-			<button id="audience-submit" class="button is-primary is-small">送出評分</button>
+			<button id="audience-submit" class="button is-primary is-small">{% trans %}Submit rating{% endtrans %}</button>
 		</div>
 	</div>
 	{% endif %}
 	<div id="splash-sound-controls" class="buttons mt-3 mb-0" style="display:none">
-		<button class="button is-small" id="sound-applause"><span class="icon"><i class="ph ph-hands-clapping"></i></span><span>掌聲</span></button>
-		<button class="button is-small" id="sound-cheer"><span class="icon"><i class="ph ph-megaphone"></i></span><span>歡呼</span></button>
+		<button class="button is-small" id="sound-applause"><span class="icon"><i class="ph ph-hands-clapping"></i></span><span>{% trans %}Applause{% endtrans %}</span></button>
+		<button class="button is-small" id="sound-cheer"><span class="icon"><i class="ph ph-megaphone"></i></span><span>{% trans %}Cheer{% endtrans %}</span></button>
 	</div>
 
 	{# Not-playing-yet state (autoplay off): Start and Skip up front, with the key
