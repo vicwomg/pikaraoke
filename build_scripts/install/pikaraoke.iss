@@ -1,16 +1,16 @@
 ; Bootstrapper around install.ps1 / uninstall.ps1. Owns only the shortcuts and the
 ; Add/Remove Programs entry. Build with build_installer.ps1.
 
-#define AppName "PiKaraoke"
-#define AppPublisher "vicwomg"
-#define AppURL "https://github.com/vicwomg/pikaraoke"
+#define AppName "PiKaraoke Happy"
+#define AppPublisher "PiKaraoke Happy"
+#define AppURL "https://github.com/youngNW/pikaraoke-happy"
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 
 [Setup]
-AppId={{0F840587-0065-4392-9265-066F0297E386}
+AppId={{A1AFC2F3-3F12-4C0D-9067-51DB0B3BC5B4}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -124,7 +124,7 @@ begin
             ' -NoConfirm -NoShortcuts -ExePathOutFile "' + ExeOutFile + '"';
 
   WizardForm.StatusLabel.Caption :=
-    'Installing ffmpeg, deno and PiKaraoke. This can take several minutes...';
+    'Installing ffmpeg, deno and PiKaraoke Happy. This can take several minutes...';
 
   { winget writes progress with carriage returns, so capture stalls on big downloads. }
   WizardForm.ProgressGauge.Style := npbstMarquee;

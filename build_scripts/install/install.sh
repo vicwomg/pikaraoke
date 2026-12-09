@@ -9,6 +9,7 @@ set -o pipefail
 # Handle flags
 CONFIRM="y"
 LOCAL="n"
+PACKAGE_SOURCE="youngNW/pikaraoke-happy"
 while [[ "$#" -gt 0 ]]; do
     case $1 in
         -y|--yes) CONFIRM="n" ;;
@@ -59,9 +60,9 @@ fi
 
 DISPLAY_LIST=$(IFS=", "; echo "${DISPLAY_PKGS[*]}")
 if [ -z "$DISPLAY_LIST" ]; then
-    INSTALL_LIST="pikaraoke (via uv)"
+    INSTALL_LIST="PiKaraoke Happy (via uv from GitHub)"
 else
-    INSTALL_LIST="$DISPLAY_LIST, pikaraoke (via uv)"
+    INSTALL_LIST="$DISPLAY_LIST, PiKaraoke Happy (via uv from GitHub)"
 fi
 
 echo "The following packages will be installed/updated: $INSTALL_LIST"
@@ -157,8 +158,8 @@ else
     exit 1
 fi
 
-# Install pikaraoke
-echo "Installing pikaraoke via uv..."
+# Install PiKaraoke Happy from this fork, not the upstream PyPI package.
+echo "Installing PiKaraoke Happy from GitHub..."
 
 if uv tool list | grep -q "pikaraoke"; then
     WAS_INSTALLED=1
@@ -166,14 +167,14 @@ if uv tool list | grep -q "pikaraoke"; then
     if [ "$LOCAL" == "y" ]; then
         uv tool install --force .
     else
-        uv tool upgrade pikaraoke
+        uv tool install --force "git+https://github.com/${PACKAGE_SOURCE}.git"
     fi
 else
     WAS_INSTALLED=0
     if [ "$LOCAL" == "y" ]; then
         uv tool install .
     else
-        uv tool install pikaraoke
+        uv tool install "git+https://github.com/${PACKAGE_SOURCE}.git"
     fi
 fi
 
@@ -184,7 +185,7 @@ if [ $INSTALL_SHORTCUTS -eq 1 ]; then
     SHARE_DIR="$HOME/.local/share/pikaraoke"
     mkdir -p "$SHARE_DIR"
     ICON_PATH="$SHARE_DIR/logo.icns"
-    ICON_URL="https://raw.githubusercontent.com/vicwomg/pikaraoke/refs/heads/master/pikaraoke/static/icons/logo.icns"
+    ICON_URL="https://raw.githubusercontent.com/${PACKAGE_SOURCE}/refs/heads/master/pikaraoke/static/icons/logo.icns"
     if [ ! -f "$ICON_PATH" ]; then
         curl -fsSL "$ICON_URL" -o "$ICON_PATH" || echo "Warning: Could not download icon"
     fi

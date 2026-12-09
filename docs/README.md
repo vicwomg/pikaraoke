@@ -1,7 +1,8 @@
 # PiKaraoke
 
-<img width="588" alt="pikaraoke-banner" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/banner.png" />
+<img width="588" alt="pikaraoke-banner" src="https://raw.githubusercontent.com/youngNW/pikaraoke-happy/master/docs/images/banner.png" />
 
+This project is a modified fork of [vicwomg/pikaraoke](https://github.com/vicwomg/pikaraoke).<br>
 PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" experience to your home. It transforms your computer or Raspberry Pi into a dedicated karaoke station with a full-screen player and an instant web interface. Guests can join by simply scanning a QR code—no app downloads required—to browse your local library, manage the queue, and access countless karaoke hits from YouTube.
 
 - 📱 Instant Mobile Remote: Search and queue songs from any smartphone—just scan and sing.
@@ -10,16 +11,11 @@ PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" 
 - 🎹 Live Pitch Shifting: Adjust the key of any song to match your vocal range.
 - 🛠️ Admin Control: Manage the queue and settings via a password-protected admin mode.
 - 📊 Session Management: Every night is recorded automatically—browse the play history, then see which songs and performers topped the charts.
-- 🐧 Lightweight & Versatile: Runs anywhere from a basic Raspberry Pi to a high-end PC.
+- 🐧 Lightweight & Versatile: Runs anywhere from a basic Raspberry Pi to a high-end PC.<br>
 =====New features added to pikaraoke-happy=====
-- 📝 Subtitle Support: Display karaoke subtitles as a current line, nearby lines, or a full transcript.
+- 📝 Subtitle Support: Download and display YouTube CC subtitles as a current line, nearby lines, or a full transcript.
 - ⭐ Audience Scoring: Let the audience rate each performance.
 - 👏 Audience Reactions: Trigger applause and cheer sound effects for the singer.
-
-Love PiKaraoke? This project is independently maintained and free for everyone to enjoy. If PiKaraoke has made your parties better and you'd like to help keep the project alive and growing, feel free to [buy me a coffee](https://www.buymeacoffee.com/vicwomg)! <br/><br/>
-<a href="https://www.buymeacoffee.com/vicwomg" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
-
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-green.svg)](https://conventionalcommits.org)
 
 ## Table of Contents
 
@@ -46,26 +42,34 @@ For a streamlined installation that handles all dependencies (uv, ffmpeg, deno) 
 ### Linux & macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vicwomg/pikaraoke/master/build_scripts/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/youngNW/pikaraoke-happy/master/build_scripts/install/install.sh | bash
 ```
 
 ### Windows (installer)
 
-Download `PiKaraoke-<version>-setup.exe` from the [latest release](https://github.com/vicwomg/pikaraoke/releases) and run it. It adds Start Menu and desktop shortcuts.
+Download `PiKaraoke-Happy-<version>-setup.exe` from the [PiKaraoke Happy releases](https://github.com/youngNW/pikaraoke-happy/releases) and run it. It adds Start Menu and desktop shortcuts.
 
 Windows shows a blue "Windows protected your PC" screen because the installer is unsigned. Click **More info**, then **Run anyway**.
 
 To uninstall, use **Settings > Apps**.
 
+To build the installer yourself on Windows, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), open PowerShell at the repository root, and run:
+
+```powershell
+.\build_scripts\install\build_installer.ps1
+```
+
+The generated `dist\PiKaraoke-Happy-<version>-setup.exe` can be attached to a GitHub Release. The `release-please` workflow does this automatically after Release Please creates a release: open **Actions > release-please**, run the workflow, then publish/merge the generated release PR as usual. The Windows build job compiles the installer and attaches it to that release. Python packages are not published to PyPI.
+
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/vicwomg/pikaraoke/master/build_scripts/install/install.ps1 | iex
+irm https://raw.githubusercontent.com/youngNW/pikaraoke-happy/master/build_scripts/install/install.ps1 | iex
 ```
 
 To uninstall, swap `install.ps1` for `uninstall.ps1`.
 
-After installation, you can launch pikaraoke from the command line with `pikaraoke` or from a desktop shortcut. Re-running the above command will update a previous pikaraoke installation to the latest version.
+After installation, you can launch PiKaraoke Happy from the command line with `pikaraoke` or from a desktop shortcut. Re-running the above command updates the fork installation. The launcher is still named `pikaraoke`, so it shares that command name with the upstream project.
 
 Uninstalling removes the pikaraoke package and its shortcuts. Your songs, settings, ffmpeg, deno and uv are left in place.
 
@@ -80,13 +84,17 @@ Uninstalling removes the pikaraoke package and its shortcuts. Your songs, settin
 
 ### Install the pikaraoke package
 
-We recommend installing pikaraoke via [uv](https://github.com/astral-sh/uv).
+The upstream project publishes a package named `pikaraoke` on PyPI. To install this fork, install directly from its GitHub repository with [uv](https://github.com/astral-sh/uv):
 
 ```sh
-uv tool install pikaraoke
+uv tool install git+https://github.com/youngNW/pikaraoke-happy.git
 ```
 
-You may alternately use the standard python `pip install pikaraoke` installer if you are familiar with virtual environments or you are not concerned with global package isolation.
+With pip, use the fork's repository URL inside your virtual environment:
+
+```sh
+python -m pip install "git+https://github.com/youngNW/pikaraoke-happy.git"
+```
 
 ## Usage
 
@@ -100,48 +108,90 @@ Launches the player in "headed" mode via your default browser. Scan the QR code 
 
 See the help command `pikaraoke --help` for available options.
 
-To upgrade to the latest version of pikaraoke, run:
+To update a uv installation of PiKaraoke Happy, run:
 
 ```sh
-uv tool upgrade pikaraoke
+uv tool install --force git+https://github.com/youngNW/pikaraoke-happy.git
 ```
 
 ## Docker instructions
 
-The Docker files are included in this repository, but Docker does not start automatically when you clone it. The Compose file is an example under `build_scripts/docker/` and is named `docker-compose.yml.example`, so copy it to the repository root as `docker-compose.yml` before running Compose.
+PiKaraoke Happy's Docker image is published to GitHub Container Registry (GHCR) as `ghcr.io/youngnw/pikaraoke-happy`. Pushing a version tag such as `1.24.0` or `v1.24.0` builds and publishes a multi-platform image (`linux/amd64` and `linux/arm64`) and updates the `latest` tag. Docker Desktop (Windows/macOS) or Docker Engine (Linux) must be installed and running. The first package publish may be private by default; in the repository's GitHub **Packages** settings, change the container package visibility to **Public** before using it without authentication.
 
-From the repository root, run:
+### Run the published image
 
-```sh
-cp build_scripts/docker/docker-compose.yml.example docker-compose.yml
-```
-
-Edit `docker-compose.yml`: replace `<YOUR_LAN_IP>` with the LAN IP address of the computer running Docker, and set `TZ` to your timezone. Then start the prebuilt Docker Hub image:
+The GHCR image is public and does not require `docker login`. Replace `<YOUR_LAN_IP>` with the LAN IP of the computer running Docker.
 
 ```sh
-docker compose up -d
-```
-
-Open `http://<YOUR_LAN_IP>:5555` on that computer or another device on the same network. Compose persists songs in `./songs` and settings in `./data`.
-
-To build the image from your local clone instead, edit the Compose file to uncomment the `build` block and comment out the `image` line. The build context is the repository root; `docker compose up -d --build` will then build and start the app. Docker Desktop or Docker Engine with the Compose plugin must already be installed and running.
-
-To stop the service, run `docker compose down`. Use `docker compose logs -f` to inspect startup errors.
-
-Run PiKaraoke in Docker using the command below. Note the requirements for port mapping, LAN IP specification, and persistent volume mounts (set to ~/.pikaraoke in the example for simplicity):
-
-```sh
-docker run -p 5555:5555 \
-  -e TZ=Europe/London \
-  -v ~/pikaraoke-songs:/app/pikaraoke-songs \
-  -v ~/.pikaraoke:/home/pikaraoke/.pikaraoke \
-  vicwomg/pikaraoke:latest \
+mkdir -p songs data
+docker run -d --name pikaraoke-happy \
+  -p 5555:5555 \
+  -e TZ=Asia/Taipei \
+  -v "$(pwd)/songs:/app/pikaraoke-songs" \
+  -v "$(pwd)/data:/home/pikaraoke/.pikaraoke" \
+  ghcr.io/youngnw/pikaraoke-happy:latest \
   -u http://<YOUR_LAN_IP>:5555
 ```
 
-Set `TZ` to your own timezone, taken from the "TZ identifier" column of the [tz database list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+On Windows PowerShell:
 
-For more information and a configurable docker-compose example, [see official Dockerhub repo](https://hub.docker.com/r/vicwomg/pikaraoke)
+```powershell
+New-Item -ItemType Directory -Force songs, data | Out-Null
+docker run -d --name pikaraoke-happy `
+  -p 5555:5555 `
+  -e TZ=Asia/Taipei `
+  -v "${PWD}/songs:/app/pikaraoke-songs" `
+  -v "${PWD}/data:/home/pikaraoke/.pikaraoke" `
+  ghcr.io/youngnw/pikaraoke-happy:latest `
+  -u http://<YOUR_LAN_IP>:5555
+```
+
+For a specific release, replace `latest` with a version tag, such as `1.24.0`.
+
+To publish manually, open **Actions > Publish Docker image to GHCR > Run workflow**. Manual runs publish the image for the selected branch or ref without changing the `latest` tag; use a version tag to publish a release and update `latest`.
+
+### Build from source
+
+To build the current checkout yourself, run the commands below from the repository root. This uses local source and does not need to pull the PiKaraoke Happy image from GHCR.
+
+### Build and run on Linux
+
+Use these commands when you want to build the current checkout yourself:
+
+```sh
+docker build -f build_scripts/docker/Dockerfile -t pikaraoke-happy:local .
+mkdir -p songs data
+docker run -d --name pikaraoke-happy \
+  -p 5555:5555 \
+  -e TZ=Asia/Taipei \
+  -v "$(pwd)/songs:/app/pikaraoke-songs" \
+  -v "$(pwd)/data:/home/pikaraoke/.pikaraoke" \
+  pikaraoke-happy:local \
+  -u http://<YOUR_LAN_IP>:5555
+```
+
+### Build and run on Windows (PowerShell)
+
+Use these commands when you want to build the current checkout yourself. Run them from the repository root. Replace `<YOUR_LAN_IP>` with the Windows computer's LAN IP address. Docker Desktop must be using Linux containers.
+
+```powershell
+docker build -f build_scripts/docker/Dockerfile -t pikaraoke-happy:local .
+New-Item -ItemType Directory -Force songs, data | Out-Null
+docker run -d --name pikaraoke-happy `
+  -p 5555:5555 `
+  -e TZ=Asia/Taipei `
+  -v "${PWD}/songs:/app/pikaraoke-songs" `
+  -v "${PWD}/data:/home/pikaraoke/.pikaraoke" `
+  pikaraoke-happy:local `
+  -u http://<YOUR_LAN_IP>:5555
+```
+
+Open `http://<YOUR_LAN_IP>:5555` from the Docker host or another device on the same network. Replace the timezone with a [TZ database identifier](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) if needed. The `songs` and `data` folders keep your media and settings when the container is recreated.
+
+To view logs, run `docker logs -f pikaraoke-happy`. To stop and remove the container, run `docker rm -f pikaraoke-happy`; the local `songs` and `data` folders remain.
+
+The same local build is available through the included Compose example: copy `build_scripts/docker/docker-compose.yml.example` to `docker-compose.yml`, set `TZ` and `-u http://<YOUR_LAN_IP>:5555` in its `environment` and `command`, then run `docker compose up -d --build` from the repository root. Compose builds the image locally.
+
 
 To run under a path prefix (e.g., `/karaoke`), add `--base-path /your-path` and set `-u` to the public origin. Example: `--base-path /karaoke -u https://example.com`. PiKaraoke will generate links under `/karaoke` automatically. For reverse proxy setups, the proxy must forward both HTTP and WebSocket traffic for that path to PiKaraoke. Path-based nginx-proxy setups typically also need `VIRTUAL_PATH=/karaoke` with `VIRTUAL_DEST=/`.
 
@@ -159,10 +209,10 @@ To run under a path prefix (e.g., `/karaoke`), add `--base-path /your-path` and 
 
 ## Contributing
 
-Contributions are welcome. See the [development guide](https://github.com/vicwomg/pikaraoke/blob/master/docs/development.md) for setup, tests and the PR conventions.
+Contributions are welcome. See the [development guide](https://github.com/youngNW/pikaraoke-happy/blob/master/docs/development.md) for setup, tests and the PR conventions.
 
 ## Troubleshooting and guides
 
-See the [Troubleshooting wiki](https://github.com/vicwomg/pikaraoke/wiki/Troubleshooting) for help with issues.
+See the [Troubleshooting wiki](https://github.com/youngNW/pikaraoke-happy/wiki/Troubleshooting) for help with issues.
 
-There are also some great guides [on the wiki](https://github.com/vicwomg/pikaraoke/wiki/) to running pikaraoke in all manner of bizarre places including Android, Chromecast, and embedded TVs!
+There are also some great guides [on the upstream wiki](https://github.com/vicwomg/pikaraoke/wiki/) to running PiKaraoke in all manner of places including Android, Chromecast, and embedded TVs.

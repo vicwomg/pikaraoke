@@ -2,15 +2,11 @@ version: '3.8'
 
 services:
   pikaraoke:
-    # --- BUILD OPTION ---
-    # To build locally, uncomment the build section:
-    # build:
-    #   context: .
-    #   dockerfile: build_scripts/docker/Dockerfile
-
-    # --- IMAGE OPTION ---
-    # Default: Pulls the pre-built image from Docker Hub
-    image: vicwomg/pikaraoke:latest
+    # Build PiKaraoke Happy locally from the repository root.
+    build:
+      context: .
+      dockerfile: build_scripts/docker/Dockerfile
+    image: pikaraoke-happy:local
 
     container_name: PiKaraoke
 
@@ -19,13 +15,13 @@ services:
     #     Replace <YOUR_LAN_IP> with your computer's actual IP (e.g., 192.168.1.50)
     # --config-file-path: Ensures settings are saved to the mounted volume
     command: >
-      -u http://<YOUR_LAN_IP>:5555
+      -u http://192.168.1.50:5555
 
     # --- TIMEZONE ---
     # Set this to your own zone, from the "TZ identifier" column of
     # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
     environment:
-      - TZ=Europe/London
+      - TZ=Asia/Taipei
 
     # --- VOLUMES ---
     # The <local_directory>:<container_directory> format is used.

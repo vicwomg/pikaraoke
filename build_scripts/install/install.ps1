@@ -8,7 +8,7 @@ Param(
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "--- PiKaraoke Windows Installer ---" -ForegroundColor Cyan
+Write-Host "--- PiKaraoke Happy Windows Installer ---" -ForegroundColor Cyan
 
 function Resolve-PikaraokeExe {
     # uv's bin dir first, so an unrelated pip install earlier on PATH does not win.
@@ -98,21 +98,22 @@ Write-Host "Checking for existing uv installations..." -ForegroundColor Yellow
 $uvPackages = ""
 $uvPackages = uv tool list | Out-String
 
-# 6. install pikaraoke with uv
-$wasInstalled = $uvPackages -match "pikaraoke"
+# 6. Install this fork from GitHub. The executable remains named pikaraoke.
+$wasInstalled = $uvPackages -match "(?m)^pikaraoke\s"
+$packageSource = "git+https://github.com/youngNW/pikaraoke-happy.git"
 if ($wasInstalled) {
-    Write-Host "Upgrading pikaraoke via uv..." -ForegroundColor Yellow
+    Write-Host "Updating PiKaraoke Happy from GitHub via uv..." -ForegroundColor Yellow
     if ($Local) {
         uv tool install --force .
     } else {
-        uv tool upgrade pikaraoke
+        uv tool install --force $packageSource
     }
 } else {
-    Write-Host "Installing pikaraoke via uv..." -ForegroundColor Yellow
+    Write-Host "Installing PiKaraoke Happy from GitHub via uv..." -ForegroundColor Yellow
     if ($Local) {
         uv tool install .
     } else {
-        uv tool install pikaraoke
+        uv tool install $packageSource
     }
 }
 if ($LASTEXITCODE -ne 0) { throw "Failed to install/upgrade pikaraoke via uv tool" }
@@ -143,7 +144,7 @@ if ($NoShortcuts) {
             $iconPath = Join-Path ([System.IO.Path]::GetDirectoryName($pikaraokeExe)) "logo.ico"
             $iconFound = $false
             try {
-                $iconUrl = "https://raw.githubusercontent.com/vicwomg/pikaraoke/refs/heads/master/pikaraoke/static/icons/logo.ico"
+                $iconUrl = "https://raw.githubusercontent.com/youngNW/pikaraoke-happy/refs/heads/master/pikaraoke/static/icons/logo.ico"
                 if (!(Test-Path $iconPath)) {
                     Invoke-WebRequest -Uri $iconUrl -OutFile $iconPath -ErrorAction Stop
                 }
