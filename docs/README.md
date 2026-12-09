@@ -35,45 +35,7 @@ PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" 
 - Linux
 - Raspberry Pi 4 or higher (Pi3 works ok with overclocking)
 
-## Quick Install
-
-For a streamlined installation that handles all dependencies (uv, ffmpeg, deno) and installs PiKaraoke, run the following in your terminal:
-
-### Linux & macOS
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/youngNW/pikaraoke-happy/master/build_scripts/install/install.sh | bash
-```
-
-### Windows (installer)
-
-Download `PiKaraoke-Happy-<version>-setup.exe` from the [PiKaraoke Happy releases](https://github.com/youngNW/pikaraoke-happy/releases) and run it. It adds Start Menu and desktop shortcuts.
-
-Windows shows a blue "Windows protected your PC" screen because the installer is unsigned. Click **More info**, then **Run anyway**.
-
-To uninstall, use **Settings > Apps**.
-
-To build the installer yourself on Windows, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), open PowerShell at the repository root, and run:
-
-```powershell
-.\build_scripts\install\build_installer.ps1
-```
-
-The generated `dist\PiKaraoke-Happy-<version>-setup.exe` can be attached to a GitHub Release. The `release-please` workflow does this automatically after Release Please creates a release: open **Actions > release-please**, run the workflow, then publish/merge the generated release PR as usual. The Windows build job compiles the installer and attaches it to that release. Python packages are not published to PyPI.
-
-### Windows (PowerShell)
-
-```powershell
-irm https://raw.githubusercontent.com/youngNW/pikaraoke-happy/master/build_scripts/install/install.ps1 | iex
-```
-
-To uninstall, swap `install.ps1` for `uninstall.ps1`.
-
-After installation, you can launch PiKaraoke Happy from the command line with `pikaraoke` or from a desktop shortcut. Re-running the above command updates the fork installation. The launcher is still named `pikaraoke`, so it shares that command name with the upstream project.
-
-Uninstalling removes the pikaraoke package and its shortcuts. Your songs, settings, ffmpeg, deno and uv are left in place.
-
-## Manual installation (advanced users)
+## Manual install
 
 ### Prerequisites
 
@@ -145,10 +107,6 @@ docker run -d --name pikaraoke-happy `
   ghcr.io/youngnw/pikaraoke-happy:latest `
   -u http://<YOUR_LAN_IP>:5555
 ```
-
-For a specific release, replace `latest` with a version tag, such as `1.24.0`.
-
-To publish manually, open **Actions > Publish Docker image to GHCR > Run workflow**. Manual runs publish the image for the selected branch or ref without changing the `latest` tag; use a version tag to publish a release and update `latest`.
 
 ### Build from source
 
