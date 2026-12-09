@@ -161,20 +161,20 @@ fi
 # Install PiKaraoke Happy from this fork, not the upstream PyPI package.
 echo "Installing PiKaraoke Happy from GitHub..."
 
-if uv tool list | grep -q "pikaraoke"; then
+if uv tool list | grep -q "pikaraoke-happy"; then
     WAS_INSTALLED=1
     echo "PiKaraoke is already installed. Upgrading..."
     if [ "$LOCAL" == "y" ]; then
         uv tool install --force .
     else
-        uv tool install --force "git+https://github.com/${PACKAGE_SOURCE}.git"
+        uv tool install --force --from "git+https://github.com/${PACKAGE_SOURCE}.git" pikaraoke-happy
     fi
 else
     WAS_INSTALLED=0
     if [ "$LOCAL" == "y" ]; then
         uv tool install .
     else
-        uv tool install "git+https://github.com/${PACKAGE_SOURCE}.git"
+        uv tool install --from "git+https://github.com/${PACKAGE_SOURCE}.git" pikaraoke-happy
     fi
 fi
 

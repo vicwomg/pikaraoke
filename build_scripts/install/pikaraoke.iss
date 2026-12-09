@@ -199,6 +199,6 @@ begin
 
   if ResultCode <> 0 then
     MsgBox('The pikaraoke package could not be removed automatically.' + #13#10 +
-           'You can remove it by hand with:  uv tool uninstall pikaraoke',
+           'You can remove it by hand with:  uv tool uninstall pikaraoke-happy',
            mbError, MB_OK);
 end;

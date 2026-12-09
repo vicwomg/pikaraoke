@@ -1,8 +1,8 @@
 [project]
-name = "pikaraoke"
-version = "1.23.0"
+name = "pikaraoke-happy"
+version = "1.0.0"
 description = "Youtube-based Karaoke machine for Raspberry Pi, OSX, Windows, and Linux"
-authors = [{name = "Vic Wong"}]
+authors = [{name = "PiKaraoke Happy contributors"}]
 readme = "docs/README.md"
 requires-python = ">=3.10"
 keywords = ["karaoke", "ktv", "video", "audio", "youtube", "raspberry-pi", "osx", "windows", "linux"]
@@ -51,8 +51,8 @@ translations = [
 pikaraoke = "pikaraoke.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/vicwomg/pikaraoke"
-Repository = "https://github.com/vicwomg/pikaraoke"
+Homepage = "https://github.com/youngNW/pikaraoke-happy"
+Repository = "https://github.com/youngNW/pikaraoke-happy"
 
 [build-system]
 requires = ["hatchling"]

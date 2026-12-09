@@ -87,7 +87,7 @@ Uninstalling removes the pikaraoke package and its shortcuts. Your songs, settin
 The upstream project publishes a package named `pikaraoke` on PyPI. To install this fork, install directly from its GitHub repository with [uv](https://github.com/astral-sh/uv):
 
 ```sh
-uv tool install git+https://github.com/youngNW/pikaraoke-happy.git
+uv tool install --from git+https://github.com/youngNW/pikaraoke-happy.git pikaraoke-happy
 ```
 
 With pip, use the fork's repository URL inside your virtual environment:
@@ -111,7 +111,7 @@ See the help command `pikaraoke --help` for available options.
 To update a uv installation of PiKaraoke Happy, run:
 
 ```sh
-uv tool install --force git+https://github.com/youngNW/pikaraoke-happy.git
+uv tool install --force --from git+https://github.com/youngNW/pikaraoke-happy.git pikaraoke-happy
 ```
 
 ## Docker instructions

@@ -99,21 +99,21 @@ $uvPackages = ""
 $uvPackages = uv tool list | Out-String
 
 # 6. Install this fork from GitHub. The executable remains named pikaraoke.
-$wasInstalled = $uvPackages -match "(?m)^pikaraoke\s"
+$wasInstalled = $uvPackages -match "(?m)^pikaraoke-happy\s"
 $packageSource = "git+https://github.com/youngNW/pikaraoke-happy.git"
 if ($wasInstalled) {
     Write-Host "Updating PiKaraoke Happy from GitHub via uv..." -ForegroundColor Yellow
     if ($Local) {
         uv tool install --force .
     } else {
-        uv tool install --force $packageSource
+        uv tool install --force --from $packageSource pikaraoke-happy
     }
 } else {
     Write-Host "Installing PiKaraoke Happy from GitHub via uv..." -ForegroundColor Yellow
     if ($Local) {
         uv tool install .
     } else {
-        uv tool install $packageSource
+        uv tool install --from $packageSource pikaraoke-happy
     }
 }
 if ($LASTEXITCODE -ne 0) { throw "Failed to install/upgrade pikaraoke via uv tool" }

@@ -20,12 +20,12 @@ if (!$NoConfirm) {
 # 1. Remove the pikaraoke tool installation and the icon install.ps1 put beside it
 if (Get-Command uv -ErrorAction SilentlyContinue) {
     $uvPackages = uv tool list | Out-String
-    if ($uvPackages -match "pikaraoke") {
-        Write-Host "Removing pikaraoke via uv..." -ForegroundColor Yellow
-        uv tool uninstall pikaraoke
+    if ($uvPackages -match "(?m)^pikaraoke-happy\s") {
+        Write-Host "Removing pikaraoke-happy via uv..." -ForegroundColor Yellow
+        uv tool uninstall pikaraoke-happy
         if ($LASTEXITCODE -ne 0) { throw "Failed to uninstall pikaraoke via uv tool" }
     } else {
-        Write-Host "pikaraoke is not installed via uv. Nothing to remove."
+        Write-Host "pikaraoke-happy is not installed via uv. Nothing to remove."
     }
 
     $uvBinDir = ""
