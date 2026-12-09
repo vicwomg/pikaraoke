@@ -982,6 +982,13 @@ const setupSocketEvents = () => {
       }
     }
   });
+  socket.on("playback_seek", (position, playbackId) => {
+    if (playbackId !== currentPlaybackId) return;
+    const video = getVideoPlayer();
+    if (Number.isFinite(position) && video.duration) {
+      video.currentTime = Math.max(0, Math.min(position, video.duration));
+    }
+  });
 }
 
 const handleSocketRecovery = () => {

@@ -235,6 +235,26 @@ def setup_socket_events(socketio):
             k.playback_controller.now_playing_position = position
             socketio.emit("playback_position", position, include_self=False)
 
+    @open_to_room("request_seek")
+    def handle_request_seek(position: float, playback_id: str | None = None) -> None:
+        """Allow the current singer to seek their song from any connected page."""
+        k = get_karaoke_instance()
+        controller = k.playback_controller
+        identity = request.cookies.get("user", "").strip()
+        owner = (controller.now_playing_user or "").strip()
+        if (not identity or identity.casefold() != owner.casefold()
+                or not controller.now_playing or playback_id != controller.playback_id):
+            return
+        try:
+            position = float(position)
+        except (TypeError, ValueError):
+            return
+        duration = controller.now_playing_duration
+        if duration is None or not 0 <= position <= duration:
+            return
+        controller.now_playing_position = position
+        socketio.emit("playback_seek", (position, playback_id))
+
     @open_to_room("disconnect")
     def handle_disconnect() -> None:
         """Handle Socket.IO client disconnection and clear the client's liveness."""

@@ -78,8 +78,6 @@ uv tool install --force --from git+https://github.com/youngNW/pikaraoke-happy.gi
 
 ## Docker instructions
 
-PiKaraoke Happy's Docker image is published to GitHub Container Registry (GHCR) as `ghcr.io/youngnw/pikaraoke-happy`. Pushing a version tag such as `1.24.0` or `v1.24.0` builds and publishes a multi-platform image (`linux/amd64` and `linux/arm64`) and updates the `latest` tag. Docker Desktop (Windows/macOS) or Docker Engine (Linux) must be installed and running. The first package publish may be private by default; in the repository's GitHub **Packages** settings, change the container package visibility to **Public** before using it without authentication.
-
 ### Run the published image
 
 The GHCR image is public and does not require `docker login`. Replace `<YOUR_LAN_IP>` with the LAN IP of the computer running Docker.

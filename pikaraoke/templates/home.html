@@ -34,6 +34,11 @@
 	var NP_SNAP_THRESHOLD = 2;
 	// Bar nodes, cached so the per-second ticks don't re-query them.
 	var npFill, npBar, npElapsed, npRemaining;
+	var seekingSong = false;
+	function identityCookie() {
+		var match = document.cookie.match(/(?:^|; )user=([^;]*)/);
+		try { return match ? decodeURIComponent(match[1]) : ""; } catch (e) { return ""; }
+	}
 	var ratingPlaybackId = null;
 	var ratingLabels = {
 		voteCount: {{ _('%(count)s people rated', count='__COUNT__') | tojson }},
@@ -152,6 +157,8 @@
 		// when idle, where the ways-in take the slot.
 		$("#focus-song").toggle(!idle);
 		if (playing) {
+			var ownSong = !!(np.now_playing_user && identityCookie() && np.now_playing_duration && np.now_playing_user.trim().toLowerCase() === identityCookie().trim().toLowerCase());
+			$("#np-seek").toggle(ownSong).attr("max", np.now_playing_duration || 100).val(np.now_playing_position || 0);
 			var html = `<p class="is-size-4 has-text-warning mb-1">${escapeHtml(np.now_playing)}</p>
         <p class="has-text-text mb-0"><span class="icon is-text-size mr-1"><i class="ph ph-microphone-stage" title="Current singer"></i></span>${escapeHtml(np.now_playing_user)}</p>`;
 			if (np.now_playing_transpose != 0) {
@@ -257,13 +264,23 @@
 	}
 
 	// base.html calls this the moment a name is set, from either Join button.
-	window.onIdentitySet = applyHeading;
+	window.onIdentitySet = function () {
+		applyHeading();
+		loadNowPlaying();
+	};
 
 	$(function () {
 		npFill = $("#np-progress .np-bar-fill");
 		npBar = $("#np-progress .np-bar");
 		npElapsed = $("#np-progress .np-elapsed");
 		npRemaining = $("#np-progress .np-remaining");
+		$("#np-seek").on("input", function () {
+			seekingSong = true;
+			renderBar(Number(this.value), npDuration, true);
+		}).on("change", function () {
+			window.socket.emit("request_seek", Number(this.value), ratingPlaybackId);
+			seekingSong = false;
+		});
 
 		// The faders toggle reveals the less-used controls. Its open state is
 		// remembered across SPA page swaps (which rebuild this content), and both
@@ -435,7 +452,16 @@
 		// The splash's video beacons its position to the room once a second; drive
 		// the bar from it between the coarser now_playing seeds.
 		window.onPageSocket("playback_position", function (position) {
-			if (npPlaying && npDuration) renderBar(position, npDuration, false);
+			if (npPlaying && npDuration) {
+				if (!seekingSong) $("#np-seek").val(position);
+				renderBar(position, npDuration, false);
+			}
+		});
+		window.onPageSocket("playback_seek", function (position, playbackId) {
+			if (playbackId === ratingPlaybackId && npDuration) {
+				$("#np-seek").val(position);
+				renderBar(position, npDuration, true);
+			}
 		});
 		window.onPageSocket("audience_ratings", function (data) {
 			if (data.playback_id === ratingPlaybackId) $("#audience-vote-count").text(ratingLabels.voteCount.replace("__COUNT__", data.count));
@@ -595,6 +621,7 @@
 			<span class="np-elapsed">0:00</span>
 			<span class="np-remaining">-0:00</span>
 		</div>
+		<input id="np-seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek current song" style="display:none; width:100%;" />
 	</div>
 
 	{# Persistent playback controls; admin-only actions are gated inside the box. #}
