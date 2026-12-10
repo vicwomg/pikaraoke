@@ -16,6 +16,7 @@ let currentCaptionUrl = null;
 let captionCues = [];
 let captionsEnabled = true;
 let captionMode = "line";
+let captionOffset = 0;
 let activeTranscriptCue = -1;
 let activeContextLine = -1;
 let captionDragMode = "line";
@@ -446,7 +447,32 @@ const parseCaptionTimestamp = (value) => {
     : 0;
 };
 
-const parseCaptions = (text) => text.replace(/^\uFEFF?WEBVTT[^\n]*\n/i, "").replace(/\r/g, "").trim().split(/\n\s*\n/).flatMap((block) => {
+const parseLrcCaptions = (text) => {
+	const entries = [];
+	const offsetMatch = text.match(/^\[offset:([+-]?\d+)\]/im);
+	const offsetSeconds = offsetMatch ? Number(offsetMatch[1]) / 1000 : 0;
+	text.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n").forEach((line) => {
+		const matches = [...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+		if (!matches.length) return;
+		const lyric = line.replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, "").trim();
+		if (!lyric) return;
+		matches.forEach((match) => {
+			const fraction = match[3] || "0";
+			const centiseconds = Number((fraction + "00").slice(0, 2));
+			const start = Math.max(0, Number(match[1]) * 60 + Number(match[2]) + centiseconds / 100 + offsetSeconds);
+			entries.push({ start, lines: [lyric] });
+		});
+	});
+	entries.sort((a, b) => a.start - b.start);
+	return entries.map((entry, index) => ({
+		...entry,
+		end: index + 1 < entries.length ? Math.max(entry.start + 0.1, entries[index + 1].start) : entry.start + 5,
+	}));
+};
+
+const parseCaptions = (text) => {
+	if (!text.includes("-->") && /\[\d{1,3}:\d{2}/.test(text)) return parseLrcCaptions(text);
+	return text.replace(/^\uFEFF?WEBVTT[^\n]*\n/i, "").replace(/\r/g, "").trim().split(/\n\s*\n/).flatMap((block) => {
   const lines = block.split("\n");
   const timingIndex = lines.findIndex((line) => line.includes("-->"));
   if (timingIndex < 0) return [];
@@ -457,7 +483,8 @@ const parseCaptions = (text) => text.replace(/^\uFEFF?WEBVTT[^\n]*\n/i, "").repl
     .map((line) => line.trim().replace(/<\/?[^>]+>/g, ""))
     .filter(Boolean);
   return end > start && cueLines.length ? [{ start, end, lines: cueLines }] : [];
-});
+	});
+};
 
 const renderCaption = () => {
   const overlay = $("#caption-subtitle-overlay");
@@ -465,7 +492,7 @@ const renderCaption = () => {
     overlay.hide().empty();
     return;
   }
-  const time = getVideoPlayer().currentTime;
+  const time = getVideoPlayer().currentTime + captionOffset;
   const cueIndex = captionCues.findIndex((item) => time >= item.start && time < item.end);
   if (captionMode === "all") {
     if (!overlay.hasClass("caption-transcript") || !overlay.children().length) {
@@ -556,12 +583,22 @@ const updateCaptions = (subtitleUrl, enabled, mode) => {
 };
 
 const handleNowPlayingUpdate = (np) => {
+  const previousPlaybackId = currentPlaybackId;
   nowPlaying = np;
   if (np.session_name !== sessionName) {
     sessionName = np.session_name;
     renderSessionName();
   }
   currentPlaybackId = np.playback_id ?? null;
+  // Offset belongs to the song in this state payload. Never carry the previous
+  // song's in-memory adjustment into the next playback.
+  captionOffset = Number(np.subtitle_offset) || 0;
+  if (previousPlaybackId && currentPlaybackId !== previousPlaybackId) {
+    captionCues = [];
+    activeTranscriptCue = -1;
+    activeContextLine = -1;
+    $("#caption-subtitle-overlay").hide().empty();
+  }
 
   // The server ended the song (skip, clear queue, transpose): stop rather than
   // play on from the buffer, whose stream files have already been deleted.
@@ -961,6 +998,7 @@ const setupSocketEvents = () => {
     updateSubtitles(settings.enabled ? nowPlaying.now_playing_subtitle_url : null, video);
     updateCaptions(nowPlaying.now_playing_caption_url, settings.enabled, settings.mode);
   });
+  socket.on("subtitle_offset", (offset) => { captionOffset = Number(offset) || 0; renderCaption(); });
   socket.on("preferences_update", applyPreferenceUpdate);
   socket.on("preferences_reset", applyPreferencesReset);
   socket.on("score_phrases_update", (phrases) => { scoreReviews = phrases; });

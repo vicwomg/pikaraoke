@@ -285,14 +285,18 @@ def stream_subtitle(id):
 @stream_bp.route("/subtitle/file/<id>")
 @public
 def stream_text_subtitle(id):
-    """Serve the current song's matching VTT or legacy SRT sidecar."""
+    """Serve the current song's matching VTT, SRT, or LRC sidecar."""
     controller = get_karaoke_instance().playback_controller
     subtitle_path = controller.now_playing_subtitle_path
     if id != controller.playback_id or not subtitle_path or not os.path.isfile(subtitle_path):
         return Response("Subtitle file not found for this stream ID.", status=404)
     return send_file(
         os.path.abspath(subtitle_path),
-        mimetype="text/vtt" if subtitle_path.lower().endswith(".vtt") else "application/x-subrip",
+        mimetype=(
+            "text/vtt" if subtitle_path.lower().endswith(".vtt")
+            else "text/plain; charset=utf-8" if subtitle_path.lower().endswith(".lrc")
+            else "application/x-subrip"
+        ),
         as_attachment=False,
         download_name=os.path.basename(subtitle_path),
     )

@@ -3,15 +3,29 @@
 	.subtitle-controls-row {
 		display: flex;
 		align-items: center;
+		flex-wrap: wrap;
 		gap: 0.75rem;
+		min-width: 0;
 	}
 	.subtitle-controls-row .select {
-		flex: 1;
+		flex: 1 1 9rem;
 		min-width: 0;
-		width: 100%;
+		max-width: 100%;
 	}
 	.subtitle-controls-row .select select {
 		width: 100%;
+	}
+	#lyrics-search-panel {
+		flex: 1 1 100% !important;
+		min-width: 0;
+		max-width: 100%;
+	}
+	#lyrics-search-query {
+		flex: 1 1 8rem;
+		min-width: 0;
+	}
+	#subtitle-offset-value {
+		max-width: 5.2rem;
 	}
 </style>
 <script>
@@ -56,6 +70,24 @@
 			.attr("aria-pressed", isEnabled)
 			.attr("title", isEnabled ? subtitleLabels.enabled : subtitleLabels.disabled);
 		$("#subtitle-mode").val(mode || "line");
+	}
+	function setLyricsButton(np) {
+		var hasLyrics = !!(np && np.now_playing_has_subtitles);
+		if (np && np.now_playing) {
+			var cleanTitle = np.now_playing.replace(/\([^)]*\)|（[^）]*）|【[^】]*】|\[[^\]]*\]/g, " ")
+				.replace(/高音質|高品质|MV|字幕|純響版|纯响版|劇情版|剧情版|電視劇|电视剧|伴奏|伴唱|Karaoke|卡拉OK|[\/?]/ig, " ")
+				.replace(/\s+/g, " ").trim();
+			var parts = cleanTitle.split(/\s+[-|｜]\s+/);
+			if (parts.length > 1) cleanTitle = parts.slice(1).join(" ") + " " + parts[0];
+			$("#lyrics-search-query").val(cleanTitle);
+		}
+		$("#lyrics-search-toggle").prop("disabled", hasLyrics || !np || !np.now_playing_filename)
+			.attr("title", hasLyrics ? "{{ _('Lyrics file already exists') | forceescape }}" : "{{ _('Search and download lyrics') | forceescape }}");
+	}
+	function setSubtitleOffset(offset) {
+		if (document.activeElement === $("#subtitle-offset-value")[0]) return;
+		offset = Number(offset) || 0;
+		$("#subtitle-offset-value").val(offset.toFixed(1));
 	}
 
 	// The heading a newcomer (or anyone on the idle lobby) sees; otherwise the
@@ -112,6 +144,10 @@
 	// The focus slot is one song at one point in its life. Three states, each a
 	// test on the payload: a song playing, a song cued but not started, or nothing.
 	function handleNowPlaying(np) {
+		var incomingFilename = np.now_playing_filename || null;
+		if (window.currentNowPlayingFilename && incomingFilename !== window.currentNowPlayingFilename) $("#lyrics-search-panel").hide();
+		window.currentNowPlayingFilename = np.now_playing_filename || null;
+		setLyricsButton(np);
 		var playing = !!np.now_playing;
 		ratingPlaybackId = np.playback_id || null;
 		$("#splash-sound-controls").toggle(playing);
@@ -219,6 +255,8 @@
 			$("#volume-slider").val(volume);
 		}
 		setSubtitleSettings(np.subtitle_enabled !== false, np.subtitle_mode);
+		setSubtitleOffset(np.subtitle_offset);
+		setLyricsButton(np);
 
 		// Paused: the button resumes rather than pauses.
 		if (window.isNowPlaying(np)) {
@@ -357,6 +395,52 @@
 				type: "POST", contentType: "application/json",
 				data: JSON.stringify({ enabled: $("#subtitle-toggle").attr("aria-pressed") === "true", mode: this.value })
 			});
+		});
+		$("#lyrics-search-toggle").click(function () {
+			var button = $(this);
+			if (button.prop("disabled")) return;
+			$("#lyrics-search-panel").toggle();
+			if ($("#lyrics-search-panel").is(":visible")) $("#lyrics-search-query").trigger("focus");
+		});
+		$("#subtitle-earlier, #subtitle-later").click(function () {
+			$.ajax({url: window.pikaraokeConfig.basePath + "/api/subtitle-offset", type: "POST", contentType: "application/json", data: JSON.stringify({delta: Number($(this).data("offset"))})})
+				.done(function (result) { setSubtitleOffset(result.offset); });
+		});
+		$("#subtitle-offset-value").on("change", function () {
+			var value = Number(this.value);
+			if (!Number.isFinite(value)) { setSubtitleOffset(0); return; }
+			$.ajax({url: window.pikaraokeConfig.basePath + "/api/subtitle-offset", type: "POST", contentType: "application/json", data: JSON.stringify({offset: value})})
+				.done(function (result) { $("#subtitle-offset-value").val(Number(result.offset).toFixed(1)); })
+				.fail(function (xhr) { window.addToast($("#notification-stack"), (xhr.responseJSON || {}).error || "字幕時間調整失敗", "is-danger"); });
+		});
+		$("#lyrics-search-submit").click(function () {
+			var button = $(this), icon = $(this).find("i");
+			if (button.data("searching")) return;
+			$("#lyrics-search-panel").hide();
+			button.data("searching", true).prop("disabled", true);
+			icon.removeClass("ph-globe").addClass("ph-spinner-gap ph-spin");
+			$.ajax({
+				url: window.pikaraokeConfig.basePath + "/api/lyrics/search", type: "POST",
+				contentType: "application/json",
+				data: JSON.stringify({ filename: window.currentNowPlayingFilename, query: $("#lyrics-search-query").val() })
+			}).done(function (result) {
+				window.addToast($("#notification-stack"), "{{ _('Lyrics downloaded successfully') | forceescape }}", "is-success");
+				setLyricsButton({ now_playing_filename: window.currentNowPlayingFilename, now_playing_has_subtitles: true });
+			}).fail(function (xhr) {
+				var response = xhr.responseJSON || {};
+				var message = response.error || (response.not_found ? "{{ _('No lyrics were found for this song') | forceescape }}" : "{{ _('Lyrics search failed. Please try again.') | forceescape }}");
+				window.addToast($("#notification-stack"), message, response.not_found ? "is-warning" : "is-danger");
+				button.prop("disabled", !!response.exists || response.not_found);
+			}).always(function () {
+				button.data("searching", false);
+				button.prop("disabled", false);
+				icon.removeClass("ph-spinner-gap ph-spin").addClass("ph-magnifying-glass");
+			});
+		});
+		$("#lyrics-convert-traditional").click(function () {
+			$.ajax({url: window.pikaraokeConfig.basePath + "/api/lyrics/convert-traditional", type: "POST", contentType: "application/json", data: JSON.stringify({filename: window.currentNowPlayingFilename})})
+			.done(function () { window.addToast($("#notification-stack"), "歌詞已轉為繁體中文", "is-success"); loadNowPlaying(); })
+				.fail(function (xhr) { window.addToast($("#notification-stack"), (xhr.responseJSON || {}).error || "繁體轉換失敗", "is-danger"); });
 		});
 
 		// Start the cued song in the key set on the pending slider, so the one
@@ -662,6 +746,17 @@
 				<button type="button" class="button is-small is-primary" id="subtitle-toggle" aria-pressed="true" title="{{ _('Turn subtitles off') | forceescape }}">
 					<span class="icon"><i class="ph ph-subtitles"></i></span>
 				</button>
+				<button type="button" class="button is-small" id="subtitle-earlier" data-offset="-0.2" title="字幕提前 0.2 秒" aria-label="字幕提前 0.2 秒"><span class="icon"><i class="ph ph-minus"></i></span></button>
+				<button type="button" class="button is-small" id="subtitle-later" data-offset="0.2" title="字幕延後 0.2 秒" aria-label="字幕延後 0.2 秒"><span class="icon"><i class="ph ph-plus"></i></span></button>
+				<input id="subtitle-offset-value" class="input is-small" type="number" step="0.1" value="0.0" aria-label="字幕偏移秒數" style="width:5.2rem" title="輸入字幕偏移秒數，正數延後，負數提前" />
+				<button type="button" class="button is-small" id="lyrics-search-toggle" title="{{ _('Search and download lyrics') | forceescape }}" aria-label="{{ _('Search and download lyrics') | forceescape }}" disabled>
+					<span class="icon"><i class="ph ph-magnifying-glass"></i></span>
+				</button>
+				<div id="lyrics-search-panel" class="is-flex is-align-items-center" style="display:none;gap:.4rem;flex:1">
+					<input id="lyrics-search-query" class="input is-small" aria-label="歌詞搜尋關鍵字" placeholder="歌名 歌手" />
+					<button type="button" class="button is-small" id="lyrics-search-submit" title="搜尋並下載"><span class="icon"><i class="ph ph-magnifying-glass"></i></span></button>
+					<button type="button" class="button is-small" id="lyrics-convert-traditional" title="轉換為繁體中文" aria-label="轉換為繁體中文"><span class="icon"><i class="ph ph-translate"></i></span></button>
+				</div>
 				<div class="select is-small">
 					<select id="subtitle-mode" aria-label="{{ _('Subtitle display mode') | forceescape }}">
 						<option value="line">{% trans %}Line by line{% endtrans %}</option><option value="three">{% trans %}Three lines{% endtrans %}</option><option value="all">{% trans %}Show all{% endtrans %}</option>

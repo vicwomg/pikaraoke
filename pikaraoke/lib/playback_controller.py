@@ -64,6 +64,7 @@ class PlaybackController:
     now_playing_subtitle_path: str | None = None
     subtitles_enabled: bool = True
     subtitle_mode: str = "line"
+    subtitle_offset: float = 0.0
     now_playing_position: float | None = None
     playback_id: str | None = None
     is_paused: bool = True
@@ -84,6 +85,7 @@ class PlaybackController:
         filename_from_path: Callable[[str, bool], str],
         streaming_format: str = "hls",
         base_path: str = "",
+        database=None,
     ) -> None:
         """Initialize the playback controller.
 
@@ -95,6 +97,7 @@ class PlaybackController:
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
         """
         self.preferences = preferences
+        self.database = database
         self.events = events
         self.filename_from_path = filename_from_path
         self.stream_manager = StreamManager(preferences, streaming_format, base_path)
@@ -117,6 +120,8 @@ class PlaybackController:
         Returns:
             PlaybackResult with success status and stream information.
         """
+        stored_offset = self.database.get_metadata(f"subtitle_offset:{os.path.abspath(file_path)}") if self.database else None
+        self.subtitle_offset = float(stored_offset) if stored_offset else 0.0
         if not os.path.isfile(file_path):
             error_msg = _("Song file not found: %s") % file_path
             logging.warning(error_msg)
@@ -151,6 +156,8 @@ class PlaybackController:
                     *glob(base_path + ".*.vtt"),
                     base_path + ".srt",
                     *glob(base_path + ".*.srt"),
+                    base_path + ".lrc",
+                    *glob(base_path + ".*.lrc"),
                 )
                 if os.path.isfile(path)
             ),
@@ -378,8 +385,17 @@ class PlaybackController:
         Returns:
             Dictionary with now playing information.
         """
+        caption_extensions = {".ass", ".ssa", ".srt", ".vtt", ".lrc", ".ttml", ".sub", ".smi", ".scc"}
+        song_stem = os.path.splitext(self.now_playing_filename)[0] if self.now_playing_filename else None
+        has_caption = bool(song_stem and any(
+            os.path.isfile(path)
+            for path in glob(song_stem + ".*")
+            if os.path.splitext(path)[1].casefold() in caption_extensions
+        ))
         return {
             "now_playing": self.now_playing,
+            "now_playing_filename": os.path.basename(self.now_playing_filename) if self.now_playing_filename else None,
+            "now_playing_has_subtitles": has_caption,
             "playback_id": self.playback_id,
             "now_playing_user": self.now_playing_user,
             "now_playing_duration": self.now_playing_duration,
@@ -387,12 +403,15 @@ class PlaybackController:
             "now_playing_url": self.now_playing_url,
             "now_playing_subtitle_url": self.now_playing_subtitle_url,
             "now_playing_caption_url": (
-                self.stream_manager._with_base_path(f"/subtitle/file/{self.playback_id}")
+                self.stream_manager._with_base_path(
+                    f"/subtitle/file/{self.playback_id}?v={os.path.getmtime(self.now_playing_subtitle_path)}"
+                )
                 if self.now_playing_subtitle_path and self.playback_id
                 else None
             ),
             "subtitle_enabled": self.subtitles_enabled,
             "subtitle_mode": self.subtitle_mode,
+            "subtitle_offset": self.subtitle_offset,
             "now_playing_position": self.now_playing_position,
             "is_paused": self.is_paused,
         }

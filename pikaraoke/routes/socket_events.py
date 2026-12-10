@@ -7,7 +7,7 @@ from functools import wraps
 
 from flask import request
 
-from pikaraoke.lib.current_app import get_karaoke_instance, is_admin
+from pikaraoke.lib.current_app import current_singer_name, get_karaoke_instance, is_admin
 
 # Track connected splash screen clients, the elected master, when each client
 # last proved it was alive, and which playback each last reported.
@@ -240,7 +240,7 @@ def setup_socket_events(socketio):
         """Allow the current singer to seek their song from any connected page."""
         k = get_karaoke_instance()
         controller = k.playback_controller
-        identity = request.cookies.get("user", "").strip()
+        identity = current_singer_name() or ""
         owner = (controller.now_playing_user or "").strip()
         if (not identity or identity.casefold() != owner.casefold()
                 or not controller.now_playing or playback_id != controller.playback_id):

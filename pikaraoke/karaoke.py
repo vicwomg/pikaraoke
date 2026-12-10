@@ -265,6 +265,7 @@ class Karaoke:
             filename_from_path=self.song_manager.display_name_from_path,
             streaming_format=self.streaming_format,
             base_path=self.url_base_path,
+            database=self.db,
         )
 
         # Event bridging: the coordinator wires manager events to the UI (SocketIO/notifications).
