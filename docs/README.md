@@ -14,6 +14,8 @@ PiKaraoke is a cross-platform karaoke server that brings the professional "KTV" 
 - 🐧 Lightweight & Versatile: Runs anywhere from a basic Raspberry Pi to a high-end PC.<br>
 =====New features added to pikaraoke-happy=====
 - 📝 Subtitle Support: Download and display YouTube CC subtitles as a current line, nearby lines, or a full transcript.
+- 📑 Web Subtitle: Fetch subtitles from external web sources.
+- ⏱️ Subtitle Offset: Adjust subtitle timing in real time to fix audio-subtitle sync issues.
 - ⭐ Audience Scoring: Let the audience rate each performance.
 - 👏 Audience Reactions: Trigger applause and cheer sound effects for the singer.
 
@@ -154,13 +156,14 @@ To run under a path prefix (e.g., `/karaoke`), add `--base-path /your-path` and 
 ## Screenshots
 
 <div style="display: flex; flex-wrap: wrap;">
-<img width="250" alt="pikaraoke-nowplaying" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-now-playing.png">
-<img width="250" alt="pikaraoke-queue" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-queue.png">
-<img width="250" alt="pikaraoke-browse" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-songs-all.png">
-<img width="250" alt="pikaraoke-search" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-songs-search.png">
-<img width="250" alt="pikaraoke-add-new" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-add-new.png">
-<img width="250" alt="pikaraoke-play-history" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/screenshot-play-history.png">
-<img width="400" alt="pikaraoke-tv2" src="https://raw.githubusercontent.com/vicwomg/pikaraoke/master/docs/images/tv.png">
+<img width="250" alt="pikaraoke-nowplaying" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-now-playing.png">
+<img width="250" alt="pikaraoke-queue" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-queue.png">
+<img width="250" alt="pikaraoke-browse" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-songs-all.png">
+<img width="250" alt="pikaraoke-search" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-songs-search.png">
+<img width="250" alt="pikaraoke-add-new" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-add-new.png">
+<img width="250" alt="pikaraoke-play-history" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/screenshot-play-history.png">
+<img width="400" alt="pikaraoke-tv1" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/search.png">
+<img width="400" alt="pikaraoke-tv2" src="https://raw.githubusercontent.com/youngnw/pikaraoke-happy/master/docs/images/three lines sub.png">
 </div>
 
 ## Contributing

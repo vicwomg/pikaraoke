@@ -2,7 +2,7 @@
 *.swp
 .venv/
 .venv*
-/.vscode/
+.vscode/
 __pycache__/
 dist/
 build/
