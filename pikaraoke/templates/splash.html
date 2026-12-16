@@ -62,42 +62,53 @@
 
 <div id="ap-container" class="overlay">
   <div id="clock" class="stroke has-text-white is-size-4" style="display: none;"></div>
-  <div class="is-size-6 stroke">
-    <div id="hostap">
-      {% for line in hostap_info %}{{ line }}<br />{% endfor %}
-    </div>
-  </div>
 </div>
 
 <div id="bottom-container" class="overlay">
-  <div id="qr-code">
-    <img
-      class="splash-qr-image"
-      src="{{ url_for('images.qrcode') }}"
-      width="100px"
-      style="image-rendering: pixelated{% if hide_qr_code %}; display: none{% endif %}"
-      alt="qrcode"
-    />
-    <div class="splash-url is-size-6 stroke"{% if hide_url %} style="display: none"{% endif %}>
-      <div>&nbsp;{{ url }}</div>
+  {# The hotspot's details, shown while the Pi broadcasts its own network so the
+     room can join. Kept outside #bottom-overlay-content so they survive
+     hide_overlay, and they ignore hide_url / hide_qr_code too: the password is
+     random and shown nowhere else, so hiding it locks everyone out, the admin
+     included, with no way back short of a keyboard or SSH. #}
+  <div id="hotspot-info" class="is-size-6 stroke is-align-items-flex-start is-gap-1 {% if hotspot %}is-flex{% else %}is-hidden{% endif %}">
+    <span class="icon"><i class="ph ph-broadcast"></i></span>
+    <div>
+      {# MSG: Short label before the hotspot's network name (SSID). #}
+      <div><span class="is-family-monospace has-text-grey-light mr-2">{% trans %}SSID{% endtrans %}</span><span id="hotspot-ssid" class="is-family-monospace">{{ hotspot_name }}</span></div>
+      {# MSG: Short label before the hotspot's password. #}
+      <div><span class="is-family-monospace has-text-grey-light mr-2">{% trans %}Pass{% endtrans %}</span><span id="hotspot-pass" class="is-family-monospace">{{ hotspot_password }}</span></div>
     </div>
   </div>
-  <div></div>
-  <div
-    id="up-next"
-    class="has-text-warning is-size-5 stroke has-text-right"
-    style="display: none"
-  >
-    <b class="has-text-white"
-      >{# MSG: Label for the next song to be played in the queue. #} {% trans
-      %}Up next:{% endtrans %}
-    </b>
-    <span id="up-next-song"></span>
-    <div class="has-text-success is-flex is-align-items-center is-justify-content-flex-end">
+  <div id="bottom-overlay-content">
+    <div id="qr-code">
+      <img
+        class="splash-qr-image"
+        src="{{ url_for('images.qrcode') }}"
+        width="100px"
+        style="image-rendering: pixelated{% if hide_qr_code %}; display: none{% endif %}"
+        alt="qrcode"
+      />
+      <div class="splash-url is-size-6 stroke"{% if hide_url %} style="display: none"{% endif %}>
+        <div>&nbsp;<span class="address-value">{{ url }}</span></div>
+      </div>
+    </div>
+    <div></div>
+    <div
+      id="up-next"
+      class="has-text-warning is-size-5 stroke has-text-right"
+      style="display: none"
+    >
       <b class="has-text-white"
-        >{# MSG: Label for the next singer in the queue. #}
-        {% trans %}Next singer:{% endtrans %}&nbsp;</b
-      ><span id="up-next-singer" class="singer-line"></span>
+        >{# MSG: Label for the next song to be played in the queue. #} {% trans
+        %}Up next:{% endtrans %}
+      </b>
+      <span id="up-next-song"></span>
+      <div class="has-text-success is-flex is-align-items-center is-justify-content-flex-end">
+        <b class="has-text-white"
+          >{# MSG: Label for the next singer in the queue. #}
+          {% trans %}Next singer:{% endtrans %}&nbsp;</b
+        ><span id="up-next-singer" class="singer-line"></span>
+      </div>
     </div>
   </div>
 </div>
@@ -181,7 +192,7 @@
         <div class="splash-qr-image" style="text-align: right{% if hide_qr_code %}; display: none{% endif %}">
           <img src="{{ url_for('images.qrcode') }}" width="60px" />
         </div>
-        <div class="splash-url"{% if hide_url %} style="display: none"{% endif %}>{{ hostap_info[0] }}<br />{{ url }}</div>
+        <div class="splash-url"{% if hide_url %} style="display: none"{% endif %}><span class="address-value">{{ url }}</span></div>
       </div>
     </div>
   </div>
@@ -246,8 +257,19 @@
     left: 0px;
     width: 100%;
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* The row holding the QR, the gap and up-next. hide_overlay hides this, not
+     #bottom-container, so the hotspot panel stacked above it stays on screen. */
+  #bottom-overlay-content {
+    width: 100%;
+    display: flex;
     justify-content: space-between;
     align-items: flex-end;
+  }
+  #hotspot-info {
+    margin-bottom: 10px;
   }
   #qr-code {
     max-width: 25%;

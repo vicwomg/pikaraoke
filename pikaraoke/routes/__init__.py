@@ -30,6 +30,8 @@ from pikaraoke.routes.singers import singers_bp
 from pikaraoke.routes.singers_api import singers_api_bp
 from pikaraoke.routes.splash import splash_bp
 from pikaraoke.routes.stream import stream_bp
+from pikaraoke.routes.wifi import wifi_bp
+from pikaraoke.routes.wifi_api import wifi_api_bp
 
 # Shown in /apidocs when swagger is enabled. Membership is audience, not medium:
 # `/api` says which refusal the gate sends, this says what a stranger should
@@ -66,4 +68,6 @@ INTERNAL_BLUEPRINTS = [
     splash_bp,
     batch_song_renamer_bp,
     backup_api_bp,
+    wifi_bp,
+    wifi_api_bp,
 ]

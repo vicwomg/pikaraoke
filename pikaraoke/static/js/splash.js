@@ -518,7 +518,9 @@ async function loadNowPlaying() {
 
 const setupOverlayMenus = () => {
   if (PikaraokeConfig.hideOverlay) {
-    $('#bottom-container').hide();
+    // Hide the QR/up-next row, not #bottom-container itself, so the hotspot
+    // panel stacked above it stays on screen (a hidden password locks the room out).
+    $('#bottom-overlay-content').hide();
     $('#top-container').hide();
   }
   $("#menu a").fadeOut(); // start hidden
@@ -665,7 +667,8 @@ const PREFERENCE_EFFECTS = {
   },
   hide_overlay:        (v) => {
     PikaraokeConfig.hideOverlay = v;
-    $("#bottom-container, #top-container").toggle(!v);
+    // The hotspot panel sits outside #bottom-overlay-content, so it is never hidden.
+    $("#bottom-overlay-content, #top-container").toggle(!v);
   },
   hide_url:            (v) => { $(".splash-url").toggle(!v); },
   hide_qr_code:        (v) => { $(".splash-qr-image").toggle(!v); },
@@ -704,6 +707,27 @@ const applyPreferenceUpdate = (data) => {
 
 const applyPreferencesReset = (defaults) => {
   Object.entries(defaults).forEach(([key, value]) => applyPreferenceUpdate({ key, value }));
+};
+
+// A network change: show or hide the hotspot's details (they ignore hide_url /
+// hide_qr_code, so the room can always join), and point the address and QR code
+// at whatever network is now current. The QR src is cache-busted since assigning
+// an <img> the src it already has would not reload it.
+const applyNetworkUpdate = (data) => {
+  // Toggle between Bulma's is-flex and is-hidden rather than an inline display,
+  // which is-flex's `!important` would override, leaving the panel always shown.
+  const info = $("#hotspot-info");
+  if (data.hotspot) {
+    info.removeClass("is-hidden").addClass("is-flex");
+    $("#hotspot-ssid").text(data.hotspot_name || "");
+    $("#hotspot-pass").text(data.hotspot_password || "");
+  } else {
+    info.removeClass("is-flex").addClass("is-hidden");
+  }
+  if (data.url) $(".address-value").text(data.url);
+  $('img[src*="qrcode"]').each(function () {
+    this.src = this.src.split("?")[0] + "?v=" + Date.now();
+  });
 };
 
 const setupSocketEvents = () => {
@@ -776,6 +800,7 @@ const setupSocketEvents = () => {
   socket.on("now_playing", handleNowPlayingUpdate);
   socket.on("preferences_update", applyPreferenceUpdate);
   socket.on("preferences_reset", applyPreferencesReset);
+  socket.on("network_update", applyNetworkUpdate);
   socket.on("score_phrases_update", (phrases) => { scoreReviews = phrases; });
 
   socket.on("playback_position", (position) => {
@@ -817,6 +842,7 @@ const UI_SCALE_TARGETS = [
   { selector: '#top-container', origin: 'top right' },
   { selector: '#ap-container', origin: 'top left' },
   { selector: '#qr-code', origin: 'bottom left' },
+  { selector: '#hotspot-info', origin: 'bottom left' },
   { selector: '#up-next', origin: 'bottom right' },
   { selector: '#dvd', origin: null },
   { selector: '#your-score-text', origin: null },
