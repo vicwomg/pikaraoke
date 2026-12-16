@@ -518,7 +518,9 @@ async function loadNowPlaying() {
 
 const setupOverlayMenus = () => {
   if (PikaraokeConfig.hideOverlay) {
-    $('#bottom-container').hide();
+    // Hide the QR/up-next row, not #bottom-container itself, so the hotspot
+    // panel stacked above it stays on screen (a hidden password locks the room out).
+    $('#bottom-overlay-content').hide();
     $('#top-container').hide();
   }
   $("#menu a").fadeOut(); // start hidden
@@ -665,7 +667,8 @@ const PREFERENCE_EFFECTS = {
   },
   hide_overlay:        (v) => {
     PikaraokeConfig.hideOverlay = v;
-    $("#bottom-container, #top-container").toggle(!v);
+    // The hotspot panel sits outside #bottom-overlay-content, so it is never hidden.
+    $("#bottom-overlay-content, #top-container").toggle(!v);
   },
   hide_url:            (v) => { $(".splash-url").toggle(!v); },
   hide_qr_code:        (v) => { $(".splash-qr-image").toggle(!v); },
@@ -839,6 +842,7 @@ const UI_SCALE_TARGETS = [
   { selector: '#top-container', origin: 'top right' },
   { selector: '#ap-container', origin: 'top left' },
   { selector: '#qr-code', origin: 'bottom left' },
+  { selector: '#hotspot-info', origin: 'bottom left' },
   { selector: '#up-next', origin: 'bottom right' },
   { selector: '#dvd', origin: null },
   { selector: '#your-score-text', origin: null },

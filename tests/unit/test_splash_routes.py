@@ -134,3 +134,53 @@ class TestHidingTheUrlAndQrCode:
     def test_hiding_the_qr_code_leaves_the_url(self, client):
         assert self._hidden(client, "splash-qr-image", hide_qr_code=True) == [True, True]
         assert self._hidden(client, "splash-url", hide_qr_code=True) == [False, False]
+
+
+class TestTheHotspotPanelSurvivesHideOverlay:
+    """The hotspot name and password must show even with the overlay hidden.
+
+    hide_overlay hides #bottom-overlay-content, so the panel is kept outside it:
+    a random password shown nowhere else would otherwise lock the room, and the
+    admin, out with no way back short of a keyboard or SSH.
+    """
+
+    @pytest.fixture
+    def app(self):
+        return make_route_app(splash_bp, [("/logo", "images.logo"), ("/qrcode", "images.qrcode")])
+
+    def _render(self, client, hotspot_up):
+        network_info = (
+            {"hotspot": True, "hotspot_name": "PiKaraoke-ABCD", "hotspot_password": "Keypad42xy"}
+            if hotspot_up
+            else {}
+        )
+        k = MagicMock(
+            is_raspberry_pi=True,
+            bg_video_path=None,
+            hide_url=False,
+            hide_qr_code=False,
+            network_info=network_info,
+        )
+        with (
+            patch("pikaraoke.routes.splash.get_karaoke_instance", return_value=k),
+            patch("pikaraoke.routes.splash.get_site_name", return_value="PiKaraoke"),
+        ):
+            return client.get("/splash").get_data(as_text=True)
+
+    def test_panel_renders_outside_the_overlay_content(self, client):
+        page = self._render(client, hotspot_up=True)
+        # The ordering is the guarantee: the panel precedes the element that
+        # hide_overlay hides, so it is never a descendant of it.
+        assert page.index('id="hotspot-info"') < page.index('id="bottom-overlay-content"')
+
+    def test_panel_shows_the_credentials_when_the_hotspot_is_up(self, client):
+        page = self._render(client, hotspot_up=True)
+        assert "PiKaraoke-ABCD" in page
+        assert "Keypad42xy" in page
+        panel = re.search(r'id="hotspot-info" class="([^"]*)"', page).group(1)
+        assert "is-flex" in panel and "is-hidden" not in panel
+
+    def test_panel_is_hidden_when_there_is_no_hotspot(self, client):
+        page = self._render(client, hotspot_up=False)
+        panel = re.search(r'id="hotspot-info" class="([^"]*)"', page).group(1)
+        assert "is-hidden" in panel and "is-flex" not in panel
