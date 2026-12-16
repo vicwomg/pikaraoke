@@ -352,6 +352,203 @@
 				});
 			});
 
+			// --- Backup and restore ---
+			var backupNowUrl = {{ url_for('backup_api.backup_now') | tojson }};
+			var backupListUrl = {{ url_for('backup_api.list_backups') | tojson }};
+			var restoreUploadUrl = {{ url_for('backup_api.restore_upload') | tojson }};
+			var resetDbUrl = {{ url_for('backup_api.reset_database') | tojson }};
+			var restoreTmpl = {{ url_for('backup_api.restore_backup', name='__NAME__') | tojson }};
+			var downloadTmpl = {{ url_for('backup_api.download_backup', name='__NAME__') | tojson }};
+			var deleteTmpl = {{ url_for('backup_api.delete_backup', name='__NAME__') | tojson }};
+			function restoreUrl(name) { return restoreTmpl.replace("__NAME__", encodeURIComponent(name)); }
+			function downloadUrl(name) { return downloadTmpl.replace("__NAME__", encodeURIComponent(name)); }
+			function deleteUrl(name) { return deleteTmpl.replace("__NAME__", encodeURIComponent(name)); }
+
+			function saveBlob(blob, filename) {
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement("a");
+				a.href = url;
+				a.download = filename;
+				// Keep the SPA's global anchor handler from navigating to the blob URL.
+				a.className = "no-spa";
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				URL.revokeObjectURL(url);
+			}
+
+			function filenameFrom(resp, fallback) {
+				var m = /filename="?([^"]+)"?/.exec(resp.headers.get("Content-Disposition") || "");
+				return m ? m[1] : fallback;
+			}
+
+			function loadBackups() {
+				$.post(backupListUrl).done(function(data) { renderBackups(data.backups || []); });
+			}
+
+			function renderBackups(backups) {
+				var $select = $("#backup-select").empty();
+				var has = backups.length > 0;
+				if (!has) {
+					// {# MSG: Placeholder in the backups dropdown when there are none yet. #}
+					$select.append($("<option>").text({{ _('No backups yet') | tojson }}));
+				} else {
+					backups.forEach(function(b) {
+						var when = b.created_at ? new Date(b.created_at).toLocaleString() : b.name;
+						// {# MSG: Count of songs appended to a backup's label, e.g. "42 songs". #}
+						var label = when + (b.song_count != null ? " (" + b.song_count + " " + {{ _('songs') | tojson }} + ")" : "");
+						$select.append($("<option>").attr("value", b.name).text(label));
+					});
+				}
+				$select.prop("disabled", !has);
+				$("#backup-restore-btn, #backup-download-btn, #backup-delete-btn").prop("disabled", !has);
+			}
+
+			$("#backup-now-btn").click(function() {
+				var $btn = $(this).addClass("is-loading").prop("disabled", true);
+				$.post(backupNowUrl).done(function(data) {
+					if (data && data.success && data.unchanged) {
+						// {# MSG: Notification when Back up now writes nothing because the database is unchanged. #}
+						showNotification({{ _('No backup needed: nothing has changed since the last one') | tojson }}, "is-warning");
+					} else if (data && data.success) {
+						// {# MSG: Notification after a backup is written. #}
+						showNotification({{ _('Backup saved') | tojson }}, "is-success");
+						loadBackups();
+					} else {
+						// {# MSG: Notification when writing a backup failed. #}
+						showNotification({{ _('Backup failed') | tojson }}, "is-danger");
+					}
+				}).fail(function() {
+					showNotification({{ _('Backup failed') | tojson }}, "is-danger");
+				}).always(function() {
+					$btn.removeClass("is-loading").prop("disabled", false);
+				});
+			});
+
+			$("#backup-download-btn").click(function() {
+				var name = $("#backup-select").val();
+				if (!name) return;
+				fetch(downloadUrl(name), { method: "POST" }).then(function(r) {
+					if (!r.ok) throw new Error();
+					return r.blob().then(function(blob) { saveBlob(blob, filenameFrom(r, name)); });
+				}).catch(function() {
+					// {# MSG: Notification when downloading an earlier backup failed. #}
+					showNotification({{ _('Could not download the backup') | tojson }}, "is-danger");
+				});
+			});
+
+			function runRestore(url, body) {
+				var opts = { method: "POST" };
+				if (body) opts.body = body;
+				fetch(url, opts).then(function(r) {
+					return r.json().then(function(data) { return { ok: r.ok, data: data }; });
+				}).then(function(res) {
+					if (res.ok && res.data.success) {
+						// {# MSG: Notification after the database is restored from a backup. #}
+						showNotification({{ _('Database restored') | tojson }}, "is-success");
+						loadBackups();
+					} else {
+						// {# MSG: Notification when a restore failed. #}
+						showNotification(res.data.error || {{ _('Restore failed') | tojson }}, "is-danger");
+					}
+				}).catch(function() {
+					showNotification({{ _('Restore failed') | tojson }}, "is-danger");
+				});
+			}
+
+			$("#backup-restore-btn").click(function() {
+				var name = $("#backup-select").val();
+				if (!name) return;
+				confirmAction({
+					// {# MSG: Title of the confirm dialog before restoring a backup. #}
+					title: {{ _('Restore this backup?') | tojson }},
+					// {# MSG: Body of the restore confirm dialog. #}
+					message: {{ _('The database is replaced from this backup, then synced against your song files.') | tojson }},
+					// {# MSG: Irreversibility line in the restore confirm dialog. #}
+					warning: {{ _('The current database is backed up first, then overwritten.') | tojson }},
+					// {# MSG: Confirm button label in the restore dialog. #}
+					confirmLabel: {{ _('Restore') | tojson }},
+					danger: true
+				}).done(function() { runRestore(restoreUrl(name), null); });
+			});
+
+			$("#backup-delete-btn").click(function() {
+				var name = $("#backup-select").val();
+				if (!name) return;
+				confirmAction({
+					// {# MSG: Title of the confirm dialog before deleting one saved backup. #}
+					title: {{ _('Delete this backup?') | tojson }},
+					// {# MSG: Body of the delete-backup confirm dialog. #}
+					message: {{ _('This saved backup is removed. Your other backups and the current database are untouched.') | tojson }},
+					// {# MSG: Irreversibility line in the delete-backup confirm dialog. #}
+					warning: {{ _('The backup file is permanently deleted.') | tojson }},
+					// {# MSG: Confirm button label in the delete-backup dialog. #}
+					confirmLabel: {{ _('Delete') | tojson }},
+					danger: true
+				}).done(function() {
+					$.post(deleteUrl(name)).done(function(data) {
+						if (data && data.success) {
+							// {# MSG: Notification after a saved backup is deleted. #}
+							showNotification({{ _('Backup deleted') | tojson }}, "is-success");
+							loadBackups();
+						} else {
+							showNotification((data && data.error) || {{ _('Could not delete the backup') | tojson }}, "is-danger");
+						}
+					}).fail(function(xhr) {
+						showNotification((xhr.responseJSON && xhr.responseJSON.error) || {{ _('Could not delete the backup') | tojson }}, "is-danger");
+					});
+				});
+			});
+
+			$("#backup-upload-btn").click(function() {
+				$("#backup-upload-input").val("").click();
+			});
+			$("#backup-upload-input").change(function() {
+				var file = this.files && this.files[0];
+				if (!file) return;
+				confirmAction({
+					// {# MSG: Title of the confirm dialog before restoring an uploaded backup. #}
+					title: {{ _('Restore from this file?') | tojson }},
+					// {# MSG: Body of the upload-restore confirm dialog. #}
+					message: {{ _('The database is replaced from the uploaded backup, then synced against your song files.') | tojson }},
+					warning: {{ _('The current database is backed up first, then overwritten.') | tojson }},
+					confirmLabel: {{ _('Restore') | tojson }},
+					danger: true
+				}).done(function() {
+					var form = new FormData();
+					form.append("file", file);
+					runRestore(restoreUploadUrl, form);
+				});
+			});
+
+			$("#reset-database-btn").click(function() {
+				confirmAction({
+					// {# MSG: Title of the confirm dialog before erasing the whole database. #}
+					title: {{ _('Reset the whole database?') | tojson }},
+					// {# MSG: Body of the reset-database confirm dialog. #}
+					message: {{ _('Erases the song metadata, singers and play history. The song index rebuilds from your files.') | tojson }},
+					// {# MSG: Irreversibility line in the reset-database confirm dialog. #}
+					warning: {{ _('The current database is backed up first, then erased. This cannot be undone.') | tojson }},
+					// {# MSG: Confirm button label in the reset-database dialog. #}
+					confirmLabel: {{ _('Reset database') | tojson }},
+					danger: true
+				}).done(function() {
+					$.post(resetDbUrl).done(function(data) {
+						if (data && data.success) {
+							// {# MSG: Notification after the database is reset. #}
+							showNotification({{ _('Database reset') | tojson }}, "is-success");
+							loadBackups();
+						} else {
+							showNotification((data && data.error) || {{ _('Reset failed') | tojson }}, "is-danger");
+						}
+					}).fail(function(xhr) {
+						showNotification((xhr.responseJSON && xhr.responseJSON.error) || {{ _('Reset failed') | tojson }}, "is-danger");
+					});
+				});
+			});
+
+			loadBackups();
+
 			// SocketIO: manage Sync Now button state
 			window.onPageSocket("sync_started", function() {
 				$("#sync-library-btn").addClass("is-loading").prop("disabled", true);
@@ -700,34 +897,8 @@
 					</span>
 					<input id="pref-enable-title-tidy" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="enable_title_tidy" {% if enable_title_tidy == True %}checked{% endif %}>
 				</label>
-			</div>
-
-			<hr class="my-0">
-
-			{# The song database. Sync Now reconciles the index with the song directory,
-			   a routine operation; the destructive Reset actions sit at the foot of the
-			   page instead. The iTunes suggestion settings live here, with the rename and
-			   lookup functions they drive. #}
-			<header class="card-header py-3 px-5 collapsible-header is-collapsed">
-				<div>
-					{# MSG: Header of the settings section for operations on the song database. #}
-					<h3 class="m-0">{% trans %}Database{% endtrans %}</h3>
-					{# MSG: One-line summary under the Database heading. Kept general on purpose,
-					   so it still fits as backup, restore and metadata tools join the section. #}
-					<span class="section-summary is-size-7 has-text-grey-light">{% trans %}The song database and its upkeep{% endtrans %}</span>
-				</div>
-			</header>
-			<div class="collapsible-content panel is-shadowless mb-0">
-				<div class="panel-block px-5 py-3 is-justify-content-space-between">
-					<span>
-						{# MSG: Song count display in the database section. #}
-						{% trans %}Songs in database:{% endtrans %} <strong id="library-song-count">...</strong>
-						{# MSG: Help text explaining what Sync Now does. #}
-						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Reconciles the library with the song directory in the background.{% endtrans %}</span>
-					</span>
-					{# MSG: Button to trigger a background library scan. #}
-					<button id="sync-library-btn" class="button is-primary is-flex-shrink-0 ml-4">{% trans %}Sync Now{% endtrans %}</button>
-				</div>
+				{# The iTunes suggestion settings drive how a downloaded song is named, so
+				   they sit with downloading rather than with the database operations. #}
 				<div class="panel-block px-5 py-3 is-justify-content-space-between">
 					<label for="pref-name-order">{# MSG: Label for the suggestion name order dropdown #} {% trans %}Order of iTunes suggested song names{% endtrans %}</label>
 					<div class="select is-flex-shrink-0 ml-4">
@@ -748,6 +919,74 @@
 							{% endfor %}
 						</select>
 					</div>
+				</div>
+			</div>
+
+			<hr class="my-0">
+
+			{# All database operations: the song index and its sync, and the backups that
+			   protect the durable data the files cannot rebuild. The destructive Reset
+			   actions sit at the foot of the page instead. #}
+			<header class="card-header py-3 px-5 collapsible-header is-collapsed">
+				<div>
+					{# MSG: Header of the settings section for operations on the song database. #}
+					<h3 class="m-0">{% trans %}Database{% endtrans %}</h3>
+					{# MSG: One-line summary under the Database heading. #}
+					<span class="section-summary is-size-7 has-text-grey-light">{% trans %}Song count, syncing, backup and restore{% endtrans %}</span>
+				</div>
+			</header>
+			<div class="collapsible-content panel is-shadowless mb-0">
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
+						{# MSG: Song count display in the database section. #}
+						{% trans %}Songs in database:{% endtrans %} <strong id="library-song-count">...</strong>
+						{# MSG: Help text explaining what Sync Now does. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Reconciles the library with the song directory in the background.{% endtrans %}</span>
+					</span>
+					{# MSG: Button to trigger a background library scan. #}
+					<button id="sync-library-btn" class="button is-primary is-flex-shrink-0 ml-4"><span class="icon"><i class="ph ph-arrows-clockwise"></i></span><span>{% trans %}Sync Now{% endtrans %}</span></button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					{# MSG: Help text beside the Back up now button. #}
+					<span>{% trans %}Saves the metadata, singers and play history the song files cannot rebuild.{% endtrans %}</span>
+					{# MSG: Button that writes a database backup. #}
+					<button id="backup-now-btn" class="button is-primary is-flex-shrink-0 ml-4"><span class="icon"><i class="ph ph-floppy-disk"></i></span><span>{% trans %}Back up now{% endtrans %}</span></button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					{# Populated by JS from /api/backups/list, newest first. Restore and
+					   Download act on the selected backup. #}
+					<div class="select is-fullwidth is-flex-grow-1 mr-3">
+						<select id="backup-select"></select>
+					</div>
+					<span class="buttons collapse-to-icon is-flex-shrink-0 mb-0">
+						<button id="backup-restore-btn" class="button is-danger is-outlined mb-0" title="{% trans %}Restore{% endtrans %}" disabled><span class="icon"><i class="ph ph-clock-counter-clockwise"></i></span><span>{% trans %}Restore{% endtrans %}</span></button>
+						<button id="backup-download-btn" class="button mb-0" title="{% trans %}Download{% endtrans %}" disabled><span class="icon"><i class="ph ph-download-simple"></i></span><span>{% trans %}Download{% endtrans %}</span></button>
+						<button id="backup-delete-btn" class="button is-danger is-outlined mb-0" title="{% trans %}Delete{% endtrans %}" disabled><span class="icon"><i class="ph ph-trash"></i></span><span>{% trans %}Delete{% endtrans %}</span></button>
+					</span>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
+						{# MSG: Help text beside the Upload a backup button. #}
+						{% trans %}Restore from a backup kept on another device.{% endtrans %}
+					</span>
+					<input id="backup-upload-input" type="file" accept="application/json,.json" class="is-hidden">
+					{# MSG: Button that opens a file picker to restore from an uploaded backup. #}
+					<button id="backup-upload-btn" class="button is-flex-shrink-0 ml-4"><span class="icon"><i class="ph ph-upload-simple"></i></span><span>{% trans %}Upload a backup{% endtrans %}</span></button>
+				</div>
+				<label class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>{# MSG: Switch label to write a backup each time the server starts. #} {% trans %}Back up when the server starts{% endtrans %}</span>
+					<input id="pref-backup-on-startup" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="backup_on_startup" {% if backup_on_startup == True %}checked{% endif %}>
+				</label>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<label for="pref-keep-backups">{# MSG: Label for the number of backups to keep before the oldest are pruned. #} {% trans %}Backups to keep{% endtrans %}</label>
+					<input id="pref-keep-backups" class="user-preference-input input is-flex-shrink-0 ml-4" type="number" min="1" max="999" data-pref="keep_backups" data-start-value="{{ keep_backups }}" value="{{ keep_backups }}">
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
+						{# MSG: Label for the read-only backup directory path, set at launch with --backup-path. #}
+						{% trans %}Backup location{% endtrans %}
+					</span>
+					<span class="is-family-monospace is-size-7 has-text-grey ml-4" style="word-break: break-all;">{{ backup_path }}</span>
 				</div>
 			</div>
 
@@ -888,6 +1127,12 @@
 					<span>{% trans %}Deletes every session and every play on record. This cannot be undone.{% endtrans %}</span>
 					{# MSG: Button which deletes the entire play history, every session and every play. #}
 					<button id="reset-history-btn" class="button is-danger is-outlined is-flex-shrink-0 ml-4">{% trans %}Reset all history{% endtrans %}</button>
+				</div>
+				<div class="panel-block px-5 py-3 is-justify-content-space-between">
+					{# MSG: Help text explaining what Reset database does. #}
+					<span>{% trans %}Erases the whole database: the song metadata, singers and play history together. The song index rebuilds from the files. This cannot be undone.{% endtrans %}</span>
+					{# MSG: Button which erases the entire database. #}
+					<button id="reset-database-btn" class="button is-danger is-outlined is-flex-shrink-0 ml-4">{% trans %}Reset database{% endtrans %}</button>
 				</div>
 			</div>
 		</div>

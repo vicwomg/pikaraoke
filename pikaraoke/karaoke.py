@@ -13,6 +13,8 @@ import qrcode
 from flask_babel import _
 from qrcode.image.pure import PyPNGImage
 
+from pikaraoke.lib import db_backup
+from pikaraoke.lib.backup_manager import BackupManager
 from pikaraoke.lib.download_manager import DownloadManager
 from pikaraoke.lib.duration_populator import DurationPopulator
 from pikaraoke.lib.events import EventSystem
@@ -140,6 +142,9 @@ class Karaoke:
         volume: float | None = None,
         enable_title_tidy: bool | None = None,
         enable_folder_browsing: bool | None = None,
+        backup_path: str | None = None,
+        backup_on_startup: bool | None = None,
+        keep_backups: int | None = None,
     ) -> None:
         """Initialize the Karaoke instance.
 
@@ -236,6 +241,13 @@ class Karaoke:
 
         # Initialize database, scanner, and song manager (startup runs at end of __init__)
         self.db = KaraokeDatabase()
+        # Empty backup_path means the default location beside the database.
+        self.backup_path = self.backup_path or os.path.join(get_data_directory(), "backups")
+        self.backup_manager = BackupManager(
+            self.db,
+            self.backup_path,
+            get_keep_count=lambda: self.keep_backups,  # pylint: disable=no-member
+        )
         self.song_manager = SongManager(
             self.download_path,
             db=self.db,
@@ -350,6 +362,18 @@ class Karaoke:
             result = self._scanner.scan(self.download_path)
             self._apply_scan_result(result)
 
+        if self.backup_on_startup:  # pylint: disable=no-member
+            self._startup_backup()
+
+    def _startup_backup(self) -> None:
+        """Write a pre-session backup, never letting a failure block boot."""
+        try:
+            path = self.backup_manager.backup_if_changed()
+            if path:
+                logging.info(f"Startup database backup: {path}")
+        except (OSError, ValueError) as e:
+            logging.error(f"Startup database backup failed: {e}")
+
     def _apply_scan_result(self, result: ScanResult) -> None:
         """Update SongList and emit notifications after a scan."""
         if result.added or result.moved or result.deleted:
@@ -402,6 +426,28 @@ class Karaoke:
         finally:
             self._sync_lock.release()
             self.events.emit("sync_finished")
+
+    def restore_database(self, dump: dict) -> None:
+        """Replace the durable tables from a dump, then resync against the files.
+
+        Raises BackupVersionError before touching anything if the dump was taken
+        on a newer schema than this build.
+        """
+        db_backup.restore_dump(self.db, dump)
+        self.song_manager.songs.update(self.db.get_all_song_paths())
+        self.events.emit(
+            "notification", _("Database restored. Syncing against your songs."), "success"
+        )
+        self.sync_library()
+
+    def reset_database(self) -> None:
+        """Erase the whole database, then rebuild the identity rows from the files."""
+        self.db.clear_all_tables()
+        self.song_manager.songs.update(self.db.get_all_song_paths())
+        self.events.emit(
+            "notification", _("Database reset. Rebuilding from your songs."), "warning"
+        )
+        self.sync_library()
 
     def _load_preferences(self, **cli_overrides: Any) -> None:
         """Load preference-driven attributes from config file.
