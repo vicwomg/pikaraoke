@@ -478,8 +478,9 @@ a.navbar-item.is-active {
   height: var(--avatar-size);
   margin-right: 0.125rem;
   vertical-align: middle;
-  /* The disc carries its own contrast; never the page's text outline (splash). */
-  text-shadow: none;
+  /* The disc carries its own contrast; never the splash's inherited text
+     outline, which would edge the monogram letter and icon glyphs in black. */
+  -webkit-text-stroke: 0;
 }
 .singer-avatar > .ph {
   font-size: var(--avatar-size);
