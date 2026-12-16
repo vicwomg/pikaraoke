@@ -115,6 +115,7 @@
 </div>
 
 <div id="video-container" class="video-container">
+  <video id="cdg-bg" disableRemotePlayback playsinline webkit-playsinline muted loop></video>
   <video id="video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;">
     <source id="video-source" src="" />
   </video>
@@ -304,6 +305,27 @@
      unless the admin enables the server-side upscale. Toggled per song. */
   video.is-pixelated {
     image-rendering: pixelated;
+  }
+  /* The looping clip behind CDG lyrics. It fills the player beneath #video,
+     covering the container's black fill so #video's lighten blend keys the
+     black raster out onto it. Hidden until a CDG song names a clip. */
+  #cdg-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: none;
+  }
+  video.cdg-blended {
+    position: relative;
+    z-index: 1;
+    /* Lighten takes the per-channel max, so pure black drops to the clip while
+       white and the sung/unsung blue stay on top. Legible only over a dark
+       clip - the shipped set and the guidance for a custom folder. */
+    mix-blend-mode: lighten;
   }
   .fw-fh-container {
     height: 100vh;

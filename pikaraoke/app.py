@@ -289,6 +289,7 @@ def main() -> None:
         bg_music_path=args.bg_music_path,
         disable_bg_video=args.disable_bg_video,
         bg_video_path=args.bg_video_path,
+        cdg_bg_video_path=args.cdg_bg_video_path,
         disable_score=args.disable_score,
         enable_mic_passthrough=args.enable_mic_passthrough,
         limit_user_songs_by=args.limit_user_songs_by,

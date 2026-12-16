@@ -49,6 +49,7 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "splash.get_score_phrases",
     "splash.splash",
     "stream.stream_bg_video",
+    "stream.stream_cdg_bg_video",
     "stream.stream_full",
     "stream.stream_init",
     "stream.stream_main",

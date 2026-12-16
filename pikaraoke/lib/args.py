@@ -328,6 +328,13 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         required=False,
     )
     background.add_argument(
+        "--cdg-bg-video-path",
+        nargs="+",
+        help="Path to a directory of your own videos to loop behind CDG (MP3+G) lyrics, used instead of the built-in set when that preference is on. The playback screen scales and loops each clip, so any browser-playable video works best over a dark clip, which keeps the lyrics legible.",
+        default=None,
+        required=False,
+    )
+    background.add_argument(
         "--disable-bg-music",
         action="store_true",
         help="Disable background music on splash screen",
@@ -435,6 +442,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     logo_path = arg_path_parse(args.logo_path)
     bg_music_path = arg_path_parse(args.bg_music_path)
     bg_video_path = arg_path_parse(args.bg_video_path)
+    cdg_bg_video_path = arg_path_parse(args.cdg_bg_video_path)
 
     if args.dolphly:
         logo_path = os.path.join(os.path.dirname(__file__), "..", "static", "images", "dolphly.png")
@@ -446,6 +454,10 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         print(f"Background video not found: {bg_video_path}. Using the default.")
         bg_video_path = None
 
+    if cdg_bg_video_path is not None and not os.path.isdir(cdg_bg_video_path):
+        print(f"CDG background directory not found: {cdg_bg_video_path}. Using the built-in set.")
+        cdg_bg_video_path = None
+
     dl_path = os.path.expanduser(arg_path_parse(args.download_path) or default_dl_dir)
 
     backup_path = arg_path_parse(args.backup_path)
@@ -455,6 +467,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     args.logo_path = logo_path
     args.bg_music_path = bg_music_path
     args.bg_video_path = bg_video_path
+    args.cdg_bg_video_path = cdg_bg_video_path
     args.download_path = dl_path
     args.backup_path = backup_path
 

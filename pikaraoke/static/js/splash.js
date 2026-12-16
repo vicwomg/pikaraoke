@@ -133,6 +133,7 @@ const stopVideoPlayback = () => {
   video.pause();
   $("#video-source").attr("src", "");
   video.load();
+  clearCdgBackground();
   hideVideo();
 }
 
@@ -164,6 +165,39 @@ const getBackgroundVideoPlayer = () => document.getElementById('bg-video');
 const getRandomBgVideo = () =>
   bgVideoChoices[Math.floor(Math.random() * bgVideoChoices.length)];
 const getVideoPlayer = () => $("#video")[0]
+const getCdgBackgroundPlayer = () => document.getElementById('cdg-bg');
+
+// A CDG song can loop a clip behind the lyrics: show it beneath the player and
+// let #video's lighten blend key the black raster onto it. now_playing carries
+// the URL (already base-path-prefixed) only for a CDG song with one; any other
+// song clears both. Called once per song load, so the clip is not restarted on
+// every now-playing refresh.
+const applyCdgBackground = (np) => {
+  const cdgBg = getCdgBackgroundPlayer();
+  const url = np.is_cdg ? np.now_playing_cdg_background_url : null;
+  if (!url) {
+    clearCdgBackground();
+    return;
+  }
+  if (cdgBg.getAttribute('src') !== url) {
+    cdgBg.setAttribute('src', url);
+    cdgBg.load();
+  }
+  // Explicit value: clearing the inline style would fall back to the
+  // stylesheet's display:none and leave the layer hidden.
+  cdgBg.style.display = 'block';
+  cdgBg.play().catch(() => console.log("Autoplay blocked (CDG background)"));
+  $(getVideoPlayer()).addClass('cdg-blended');
+};
+
+const clearCdgBackground = () => {
+  const cdgBg = getCdgBackgroundPlayer();
+  cdgBg.pause();
+  cdgBg.removeAttribute('src');
+  cdgBg.load();
+  cdgBg.style.display = 'none';
+  $(getVideoPlayer()).removeClass('cdg-blended');
+};
 
 const getNextBgMusicSong = () => {
   // Fall back to the remembered track once a teardown has dropped the live src.
@@ -472,6 +506,8 @@ const handleNowPlayingUpdate = (np) => {
         video.addEventListener("loadedmetadata", () => { video.currentTime = resumeAt; }, { once: true });
       }
     };
+
+    applyCdgBackground(np);
 
     if (streamUrl.endsWith('.m3u8')) {
       const useNativeHLS = video.canPlayType('application/vnd.apple.mpegurl') && !isChrome && !isEdge && !isMobileSafari;
