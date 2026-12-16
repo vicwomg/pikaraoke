@@ -1,7 +1,7 @@
 """Admin alerts: conditions that are currently true, not events that happened.
 
 Keyed so raising one twice leaves one alert; the producer that raised it clears
-it. See `admin-alert-system-2026-08-23.md`.
+it.
 """
 
 from dataclasses import dataclass
