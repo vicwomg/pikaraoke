@@ -113,33 +113,35 @@
 
 {% block scripts %}
 <script>
-	const WIFI_API = {
-		state: "{{ url_for('wifi_api.wifi_state') }}",
-		networks: "{{ url_for('wifi_api.wifi_networks') }}",
-		saved: "{{ url_for('wifi_api.wifi_saved') }}",
-		connect: "{{ url_for('wifi_api.wifi_connect') }}",
-		password: "{{ url_for('wifi_api.wifi_password') }}",
-	};
-	const WIFI_MSG = {
-		connected: {{ _('Connected to') | tojson }},
-		wired: {{ _('Connected by Ethernet') | tojson }},
-		wiredAndWifi: {{ _('Connected by Ethernet, Wi-Fi also on:') | tojson }},
-		hotspot: {{ _('Broadcasting the hotspot') | tojson }},
-		notConnected: {{ _('Not connected to any network.') | tojson }},
-		scanning: {{ _('Scanning for networks…') | tojson }},
-		none: {{ _('No networks found. Try Rescan.') | tojson }},
-		secured: {{ _('Secured') | tojson }},
-		savedHint: {{ _('Saved - no password needed') | tojson }},
-		switching: {{ _('Switching network. Watch the TV to see what happens.') | tojson }},
-		needName: {{ _('Enter or choose a network name first.') | tojson }},
-		needPassword: {{ _('This network is secured. Type its password to join.') | tojson }},
-		confirmTitle: {{ _('Switch network?') | tojson }},
-		confirmSwitch: {{ _('PiKaraoke will join "{network}". Every phone on the hotspot, including this one, will disconnect. Watch the TV to see what happens.') | tojson }},
-		confirmAction: {{ _('Switch') | tojson }},
-		failed: {{ _('Could not reach PiKaraoke to switch networks.') | tojson }},
-	};
-
+	// Kept out of the top level: the SPA re-runs this script globally on a
+	// revisit, where a redeclared const would abort the whole block.
 	$(function () {
+		const WIFI_API = {
+			state: "{{ url_for('wifi_api.wifi_state') }}",
+			networks: "{{ url_for('wifi_api.wifi_networks') }}",
+			saved: "{{ url_for('wifi_api.wifi_saved') }}",
+			connect: "{{ url_for('wifi_api.wifi_connect') }}",
+			password: "{{ url_for('wifi_api.wifi_password') }}",
+		};
+		const WIFI_MSG = {
+			connected: {{ _('Connected to') | tojson }},
+			wired: {{ _('Connected by Ethernet') | tojson }},
+			wiredAndWifi: {{ _('Connected by Ethernet, Wi-Fi also on:') | tojson }},
+			hotspot: {{ _('Broadcasting the hotspot') | tojson }},
+			notConnected: {{ _('Not connected to any network.') | tojson }},
+			scanning: {{ _('Scanning for networks…') | tojson }},
+			none: {{ _('No networks found. Try Rescan.') | tojson }},
+			secured: {{ _('Secured') | tojson }},
+			savedHint: {{ _('Saved - no password needed') | tojson }},
+			switching: {{ _('Switching network. Watch the TV to see what happens.') | tojson }},
+			needName: {{ _('Enter or choose a network name first.') | tojson }},
+			needPassword: {{ _('This network is secured. Type its password to join.') | tojson }},
+			confirmTitle: {{ _('Switch network?') | tojson }},
+			confirmSwitch: {{ _('PiKaraoke will join "{network}". Every phone on the hotspot, including this one, will disconnect. Watch the TV to see what happens.') | tojson }},
+			confirmAction: {{ _('Switch') | tojson }},
+			failed: {{ _('Could not reach PiKaraoke to switch networks.') | tojson }},
+		};
+
 		const $status = $("#wifi-status");
 		const $hotspot = $("#wifi-hotspot-details");
 		const $list = $("#wifi-networks");
@@ -300,9 +302,9 @@
 			connectTo(name, password);
 		});
 
-		// Still useful while the admin is on the page and has not pressed Connect:
-		// the retry can move the box, and the status should follow.
-		if (window.socket) window.socket.on("network_update", loadState);
+		// onPageSocket, not socket.on, so navigating away drops the handler and a
+		// revisit leaves exactly one.
+		if (window.socket) window.onPageSocket("network_update", loadState);
 
 		loadState();
 		loadNetworks();
