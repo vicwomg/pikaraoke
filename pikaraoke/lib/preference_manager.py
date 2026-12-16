@@ -44,6 +44,7 @@ class PreferenceManager:
         "limit_user_songs_by": 0,
         "enable_fair_queue": False,
         "avsync": 0,
+        "cdg_background_video": False,
         "browse_results_per_page": 100,
         "low_score_phrases": "",
         "mid_score_phrases": "",

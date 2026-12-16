@@ -757,6 +757,14 @@
 				</div>
 				<label class="panel-block px-5 py-3 is-justify-content-space-between">
 					<span>
+						{# MSG: Checkbox label enabling a looping video background behind CDG/MP3+G graphics. #} {% trans %}Video background behind CDG lyrics{% endtrans %}
+						{# MSG: Help under the CDG background setting: what it does. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Loops a video behind CDG (MP3+G) lyrics instead of a black background.{% endtrans %}</span>
+					</span>
+					<input id="pref-cdg-background-video" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="cdg_background_video" {% if cdg_background_video == True %}checked{% endif %}>
+				</label>
+				<label class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
 						{# MSG: Checkbox label for letting singers watch the playing song on their phone, synced to the TV. #} {% trans %}Let singers watch on their phones{% endtrans %}
 						{# MSG: Help under the phone-video setting: what it does and its bandwidth cost. #}
 						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Shows the playing video on the home screen, synced to the TV. Each phone adds to Wi-Fi use.{% endtrans %}</span>

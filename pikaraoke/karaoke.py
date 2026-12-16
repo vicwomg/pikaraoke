@@ -109,6 +109,7 @@ class Karaoke:
         additional_ytdl_args: str | None = None,
         bg_music_path: str | None = None,
         bg_video_path: str | None = None,
+        cdg_bg_video_path: str | None = None,
         config_file_path: str = "config.ini",
         download_path: str = "/usr/lib/pikaraoke/songs",
         hide_splash_screen: bool | None = None,
@@ -233,6 +234,7 @@ class Karaoke:
         self.prefer_hostname = prefer_hostname
         self.bg_music_path = self.default_bg_music_path if bg_music_path is None else bg_music_path
         self.bg_video_path = self.default_bg_video_path if bg_video_path is None else bg_video_path
+        self.cdg_bg_video_path = cdg_bg_video_path
         self.streaming_format = streaming_format
         self.socketio = socketio
         self.url_override = url
@@ -285,6 +287,7 @@ class Karaoke:
             filename_from_path=self.song_manager.display_name_from_path,
             streaming_format=self.streaming_format,
             base_path=self.url_base_path,
+            cdg_bg_video_path=self.cdg_bg_video_path,
         )
 
         # Admin alerts: producers raise and clear through the event system;
