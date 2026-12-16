@@ -31,7 +31,9 @@
       favouriteUrl: "{% if not blank_page %}{{ url_for('singers_api.set_favourite') }}{% endif %}",
       // Likewise: the splash page has no identity dialog to rename from.
       renameUrl: "{% if not blank_page %}{{ url_for('singers_api.rename_singer') }}{% endif %}",
-      singerNameMaxLength: {{ singer_name_max_length }}
+      singerNameMaxLength: {{ singer_name_max_length }},
+      // Lowercased names that take the system robot, not a monogram.
+      systemSingers: {{ (system_singers or []) | tojson }}
     };
     // Translations for JS (static JS cannot use Jinja2 directly).
     // Gettext output is Markup, so Jinja never autoescapes it. Inside a <script> a
@@ -143,10 +145,61 @@
       };
     }
 
-    // One singer avatar for the navbar and the roster, loaded on every page so
-    // the two cannot drift. Retired face, system robot, else a person glyph for
-    // a singer named or not. A plain icon for now: the named singer's coloured
-    // identity and photo avatars are deferred to their own feature.
+    // The disc's fixed saturation and lightness; only the hue varies per name.
+    // Keep in step with .singer-monogram in custom.css.
+    var MONOGRAM_SATURATION = 0.52;
+    var MONOGRAM_LIGHTNESS = 0.42;
+
+    // Name -> a stable hue (0-359).
+    function monogramHue(name) {
+      var hash = 0;
+      var text = String(name);
+      for (var i = 0; i < text.length; i++) {
+        hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+      }
+      return hash % 360;
+    }
+
+    // White ink stays >= 4.5:1 only while the disc's luminance stays at or below
+    // this. (Contrast against white is 1.05 / (L + 0.05), which is 4.5 at 0.183;
+    // 0.17 leaves a little headroom.)
+    var MONOGRAM_MAX_LUMINANCE = 0.17;
+
+    // The disc's relative luminance at a given hue and lightness (fixed
+    // saturation), by the HSL-to-sRGB-to-WCAG path.
+    function monogramLuminance(hue, l) {
+      var a = MONOGRAM_SATURATION * Math.min(l, 1 - l);
+      var channel = function (n) {
+        var k = (n + hue / 30) % 12;
+        var c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+    }
+
+    // The lightness to draw a hue at: the base, unless that hue is bright enough
+    // (yellows, greens) that white would fail, in which case it is darkened just
+    // enough to stay within the luminance budget. Keeps one light ink on every
+    // disc instead of flipping the letter dark. Returns a lightness percentage.
+    function monogramLightness(hue) {
+      if (monogramLuminance(hue, MONOGRAM_LIGHTNESS) <= MONOGRAM_MAX_LUMINANCE) {
+        return MONOGRAM_LIGHTNESS * 100;
+      }
+      var lo = 0;
+      var hi = MONOGRAM_LIGHTNESS;
+      for (var i = 0; i < 20; i++) {
+        var mid = (lo + hi) / 2;
+        if (monogramLuminance(hue, mid) > MONOGRAM_MAX_LUMINANCE) {
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      }
+      return lo * 100;
+    }
+
+    // One singer avatar for the navbar and the roster, loaded everywhere so the
+    // two cannot drift: retired face, system robot, named monogram, else a glyph.
     window.renderSingerAvatar = function (opts) {
       opts = opts || {};
       var title = opts.title ? ' title="' + escapeHtml(opts.title) + '"' : "";
@@ -160,9 +213,25 @@
         return '<span class="singer-avatar is-system"' + title +
           '><i class="ph ph-robot"></i></span>';
       }
-      // A named singer is where the monogram or photo will slot in later; a
-      // plain person glyph until then, as for an unnamed device.
+      if (opts.name) {
+        var hue = monogramHue(opts.name);
+        // Array.from keeps a surrogate-pair first character whole.
+        var letter = escapeHtml(Array.from(opts.name)[0] || "?");
+        var light = monogramLightness(hue).toFixed(1);
+        return '<span class="singer-avatar"' + title +
+          '><span class="singer-monogram" aria-hidden="true" style="--singer-hue:' +
+          hue + ';--singer-light:' + light + '%">' + letter + "</span></span>";
+      }
       return '<span class="singer-avatar"' + title + '><i class="ph ph-user-circle"></i></span>';
+    };
+
+    // Surfaces that hold only a name call this; a system performer keeps its robot.
+    window.renderSingerAvatarForName = function (name) {
+      if (!name) {
+        return window.renderSingerAvatar({});
+      }
+      var system = (window.pikaraokeConfig.systemSingers || []).indexOf(name.toLowerCase()) !== -1;
+      return window.renderSingerAvatar(system ? { system: true, title: name } : { name: name });
     };
 
     function connectSocket() {

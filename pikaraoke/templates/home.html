@@ -121,7 +121,7 @@
 		$("#focus-song").toggle(!idle);
 		if (playing) {
 			var html = `<p class="is-size-4 has-text-warning mb-1">${escapeHtml(np.now_playing)}</p>
-        <p class="has-text-text mb-0"><span class="icon is-text-size mr-1"><i class="ph ph-microphone-stage" title="Current singer"></i></span>${escapeHtml(np.now_playing_user)}</p>`;
+        <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(np.now_playing_user)}${escapeHtml(np.now_playing_user)}</span></p>`;
 			if (np.now_playing_transpose != 0) {
 				html +=
 					// {# MSG: Label for display of how many semitones the song has been shifted. #}
@@ -132,9 +132,7 @@
 			$("#focus-song").html(html);
 		} else if (pending) {
 			$("#focus-song").html(`<p class="is-size-4 has-text-warning mb-1">${escapeHtml(np.up_next)}</p>
-        <p class="has-text-text mb-0">
-          {# MSG: Title text for the icon marking the next person to sing. #}
-          <span class="icon is-text-size mr-1"><i class="ph ph-microphone-stage" title="{{ _('Next singer') | forceescape }}"></i></span>${escapeHtml(np.next_user)}</p>`);
+        <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(np.next_user)}${escapeHtml(np.next_user)}</span></p>`);
 		}
 
 		// One control set fills the slot. Through the autoplay gap the transport
@@ -162,9 +160,7 @@
 		var nextUser = playing ? np.next_user : np.next_after_user;
 		if (nextTitle) {
 			$("#up-next").html(`<p class="mb-1">${escapeHtml(nextTitle)}</p>
-        <p class="has-text-text mb-0">
-          {# MSG: Title text for the icon marking the next person to sing. #}
-          <span class="icon is-text-size mr-1"><i class="ph ph-microphone-stage" title="{{ _('Next singer') | forceescape }}"></i></span>${escapeHtml(nextUser)}</p>`);
+        <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(nextUser)}${escapeHtml(nextUser)}</span></p>`);
 			$("#next-song").show();
 		} else {
 			$("#next-song").hide();
