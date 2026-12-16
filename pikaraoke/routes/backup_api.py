@@ -16,8 +16,9 @@ import flask_babel
 from flask import Response, jsonify, request
 from flask_smorest import Blueprint
 
+from pikaraoke.lib import db_backup
 from pikaraoke.lib.current_app import get_karaoke_instance
-from pikaraoke.lib.db_backup import BackupVersionError
+from pikaraoke.lib.db_backup import BackupVersionError, InvalidBackupError
 
 _ = flask_babel.gettext
 
@@ -155,7 +156,15 @@ def reset_database():
 
 
 def _restore(k, dump):
-    """Shared restore path: back up first, replace, resync -- or report why not."""
+    """Shared restore path: back up first, replace, resync -- or report why not.
+
+    The dump is vetted before the safety copy, so a wrong file is turned away
+    without writing a backup or touching the database.
+    """
+    try:
+        db_backup.validate_dump(dump)
+    except InvalidBackupError:
+        return jsonify({"success": False, "error": _("That file is not a PiKaraoke backup")}), 400
     aborted = _backup_first_or_abort(k)
     if aborted is not None:
         return aborted, 500

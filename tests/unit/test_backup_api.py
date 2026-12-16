@@ -181,6 +181,17 @@ class TestRestoreUpload:
         )
         assert resp.status_code == 400
 
+    def test_valid_json_that_is_not_a_backup_is_400(self, client, manager):
+        # Parses as JSON but is not a PiKaraoke dump: a clean 400, no safety copy.
+        upload = (io.BytesIO(b'{"hello": "world"}'), "notes.json")
+        resp = client.post(
+            "/api/backups/restore-upload",
+            data={"file": upload},
+            content_type="multipart/form-data",
+        )
+        assert resp.status_code == 400
+        assert _backup_count(manager) == 0
+
 
 class TestResetDatabase:
     def test_reset_empties_and_backs_up_first(self, client, karaoke, manager, db):

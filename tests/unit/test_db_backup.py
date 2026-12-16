@@ -3,7 +3,7 @@
 import pytest
 
 from pikaraoke.lib import db_backup
-from pikaraoke.lib.db_backup import BackupVersionError
+from pikaraoke.lib.db_backup import BackupVersionError, InvalidBackupError
 from pikaraoke.lib.karaoke_database import KaraokeDatabase
 
 
@@ -181,6 +181,30 @@ class TestVersionGuard:
         # The row loads; the dropped column falls back to its schema default (NULL).
         assert db.query("SELECT genre FROM songs WHERE youtube_id = 'aaaaaaaaaaa'")[0][0] is None
         assert _counts(db)["songs"] == 2
+
+
+class TestShapeGuard:
+    @pytest.mark.parametrize("bad", [[], "backup", 42, None, {}, {"tables": []}])
+    def test_rejects_anything_without_a_tables_map(self, db, bad):
+        with pytest.raises(InvalidBackupError):
+            db_backup.restore_dump(db, bad)
+
+    def test_rejects_a_dump_with_no_songs_table(self, db):
+        with pytest.raises(InvalidBackupError):
+            db_backup.restore_dump(
+                db, {"schema_version": db.schema_version, "tables": {"plays": []}}
+            )
+
+    def test_rejects_a_table_this_build_does_not_own(self, db):
+        dump = db_backup.build_dump(db)
+        dump["tables"]["mystery"] = []
+        with pytest.raises(InvalidBackupError):
+            db_backup.restore_dump(db, dump)
+
+    def test_shape_is_checked_before_the_schema_version(self, db):
+        # A wrong file with no schema_version is a wrong file, not a version clash.
+        with pytest.raises(InvalidBackupError):
+            db_backup.restore_dump(db, {"nonsense": True})
 
 
 class TestFingerprint:

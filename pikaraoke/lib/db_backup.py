@@ -34,6 +34,10 @@ class BackupVersionError(Exception):
     """A dump taken on a newer schema than this build can load."""
 
 
+class InvalidBackupError(Exception):
+    """A file that parses as JSON but is not a PiKaraoke database dump."""
+
+
 def build_dump(db: KaraokeDatabase) -> dict[str, Any]:
     """Serialise the durable tables to a dump dict, header and all."""
     return {
@@ -54,6 +58,24 @@ def load_dump(text: str) -> dict[str, Any]:
     return json.loads(text)
 
 
+def validate_dump(dump: Any) -> None:
+    """Confirm a parsed file is a PiKaraoke dump before it touches the database.
+
+    Guards the restore against any valid JSON that is not one of ours: it must
+    be an object carrying a `tables` map that holds `songs` and names no table
+    this build does not own. The schema-version check is separate, so a genuine
+    dump taken on a newer build still reports that specifically.
+    """
+    if not isinstance(dump, dict) or not isinstance(dump.get("tables"), dict):
+        raise InvalidBackupError("Not a PiKaraoke backup.")
+    tables = dump["tables"]
+    if "songs" not in tables:
+        raise InvalidBackupError("Not a PiKaraoke backup.")
+    unknown = set(tables) - set(DURABLE_TABLES)
+    if unknown:
+        raise InvalidBackupError(f"Backup names unknown tables: {', '.join(sorted(unknown))}")
+
+
 def restore_dump(db: KaraokeDatabase, dump: dict[str, Any]) -> None:
     """Replace the durable tables from a dump, refusing a newer schema.
 
@@ -61,6 +83,7 @@ def restore_dump(db: KaraokeDatabase, dump: dict[str, Any]) -> None:
     rather than silently dropping them. An older dump loads fine: its missing
     columns take their schema defaults.
     """
+    validate_dump(dump)
     version = dump.get("schema_version")
     if version is None or version > db.schema_version:
         raise BackupVersionError(
