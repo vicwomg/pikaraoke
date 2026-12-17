@@ -415,6 +415,12 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         help="Order the queue round-robin, so that singers take turns rather than the queue running first-come-first-served. Singers are ranked by the turns they have already had tonight.",
         required=False,
     )
+    queue.add_argument(
+        "--require-singer-password",
+        action="store_true",
+        help="Require every singer to lock their name with a password before queueing a song or saving a favourite. Off by default, where naming yourself is open and a password is an opt-in upgrade.",
+        required=False,
+    )
 
     args = parser.parse_args()
 

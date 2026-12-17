@@ -12,7 +12,13 @@ from flask import Flask, flash, jsonify, redirect, request, session, url_for
 from flask.typing import ResponseReturnValue
 from flask_smorest import Api
 
-from pikaraoke.lib.current_app import get_admin_auth, get_login_throttle, is_admin
+from pikaraoke.lib.current_app import (
+    get_admin_auth,
+    get_karaoke_instance,
+    get_login_throttle,
+    grant_singer_session,
+    is_admin,
+)
 
 _ = flask_babel.gettext
 
@@ -21,6 +27,28 @@ _ = flask_babel.gettext
 _LIBRARY_ENDPOINTS = frozenset({"static", "api-docs.openapi_json", "api-docs.openapi_swagger_ui"})
 
 _SECURITY_SCHEME = "adminSession"
+
+# No character or composition rule: the password is hashed, never rendered, and a
+# passphrase must be free to hold spaces.
+PASSWORD_MIN_LENGTH = 4
+PASSWORD_MAX_LENGTH = 128
+
+
+def password_rejection(password: str) -> str | None:
+    """Why a chosen password is too weak to set, or None when it is acceptable.
+
+    One rule for every password lock. An empty password clears the lock, so the
+    caller handles it; a set password is weighed exactly as typed, never trimmed.
+    """
+    if not password:
+        return None
+    if len(password) < PASSWORD_MIN_LENGTH:
+        # MSG: Error when a chosen password is shorter than the minimum length.
+        return _("Password must be at least %(min)d characters", min=PASSWORD_MIN_LENGTH)
+    if len(password) > PASSWORD_MAX_LENGTH:
+        # MSG: Error when a chosen password is longer than the maximum length.
+        return _("Password must be %(max)d characters or fewer", max=PASSWORD_MAX_LENGTH)
+    return None
 
 
 def public(view: Callable) -> Callable:
@@ -47,6 +75,9 @@ class LoginOutcome:
     granted: bool
     # Seconds to wait when the caller is throttled; None when it is not.
     retry_after: float | None = None
+    # The singer's canonical stored name on a granted singer login, so the device
+    # adopts "Andrew" rather than the typed "andrew" and casing is not clobbered.
+    name: str | None = None
 
     @property
     def throttled(self) -> bool:
@@ -70,6 +101,31 @@ def log_in(password: str) -> LoginOutcome:
     throttle.record_success(key)
     grant_admin_session()
     return LoginOutcome(granted=True)
+
+
+def log_in_singer(name: str, password: str) -> LoginOutcome:
+    """Log this device in as a protected singer if the password is right.
+
+    Throttled per singer, the same mechanism as the admin door, so a flood against
+    one name costs a dict lookup rather than the slow hash. A name with no lock has
+    nothing to log into and fails without touching the throttle.
+    """
+    singers = get_karaoke_instance().singer_manager
+    singer = singers.find(name)
+    if singer is None or not singers.is_protected(name):
+        return LoginOutcome(granted=False)
+    throttle = get_login_throttle()
+    key = f"singer:{singer['id']}"
+    retry_after = throttle.retry_after(key)
+    if retry_after is not None:
+        return LoginOutcome(granted=False, retry_after=retry_after)
+    singer_id = singers.verify_password(name, password)
+    if singer_id is None:
+        return LoginOutcome(granted=False, retry_after=throttle.record_failure(key))
+    throttle.record_success(key)
+    grant_singer_session(singer_id, singers.session_token(singer_id))
+    # The canonical casing claimed with the password, not the casing just typed.
+    return LoginOutcome(granted=True, name=singer["name"])
 
 
 def document_auth(app: Flask, api: Api) -> None:
