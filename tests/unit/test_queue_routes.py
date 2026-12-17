@@ -10,6 +10,7 @@ from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.queue_manager import QueueManager
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
 from pikaraoke.routes.queue_api import EnqueueForm, queue_api_bp
+from tests.conftest import StubAdminAuth
 
 
 @pytest.fixture
@@ -328,9 +329,14 @@ class TestQueueEditSocketUpdates:
 
     @pytest.fixture
     def app_with_secret(self):
-        """Create a Flask app with secret key for session support."""
+        """Create a Flask app with secret key for session support.
+
+        Admin by default: these exercise the queue edits and the pitch action
+        itself, not the owner gate pitch now runs (see TestQueuePitchOwnerGate).
+        """
         app = Flask(__name__)
         app.secret_key = "test"
+        app.config["ADMIN_AUTH"] = StubAdminAuth(admin=True)
         app.register_blueprint(queue_api_bp)
         app.extensions["babel"] = MagicMock()
         return app
@@ -460,3 +466,56 @@ class TestQueueEditSocketUpdates:
 
         assert response.get_json()["success"] is False
         mock_karaoke.singer_manager.save_key.assert_not_called()
+
+
+class TestQueuePitchOwnerGate:
+    """Setting a queued song's key widened to the song's own singer.
+
+    The key is already saved against the queue item's user, so the owner lands it
+    on their own name; a stranger is refused before anything is written.
+    """
+
+    def _client(self, admin: bool, cookie: str | None):
+        app = Flask(__name__)
+        app.secret_key = "test"
+        app.config["ADMIN_AUTH"] = StubAdminAuth(admin)
+        Babel(app)
+        app.register_blueprint(queue_api_bp)
+        app.add_url_rule("/", "home.home", lambda: "")
+        client = app.test_client()
+        if cookie is not None:
+            client.set_cookie("user", cookie)
+        return client
+
+    def _karaoke(self):
+        k = MagicMock()
+        k.queue_manager.get_song_user.return_value = "Bob"
+        k.queue_manager.set_song_semitones.return_value = True
+        return k
+
+    @patch("pikaraoke.routes.queue_api.get_karaoke_instance")
+    def test_the_songs_singer_sets_its_key(self, get_instance):
+        get_instance.return_value = k = self._karaoke()
+        response = self._client(admin=False, cookie="Bob").post(
+            "/api/queue/pitch?song=/songs/song1.mp4&semitones=4"
+        )
+        assert response.status_code == 200
+        k.singer_manager.save_key.assert_called_once_with("Bob", "/songs/song1.mp4", 4)
+
+    @patch("pikaraoke.routes.queue_api.get_karaoke_instance")
+    def test_another_guest_is_refused_and_writes_nothing(self, get_instance):
+        get_instance.return_value = k = self._karaoke()
+        response = self._client(admin=False, cookie="Someone Else").post(
+            "/api/queue/pitch?song=/songs/song1.mp4&semitones=4"
+        )
+        assert response.status_code == 403
+        k.singer_manager.save_key.assert_not_called()
+
+    @patch("pikaraoke.routes.queue_api.get_karaoke_instance")
+    def test_the_admin_sets_any_songs_key(self, get_instance):
+        get_instance.return_value = k = self._karaoke()
+        response = self._client(admin=True, cookie=None).post(
+            "/api/queue/pitch?song=/songs/song1.mp4&semitones=4"
+        )
+        assert response.status_code == 200
+        k.singer_manager.save_key.assert_called_once_with("Bob", "/songs/song1.mp4", 4)

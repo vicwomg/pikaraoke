@@ -18,6 +18,12 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "auth_api.login",
     "bg_music.bg_music",
     "bg_music.bg_playlist",
+    # Owner-or-admin playback controls: public to the gate, then each refuses a
+    # caller who owns neither the playing nor the cued song.
+    "controller.pause",
+    "controller.play",
+    "controller.restart",
+    "controller.transpose",
     "files.browse",
     "home.home",
     "images.logo",
@@ -29,6 +35,7 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "queue_api.enqueue_form",
     "queue_api.get_current_downloads",
     "queue_api.get_queue",
+    "queue_api.queue_pitch",
     "queue_api.retry_download_error",
     "search.search",
     "search_api.download",

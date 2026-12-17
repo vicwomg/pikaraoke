@@ -10,6 +10,7 @@ from flask_socketio import emit
 from pikaraoke.karaoke import Karaoke
 from pikaraoke.lib.admin_auth import AdminAuth
 from pikaraoke.lib.login_throttle import LoginThrottle
+from pikaraoke.lib.singer_manager import normalize_name
 
 
 def current_singer_name() -> str | None:
@@ -49,6 +50,19 @@ def is_admin() -> bool:
     """
     auth = get_admin_auth()
     return not auth.is_password_set() or session.get("admin") == auth.session_token
+
+
+def is_song_owner(song_user: str | None) -> bool:
+    """Whether this request may control a song's turn: the admin, or its own singer.
+
+    The name is matched the case-insensitive way the singers table keys it.
+    """
+    if is_admin():
+        return True
+    me = current_singer_name()
+    if not me or not song_user:
+        return False
+    return normalize_name(me).casefold() == normalize_name(song_user).casefold()
 
 
 def get_karaoke_instance() -> Karaoke:
