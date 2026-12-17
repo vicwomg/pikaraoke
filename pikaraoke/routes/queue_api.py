@@ -7,8 +7,12 @@ from flask import Response, jsonify
 from flask_smorest import Blueprint
 from marshmallow import Schema, ValidationError, fields, post_load
 
-from pikaraoke.lib.auth import public
-from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance
+from pikaraoke.lib.auth import public, refuse
+from pikaraoke.lib.current_app import (
+    broadcast_event,
+    get_karaoke_instance,
+    is_song_owner,
+)
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH, normalize_name
 
 _ = flask_babel.gettext
@@ -130,21 +134,22 @@ def queue_edit(query):
 
 
 @queue_api_bp.route("/api/queue/pitch", methods=["POST"])
+@public
 @queue_api_bp.arguments(QueuePitchQuery, location="query")
 def queue_pitch(query):
-    """Pre-set the key a queued song transcodes in when it starts (admin only).
+    """Pre-set the key a queued song transcodes in, for its own singer or the admin.
 
-    The choice is saved against whoever queued the song, so their next add of it
-    opens in this key.
-
-    QueueManager emits now_playing_update itself, which Karaoke bridges to the
-    socket, so this path adds no broadcast_event.
+    The key is saved against whoever queued the song, so the owner lands it on
+    their own name. QueueManager emits now_playing_update itself, which Karaoke
+    bridges to the socket, so this path adds no broadcast_event.
     """
     k = get_karaoke_instance()
     song = unquote(query["song"])
     semitones = query["semitones"]
-    # The queue item names the singer, so read it before the write.
+    # Names the owner to check and the singer the key saves against.
     user = k.queue_manager.get_song_user(song)
+    if not is_song_owner(user):
+        return refuse()
     success = k.queue_manager.set_song_semitones(song, semitones)
     if success:
         k.singer_manager.save_key(user, song, semitones)

@@ -1,6 +1,9 @@
 {% extends 'base.html' %} {% block scripts %}
 <script>
 	var volume = {{ volume|default(0.85) }};
+	// Ownership of the focus song is dynamic (it changes over the socket with no
+	// reload), so the box is shown or hidden here, not in the admin-or-not template.
+	var isAdmin = {{ admin | tojson }};
 
 	// Whether the host lets phones mirror the playing video. Live-toggled below.
 	var enablePhoneVideo = {{ enable_phone_video | tojson }};
@@ -77,6 +80,21 @@
 		lastBarPosition = clamped;
 	}
 
+	// Whether this device may work the focus box for a song sung by `user`. The
+	// routes enforce the same check, so a hidden control is a convenience, not the
+	// guard; the match is the case-insensitive way singer names are keyed.
+	function ownsFocusSong(user) {
+		if (isAdmin) return true;
+		var me = getUserCookie();
+		if (!me || !user) return false;
+		return foldName(me) === foldName(user);
+	}
+
+	function foldName(name) {
+		var text = name.normalize ? name.normalize("NFC") : name;
+		return text.trim().replace(/\s+/g, " ").toLowerCase();
+	}
+
 	// The focus slot is one song at one point in its life. Three states, each a
 	// test on the payload: a song playing, a song cued but not started, or nothing.
 	function handleNowPlaying(np) {
@@ -137,9 +155,13 @@
 
 		// One control set fills the slot. Through the autoplay gap the transport
 		// stays mounted but inert (dimmed, non-interactive) so the box holds its
-		// height and does not flash as the song changes.
-		$("#focus-playing").toggle(playing || gap).toggleClass("is-inert", gap);
-		$("#focus-pending").toggle(manualWait);
+		// height and does not flash as the song changes. Each box shows only to the
+		// admin and the song's own singer; others get the song line and bar alone.
+		var playingOwner = playing ? np.now_playing_user : np.next_user;
+		$("#focus-playing")
+			.toggle((playing || gap) && ownsFocusSong(playingOwner))
+			.toggleClass("is-inert", gap);
+		$("#focus-pending").toggle(manualWait && ownsFocusSong(np.next_user));
 
 		// The ways-in: shown only on the idle screen, so a guest has somewhere to go.
 		$("#home-signpost").toggle(idle);
@@ -395,8 +417,12 @@
 		}
 	}
 
-	// base.html calls this the moment a name is set, from either Join button.
-	window.onIdentitySet = applyHeading;
+	// base.html calls this the moment a name is set. A new name can change who owns
+	// the focus song, so re-run the whole slot, not just the heading.
+	window.onIdentitySet = function () {
+		if (lastNp) handleNowPlaying(lastNp);
+		else applyHeading();
+	};
 
 	$(function () {
 		npFill = $("#np-progress .np-bar-fill");
@@ -676,9 +702,10 @@
 {% block content %}
 
 {# The faders icon that reveals advanced_panel, sitting inline with the transport
-   rather than on its own line. Gated on the same features as the panel. #}
+   rather than on its own line. Gated on the same features as the panel; the mic
+   is the admin's, so a guest sees the toggle only for the key they can set. #}
 {% macro advanced_toggle() %}
-{% if is_transpose_enabled or mic_available %}
+{% if is_transpose_enabled or (mic_available and admin) %}
 {# MSG: Title text on the icon that reveals the key and microphone controls. #}
 <a class="js-show-advanced is-flex is-align-items-center ml-3" aria-expanded="false" title="{{ _('Audio settings') }}">
 	<span class="icon is-text-size"><i class="ph ph-faders-horizontal"></i></span>
@@ -687,13 +714,13 @@
 {% endmacro %}
 
 {# The key + mic controls, shared by both boxes. prefix namespaces the key
-   control's ids per state; gated adds the owner-start seam. #}
-{% macro advanced_panel(prefix="", gated=false) %}
-{% if is_transpose_enabled or mic_available %}
+   control's ids per state. The key is the song's own singer's to set, so it
+   renders for everyone; the mic is the room's, so it stays the admin's. #}
+{% macro advanced_panel(prefix="") %}
+{% if is_transpose_enabled or (mic_available and admin) %}
 <div class="js-advanced-panel" style="display: none">
 	<hr />
 	{% if is_transpose_enabled %}
-	{% if gated %}<div class="focus-gate" data-gate="key">{% endif %}
 	<div class="is-flex is-justify-content-space-between is-align-items-center">
 		{# MSG: Title of a control to change the key/pitch of the playing song. #}
 		<h5 class="mb-0">{% trans %}Change key{% endtrans %}</h5>
@@ -708,11 +735,10 @@
 			{# MSG: Label on the button to confirm the change in key/pitch of the playing song. #} {% trans %}Change{% endtrans %}
 		</button>
 	</div>
-	{% if gated %}</div>{% endif %}
 	{% endif %}
 
 	{# Mic volume is state-independent; class not id so both panels share the handlers. #}
-	{% if mic_available %}
+	{% if mic_available and admin %}
 	<div class="mic-live-panel" style="display: none">
 		{% if is_transpose_enabled %}<hr />{% endif %}
 		<h5>{% trans %}Microphones{% endtrans %}</h5>
@@ -798,9 +824,9 @@
 		</div>
 	</div>
 
-	{# Playing state: the control box. #}
+	{# Playing state: the control box, rendered for everyone but shown by JS only to
+	   the playing song's singer and the admin. Skip and volume stay the admin's. #}
 	<div id="focus-playing" style="display: none">
-		{% if admin %}
 		{# The controls sit in their own dark box; the faders toggle expands the key
 		   and mic panels within that same box. #}
 		<div class="box has-background-dark mt-3">
@@ -812,10 +838,13 @@
 					<a title="{{ _('Restart song') }}" id="restart" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-back"></i></span></a>
 					{# MSG: Title attribute on the button to play or pause the current song. #}
 					<a title="{{ _('Play/Pause') }}" class="is-flex is-align-items-center mx-3 mx-4-tablet"><span class="icon is-text-size"><i id="pause-resume" class="ph ph-pause"></i></span></a>
+					{% if admin %}
 					{# MSG: Title attribute on the button to skip to the next song. #}
 					<a title="{{ _('Stop current song') }}" id="skip" class="is-flex is-align-items-center"><span class="icon is-text-size"><i class="ph ph-skip-forward"></i></span></a>
+					{% endif %}
 				</span>
 				<span class="is-flex is-align-items-center">
+					{% if admin %}
 					<span class="icon is-text-size"><i id="vol-down" class="ph ph-speaker-low"></i></span>
 					<input
 						type="range"
@@ -827,45 +856,40 @@
 						style="margin: 0 8px; width: 100px"
 					/>
 					<span class="icon is-text-size"><i id="vol-up" class="ph ph-speaker-high"></i></span>
+					{% endif %}
 					{{ advanced_toggle() }}
 				</span>
 			</div>
 
 			{{ advanced_panel() }}
 		</div>
-		{% endif %}
 	</div>
 
 	{# Not-playing-yet state (autoplay off): Start and Skip up front, with the key
 	   inline because Start plays in it. No Restart - nothing has played to restart.
-	   The data-gate wrappers are the seam for a later owner-start flip (a server
-	   change, not a re-layout): Start and Change Key widen to the song's owner,
-	   Skip stays admin. #}
-	{% if admin %}
+	   Rendered for everyone but shown by JS only to the cued song's singer and the
+	   admin; Skip stays the admin's. #}
 	<div id="focus-pending" style="display: none">
 		<div class="box has-background-dark mt-3">
 			<div class="focus-pending-actions is-flex is-align-items-center is-justify-content-space-between">
 				<div class="buttons mb-0">
-					<div class="focus-gate" data-gate="start">
-						{# MSG: Button that starts the song waiting to play. #}
-						<button id="start-song" class="button is-primary">
-							<span class="icon"><i class="ph ph-play"></i></span><span>{% trans %}Start{% endtrans %}</span>
-						</button>
-					</div>
-					<div class="focus-gate" data-gate="skip">
-						{# MSG: Button that drops the waiting song without playing it. #}
-						<button id="pending-skip" class="button">
-							<span class="icon"><i class="ph ph-skip-forward"></i></span><span>{% trans %}Skip{% endtrans %}</span>
-						</button>
-					</div>
+					{# MSG: Button that starts the song waiting to play. #}
+					<button id="start-song" class="button is-primary">
+						<span class="icon"><i class="ph ph-play"></i></span><span>{% trans %}Start{% endtrans %}</span>
+					</button>
+					{% if admin %}
+					{# MSG: Button that drops the waiting song without playing it. #}
+					<button id="pending-skip" class="button">
+						<span class="icon"><i class="ph ph-skip-forward"></i></span><span>{% trans %}Skip{% endtrans %}</span>
+					</button>
+					{% endif %}
 				</div>
 				<span class="is-size-5 is-flex">{{ advanced_toggle() }}</span>
 			</div>
 
-			{{ advanced_panel(prefix="pending-", gated=true) }}
+			{{ advanced_panel(prefix="pending-") }}
 		</div>
 	</div>
-	{% endif %}
 
 	{# The idle ways-in: a reflection of the navbar's three routes, shown only when
 	   nothing is playing and nothing is queued. Links to the nav destinations, not

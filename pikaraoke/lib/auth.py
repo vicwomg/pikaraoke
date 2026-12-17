@@ -107,10 +107,10 @@ def install_auth_gate(app: Flask) -> None:
         # times that on a Pi, which the public routes serving HLS segments skip.
         if is_admin():
             return None
-        return _refuse()
+        return refuse()
 
 
-def _refuse() -> ResponseReturnValue:
+def refuse() -> ResponseReturnValue:
     """One refusal for the whole app, in the medium the caller is reading.
 
     The path is the whole answer: every JSON route sits under `/api` and no page
