@@ -118,6 +118,12 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         required=False,
     )
     server.add_argument(
+        "--room",
+        help="Name this server's room when several servers share one database. Stamped on the sessions it opens, so one server does not end another's night and each splash shows its own room's session. (default: a single shared room named 'default')",
+        default="default",
+        required=False,
+    )
+    server.add_argument(
         "-u",
         "--url",
         help="Override the displayed IP address with a supplied URL. This argument should include port, if necessary",

@@ -109,7 +109,7 @@ class TestInit:
 
     def test_user_version(self, db):
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
-        assert ver == 3
+        assert ver == 4
 
     def test_fresh_schema_has_the_new_v2_columns(self, db):
         assert _NEW_IN_V2 <= _song_columns(db._conn)
@@ -196,7 +196,7 @@ class TestSchemaV2Migration:
         db = KaraokeDatabase(legacy_db_path)
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
         db.close()
-        assert ver == 3
+        assert ver == 4
 
     def test_existing_row_survives_with_nulls_in_the_new_columns(self, legacy_db_path):
         db = KaraokeDatabase(legacy_db_path)
@@ -339,6 +339,59 @@ class TestSchemaV3Migration:
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE singers SET merged_into = 999 WHERE name = 'Dvae'")
         db.close()
+
+
+class TestSchemaV4Migration:
+    """sessions.room: a v3 sessions table gains the room column by ALTER, and
+    every existing session reads as the 'default' room."""
+
+    @pytest.fixture
+    def v3_db_path(self, tmp_path):
+        path = str(tmp_path / "pikaraoke.db")
+        conn = sqlite3.connect(path)
+        conn.executescript(_SCHEMA_1_20_0)
+        conn.executescript(_PLAY_HISTORY_PRE_V2)
+        conn.executescript(_SINGERS_V2)
+        # The columns a real v3 database gained in the earlier migrations.
+        conn.execute("ALTER TABLE plays ADD COLUMN singer_id INTEGER REFERENCES singers(id)")
+        conn.execute("ALTER TABLE plays ADD COLUMN semitones INTEGER DEFAULT 0")
+        conn.execute(
+            "ALTER TABLE singers ADD COLUMN merged_into INTEGER "
+            "REFERENCES singers(id) ON DELETE CASCADE"
+        )
+        conn.execute("ALTER TABLE singers ADD COLUMN avatar_path TEXT")
+        conn.execute("INSERT INTO sessions (uuid, name) VALUES ('old-1', 'Last Night')")
+        conn.execute("PRAGMA user_version = 3")
+        conn.commit()
+        conn.close()
+        return path
+
+    def test_sessions_gains_the_room_column(self, v3_db_path):
+        db = KaraokeDatabase(v3_db_path)
+        columns = {r[1] for r in db._conn.execute("PRAGMA table_info(sessions)").fetchall()}
+        version = db.schema_version
+        db.close()
+        assert "room" in columns
+        assert version == 4
+
+    def test_existing_session_reads_as_the_default_room(self, v3_db_path):
+        db = KaraokeDatabase(v3_db_path)
+        row = db.query("SELECT name, room FROM sessions WHERE uuid = 'old-1'")[0]
+        db.close()
+        assert tuple(row) == ("Last Night", "default")
+
+    def test_the_room_index_is_created_on_upgrade(self, v3_db_path):
+        db = KaraokeDatabase(v3_db_path)
+        row = db.query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_sessions_room_open'"
+        )
+        db.close()
+        assert row
+
+    def test_reopening_does_not_re_run_the_migration(self, v3_db_path):
+        for _ in range(3):
+            db = KaraokeDatabase(v3_db_path)
+            db.close()
 
 
 class TestSingers:

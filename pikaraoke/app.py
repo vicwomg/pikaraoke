@@ -261,6 +261,7 @@ def main() -> None:
     # Configure karaoke process
     k = karaoke.Karaoke(
         port=args.port,
+        room=args.room,
         download_path=args.download_path,
         youtubedl_proxy=args.youtubedl_proxy,
         splash_delay=args.splash_delay,
