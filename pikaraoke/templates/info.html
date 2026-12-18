@@ -95,6 +95,13 @@
 			<div class="panel is-shadowless mb-0">
 				<div class="panel-block is-block p-5">
 					<ul id="system-info-list">
+					{# The room this server opens its sessions in, shown only when set away from
+					   the default. room|lower matches the NOCASE column, so "Default" is the
+					   default room and stays hidden. #}
+					{% if room and room|lower != 'default' %}
+					{# MSG: The room this server opens its karaoke sessions in, when several servers share one database. #}
+					<li><u>{% trans %}Room:{% endtrans %}</u> {{ room }}</li>
+					{% endif %}
 					{# MSG: The hardware platform  #}
 					<li><u>{% trans %}Platform:{% endtrans %}</u> {{ platform }}</li>
 					{# MSG: The os version  #}
