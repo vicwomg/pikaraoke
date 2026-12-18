@@ -593,6 +593,13 @@
 		}
 	}
 </style>
+{# This whole page lists only this room's sessions, so the room is named under
+   the title when set away from the default to explain why. lower() matches the
+   NOCASE column, so an explicit "Default" is the default room and stays bare. #}
+{% if room and room|lower != 'default' %}
+{# MSG: Subtitle under the Sessions title naming the room whose nights the page shows, when several servers share one database. #}
+<p class="subtitle is-6 has-text-grey mt-1 mb-0">{% trans %}Room{% endtrans %}: {{ room }}</p>
+{% endif %}
 {% endblock %}
 
 {% block content %}

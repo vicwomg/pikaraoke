@@ -31,6 +31,7 @@ def info():
         hotspot_name=k.network_info.get("hotspot_name", ""),
         hotspot_password=k.network_info.get("hotspot_password", ""),
         admin=is_admin(),
+        room=k.room,
         platform=k.platform,
         os_version=k.os_version,
         ffmpeg_version=k.ffmpeg_version,

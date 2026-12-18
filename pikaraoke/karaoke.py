@@ -117,6 +117,7 @@ class Karaoke:
         port: int = 5555,
         prefer_hostname: bool | None = None,
         preferred_language: str | None = None,
+        room: str = "default",
         socketio=None,
         streaming_format: str = "hls",
         url: str | None = None,
@@ -158,6 +159,7 @@ class Karaoke:
 
         Args:
             port: HTTP server port number.
+            room: This server's room when several share one database.
             download_path: Directory path for downloaded songs.
             hide_url: Hide the URL on the splash screen.
             hide_qr_code: Hide the QR code on the splash screen.
@@ -222,6 +224,12 @@ class Karaoke:
 
         # Set non-preference attributes (not stored in config)
         self.port = port
+        # This server's room; stamps the sessions it opens so servers sharing one
+        # database keep to their own. 'default' for a lone server.
+        self.room = room
+        # NOCASE in the database, so "Default" is the default room, not one to announce.
+        if room.lower() != "default":
+            logging.info(f"Room: {room}")
         self.hide_splash_screen = hide_splash_screen
         # Experimental launch-only gate: must be re-passed each run, never persisted to config.
         self.enable_mic_passthrough = enable_mic_passthrough
@@ -343,7 +351,7 @@ class Karaoke:
 
         # Play history recording and reporting (subscribes to song_ended itself)
         self.play_history = PlayHistoryManager(
-            db=self.db, events=self.events, singers=self.singer_manager
+            db=self.db, events=self.events, singers=self.singer_manager, room=self.room
         )
 
         # Fills songs.duration as songs are played and queued (subscribes itself).

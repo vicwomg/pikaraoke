@@ -928,6 +928,105 @@ class TestStartupBackfill:
         assert [s["performer"] for s in history.get_singers()] == ["Beyonce"]
 
 
+def _room_manager(db, room):
+    """A manager for one room, with its own event system as a server would have."""
+    events = EventSystem()
+    return PlayHistoryManager(
+        db=db, events=events, singers=SingerManager(db, events, lambda p: p), room=room
+    )
+
+
+class TestRooms:
+    """Several servers share one database, each carrying its own --room. Sessions
+    are per-room; the library and singer identity stay venue-global."""
+
+    def test_starting_one_rooms_night_leaves_the_others_open(self, db):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a.start_session("A night")
+        b.start_session("B night")
+        # Historically B's start closed every open session, A's included.
+        assert a.get_current_session()["name"] == "A night"
+        assert b.get_current_session()["name"] == "B night"
+
+    def test_each_room_lists_and_counts_only_its_own_sessions(self, db):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a.start_session("A night")
+        b.start_session("B night")
+        assert [s["name"] for s in a.get_sessions()] == ["A night"]
+        assert [s["name"] for s in b.get_sessions()] == ["B night"]
+        assert a.count_sessions() == 1
+
+    def test_a_play_lands_in_the_singing_rooms_reports(self, db, song_id):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a.record_play(song_id, None, "Alice", "A Song")
+        a.events.emit("song_ended", "complete")
+        b.record_play(song_id, None, "Bob", "B Song")
+        b.events.emit("song_ended", "complete")
+        assert [p["song"] for p in a.get_plays()] == ["A Song"]
+        assert [p["song"] for p in b.get_plays()] == ["B Song"]
+        assert a.count_plays() == 1
+        assert [s["song"] for s in a.get_top_songs()] == ["A Song"]
+
+    def test_rankings_are_per_room_but_the_name_directory_is_venue_wide(self, db, song_id):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a.record_play(song_id, None, "Alice", "A Song")
+        a.events.emit("song_ended", "complete")
+        b.record_play(song_id, None, "Bob", "B Song")
+        b.events.emit("song_ended", "complete")
+        # Rankings count what was sung in the room.
+        assert [s["performer"] for s in a.get_singers(completed_only=True)] == ["Alice"]
+        assert [s["performer"] for s in b.get_singers(completed_only=True)] == ["Bob"]
+        # The queue's name autocomplete is a venue-wide directory of who sings here.
+        assert {s["performer"] for s in a.get_singers()} == {"Alice", "Bob"}
+
+    def test_one_room_cannot_rename_delete_or_clear_anothers_session(self, db):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a.start_session("A night")
+        b_uuid = b.start_session("B night")
+        assert a.rename_session(b_uuid, "hijack") is False
+        assert a.delete_session(b_uuid) is False
+        assert a.clear_session_plays(b_uuid) is False
+        assert b.get_current_session()["name"] == "B night"
+
+    def test_activating_a_cross_room_session_refuses_without_closing_its_own(self, db):
+        a, b = _room_manager(db, "A"), _room_manager(db, "B")
+        a_uuid = a.start_session("A night")
+        b_uuid = b.start_session("B night")
+        # The room-scoped check runs before _close_open_session, so A's own night
+        # survives the refusal rather than being closed on the way to a no-op.
+        assert a.activate_session(b_uuid) is False
+        assert a.get_current_session()["uuid"] == a_uuid
+
+    def test_a_restart_in_another_room_leaves_an_in_flight_play_open(self, db, song_id):
+        a = _room_manager(db, "A")
+        a.record_play(song_id, None, "Alice", "A Song")
+        assert a.get_plays()[0]["has_ended"] == 0
+        # Room B starting up closes only its own room's orphaned plays.
+        _room_manager(db, "B")
+        assert a.get_plays()[0]["has_ended"] == 0
+        # A restart in the same room does close it.
+        restarted_a = _room_manager(db, "A")
+        assert restarted_a.get_plays(include_skipped=True)[0]["has_ended"] == 1
+
+    def test_no_room_defaults_to_the_shared_room(self, db):
+        explicit = _room_manager(db, "default")
+        explicit.start_session("Tonight")
+        events = EventSystem()
+        no_room = PlayHistoryManager(
+            db=db, events=events, singers=SingerManager(db, events, lambda p: p)
+        )
+        assert no_room.room == "default"
+        assert no_room.get_current_session()["name"] == "Tonight"
+
+    def test_room_matching_ignores_case(self, db):
+        upper = _room_manager(db, "Lounge")
+        upper.start_session("Tonight")
+        # A second server spelling the room differently is the same room, so it
+        # sees the open night rather than silently starting a parallel one.
+        lower = _room_manager(db, "lounge")
+        assert lower.get_current_session()["name"] == "Tonight"
+
+
 class TestGetPlays:
     def test_newest_first(self, db, history):
         db.insert_songs(
