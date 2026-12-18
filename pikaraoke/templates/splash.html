@@ -113,6 +113,29 @@
   </div>
 </div>
 
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <!-- Keys the CDG raster's black to transparency and draws a black rim, so the
+         lyrics carry their own contrast over any background, not just a dark one.
+         Sum R+G+B into alpha (keeps blue, which a luminance key would drop) and
+         threshold it hard, then dilate a black copy under the glyphs. Runs per
+         frame on the playback device's GPU; the server still sends plain CDG. -->
+    <filter id="cdg-outline" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" result="summed" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 1 0 0" />
+      <feComponentTransfer in="summed" result="keyed">
+        <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feMorphology in="keyed" operator="dilate" radius="2.5" result="spread" />
+      <feFlood flood-color="black" result="rim" />
+      <feComposite in="rim" in2="spread" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="keyed" />
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
+
 <div id="video-container" class="video-container">
   <video id="cdg-bg" disableRemotePlayback playsinline webkit-playsinline muted loop></video>
   <video id="video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;">
@@ -304,8 +327,9 @@
     image-rendering: pixelated;
   }
   /* The looping clip behind CDG lyrics. It fills the player beneath #video,
-     covering the container's black fill so #video's lighten blend keys the
-     black raster out onto it. Hidden until a CDG song names a clip. */
+     covering the container's black fill; #video keys its own black raster to
+     transparency (the #cdg-outline filter) so this shows through. Hidden until
+     a CDG song names a clip. */
   #cdg-bg {
     position: absolute;
     top: 0;
@@ -316,13 +340,13 @@
     z-index: 0;
     display: none;
   }
-  video.cdg-blended {
+  video.cdg-outlined {
     position: relative;
     z-index: 1;
-    /* Lighten takes the per-channel max, so pure black drops to the clip while
-       white and the sung/unsung blue stay on top. Legible only over a dark
-       clip - the shipped set and the guidance for a custom folder. */
-    mix-blend-mode: lighten;
+    /* Key the black raster to transparency and rim the glyphs in black (see the
+       #cdg-outline filter), so the clip shows through and the lyrics stay
+       legible over it whatever its colour. */
+    filter: url(#cdg-outline);
   }
   .fw-fh-container {
     height: 100vh;
