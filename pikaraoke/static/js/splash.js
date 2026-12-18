@@ -168,10 +168,10 @@ const getVideoPlayer = () => $("#video")[0]
 const getCdgBackgroundPlayer = () => document.getElementById('cdg-bg');
 
 // A CDG song can loop a clip behind the lyrics: show it beneath the player and
-// let #video's lighten blend key the black raster onto it. now_playing carries
-// the URL (already base-path-prefixed) only for a CDG song with one; any other
-// song clears both. Called once per song load, so the clip is not restarted on
-// every now-playing refresh.
+// let #video key its black raster to transparency over it (the #cdg-outline
+// filter). now_playing carries the URL (already base-path-prefixed) only for a
+// CDG song with one; any other song clears both. Called once per song load, so
+// the clip is not restarted on every now-playing refresh.
 const applyCdgBackground = (np) => {
   const cdgBg = getCdgBackgroundPlayer();
   const url = np.is_cdg ? np.now_playing_cdg_background_url : null;
@@ -187,7 +187,7 @@ const applyCdgBackground = (np) => {
   // stylesheet's display:none and leave the layer hidden.
   cdgBg.style.display = 'block';
   cdgBg.play().catch(() => console.log("Autoplay blocked (CDG background)"));
-  $(getVideoPlayer()).addClass('cdg-blended');
+  $(getVideoPlayer()).addClass('cdg-outlined');
 };
 
 const clearCdgBackground = () => {
@@ -196,7 +196,7 @@ const clearCdgBackground = () => {
   cdgBg.removeAttribute('src');
   cdgBg.load();
   cdgBg.style.display = 'none';
-  $(getVideoPlayer()).removeClass('cdg-blended');
+  $(getVideoPlayer()).removeClass('cdg-outlined');
 };
 
 const getNextBgMusicSong = () => {
