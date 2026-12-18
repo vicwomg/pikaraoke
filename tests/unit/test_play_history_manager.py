@@ -1018,6 +1018,14 @@ class TestRooms:
         assert no_room.room == "default"
         assert no_room.get_current_session()["name"] == "Tonight"
 
+    def test_room_matching_ignores_case(self, db):
+        upper = _room_manager(db, "Lounge")
+        upper.start_session("Tonight")
+        # A second server spelling the room differently is the same room, so it
+        # sees the open night rather than silently starting a parallel one.
+        lower = _room_manager(db, "lounge")
+        assert lower.get_current_session()["name"] == "Tonight"
+
 
 class TestGetPlays:
     def test_newest_first(self, db, history):

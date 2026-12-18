@@ -68,8 +68,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     started_at TEXT DEFAULT CURRENT_TIMESTAMP,
     ended_at TEXT,
     -- Scopes a session to one room, so servers sharing this database do not
-    -- close each other's open night. 'default' for a single server.
-    room TEXT NOT NULL DEFAULT 'default'
+    -- close each other's open night. 'default' for a single server. NOCASE so
+    -- "Lounge" and "lounge" are one room, as for a singer's name.
+    room TEXT NOT NULL DEFAULT 'default' COLLATE NOCASE
 );
 
 CREATE INDEX IF NOT EXISTS idx_sessions_room_open ON sessions(room, ended_at);
@@ -273,9 +274,13 @@ class KaraokeDatabase:
                     self._conn.execute("ALTER TABLE singers ADD COLUMN avatar_path TEXT")
             if from_version < 4:
                 # A v1 database has no sessions table; _SCHEMA creates it complete.
+                # COLLATE NOCASE here too: a column added by ALTER defaults to
+                # BINARY whatever _SCHEMA says, so without it a migrated database
+                # would match room case-sensitively and a fresh one would not.
                 if self._table_exists("sessions"):
                     self._conn.execute(
-                        "ALTER TABLE sessions ADD COLUMN room TEXT NOT NULL DEFAULT 'default'"
+                        "ALTER TABLE sessions ADD COLUMN room TEXT NOT NULL "
+                        "DEFAULT 'default' COLLATE NOCASE"
                     )
 
     def _table_exists(self, name: str) -> bool:
