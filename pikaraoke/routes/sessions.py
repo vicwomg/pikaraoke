@@ -62,6 +62,7 @@ def sessions():
         site_title=get_site_name(),
         # MSG: Title of the session management page.
         title=_("Sessions"),
+        room=get_karaoke_instance().room,
         page_size=SESSIONS_PAGE_SIZE,
         # The API rejects anything longer, so the page enforces the same cap
         # rather than letting the host type a name that is refused on submit.
