@@ -227,6 +227,9 @@ class Karaoke:
         # This server's room; stamps the sessions it opens so servers sharing one
         # database keep to their own. 'default' for a lone server.
         self.room = room
+        # NOCASE in the database, so "Default" is the default room, not one to announce.
+        if room.lower() != "default":
+            logging.info(f"Room: {room}")
         self.hide_splash_screen = hide_splash_screen
         # Experimental launch-only gate: must be re-passed each run, never persisted to config.
         self.enable_mic_passthrough = enable_mic_passthrough
