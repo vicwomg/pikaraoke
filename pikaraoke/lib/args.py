@@ -330,7 +330,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     background.add_argument(
         "--cdg-bg-video-path",
         nargs="+",
-        help="Path to a directory of your own videos to loop behind CDG (MP3+G) lyrics, used instead of the built-in set when that preference is on. The playback screen scales and loops each clip, so any browser-playable video works best over a dark clip, which keeps the lyrics legible.",
+        help="Folder of your own videos to loop behind CDG (MP3+G) lyrics; enables the CDG background setting, which is off until this is set.",
         default=None,
         required=False,
     )
