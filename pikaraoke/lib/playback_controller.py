@@ -50,6 +50,7 @@ class PlaybackController:
         now_playing_duration: Duration of current song in seconds.
         now_playing_url: Stream URL for current song.
         now_playing_subtitle_url: URL path for subtitles.
+        now_playing_cdg_background_url: URL of a clip to loop behind CDG lyrics.
         now_playing_position: Current playback position in seconds.
         playback_id: Stream uid of the current playback, None when nothing is loaded.
         is_paused: Whether playback is paused.
@@ -64,6 +65,7 @@ class PlaybackController:
     now_playing_duration: int | None = None
     now_playing_url: str | None = None
     now_playing_subtitle_url: str | None = None
+    now_playing_cdg_background_url: str | None = None
     now_playing_position: float | None = None
     playback_id: str | None = None
     is_paused: bool = True
@@ -84,6 +86,7 @@ class PlaybackController:
         filename_from_path: Callable[[str, bool], str],
         streaming_format: str = "hls",
         base_path: str = "",
+        cdg_bg_video_path: str | None = None,
     ) -> None:
         """Initialize the playback controller.
 
@@ -93,11 +96,15 @@ class PlaybackController:
             filename_from_path: Function to extract display name from path.
             streaming_format: Video streaming format ('hls' or 'mp4').
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
+            cdg_bg_video_path: Directory of custom CDG background clips, or None
+                for the built-in set.
         """
         self.preferences = preferences
         self.events = events
         self.filename_from_path = filename_from_path
-        self.stream_manager = StreamManager(preferences, streaming_format, base_path)
+        self.stream_manager = StreamManager(
+            preferences, streaming_format, base_path, cdg_bg_video_path
+        )
 
     @property
     def ffmpeg_process(self) -> "subprocess.Popen | None":
@@ -142,6 +149,7 @@ class PlaybackController:
         self.now_playing_duration = result.duration
         self.now_playing_url = result.stream_url
         self.now_playing_subtitle_url = result.subtitle_url
+        self.now_playing_cdg_background_url = result.cdg_background_url
         self.is_paused = False
 
         self.events.emit("playback_started")
@@ -370,6 +378,7 @@ class PlaybackController:
         Returns:
             Dictionary with now playing information.
         """
+        is_cdg = is_cdg_file(self.now_playing_filename) if self.now_playing_filename else False
         return {
             "now_playing": self.now_playing,
             "playback_id": self.playback_id,
@@ -377,9 +386,8 @@ class PlaybackController:
             "now_playing_duration": self.now_playing_duration,
             "now_playing_transpose": self.now_playing_transpose,
             "now_playing_url": self.now_playing_url,
-            "is_cdg": (
-                is_cdg_file(self.now_playing_filename) if self.now_playing_filename else False
-            ),
+            "is_cdg": is_cdg,
+            "now_playing_cdg_background_url": self.now_playing_cdg_background_url,
             "now_playing_subtitle_url": self.now_playing_subtitle_url,
             "now_playing_position": self.now_playing_position,
             "is_paused": self.is_paused,
@@ -393,6 +401,7 @@ class PlaybackController:
         self.now_playing_user = None
         self.now_playing_url = None
         self.now_playing_subtitle_url = None
+        self.now_playing_cdg_background_url = None
         self.is_paused = True
         self.is_playing = False
         self.start_requested = False

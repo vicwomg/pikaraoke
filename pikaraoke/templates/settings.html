@@ -757,6 +757,20 @@
 				</div>
 				<label class="panel-block px-5 py-3 is-justify-content-space-between">
 					<span>
+						{# MSG: Checkbox label enabling a looping video background behind CDG/MP3+G graphics. #} {% trans %}Video background behind CDG lyrics{% endtrans %}
+						{% if cdg_bg_video_path %}
+						{# MSG: Help under the CDG background setting when a folder of clips is configured. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Loops the videos in your folder behind CDG (MP3+G) lyrics instead of a black background.{% endtrans %}</span>
+						<span class="is-block is-size-7 is-family-monospace has-text-grey" style="word-break: break-all;">{{ cdg_bg_video_path }}</span>
+						{% else %}
+						{# MSG: Terse help under the greyed-out CDG background setting; names the command-line option that enables it. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Set --cdg-bg-video-path to enable.{% endtrans %}</span>
+						{% endif %}
+					</span>
+					<input id="pref-cdg-background-video" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="cdg_background_video" {% if cdg_background_video == True %}checked{% endif %}{% if not cdg_bg_video_path %} disabled{% endif %}>
+				</label>
+				<label class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
 						{# MSG: Checkbox label for letting singers watch the playing song on their phone, synced to the TV. #} {% trans %}Let singers watch on their phones{% endtrans %}
 						{# MSG: Help under the phone-video setting: what it does and its bandwidth cost. #}
 						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Shows the playing video on the home screen, synced to the TV. Each phone adds to Wi-Fi use.{% endtrans %}</span>

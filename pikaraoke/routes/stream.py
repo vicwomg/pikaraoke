@@ -18,6 +18,7 @@ from flask_smorest import Blueprint
 _ = flask_babel.gettext
 
 from pikaraoke.lib.auth import public
+from pikaraoke.lib.background_video import cdg_background_dir
 from pikaraoke.lib.current_app import get_karaoke_instance
 from pikaraoke.lib.file_resolver import FileResolver, get_tmp_dir
 
@@ -268,6 +269,18 @@ def stream_bg_video(file):
             abort(404)
         directory = os.path.dirname(path)
     return send_from_directory(directory, file)
+
+
+@stream_bp.route("/stream/cdg_bg_video/<file>")
+@public
+def stream_cdg_bg_video(file):
+    """Serve one CDG background clip by name, from the room's folder or the set.
+
+    send_from_directory, as for bg_video: `file` is from the URL, so only this
+    refuses one that escapes the directory, and the extension sets the type.
+    """
+    k = get_karaoke_instance()
+    return send_from_directory(cdg_background_dir(k.cdg_bg_video_path), file)
 
 
 # subtitle .ass
