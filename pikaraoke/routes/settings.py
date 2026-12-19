@@ -59,6 +59,7 @@ def settings():
         complete_transcode_before_play=k.complete_transcode_before_play,
         avsync=k.avsync,
         cdg_background_video=k.preferences.get_or_default("cdg_background_video"),
+        cdg_bg_video_path=k.cdg_bg_video_path,
         autoplay=k.autoplay,
         limit_user_songs_by=k.limit_user_songs_by,
         enable_fair_queue=k.enable_fair_queue,

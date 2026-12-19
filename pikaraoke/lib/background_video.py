@@ -26,16 +26,18 @@ def video_choices(path: str | None, limit: int = 50) -> list[str]:
 
 
 def _curated_cdg_root() -> str:
-    """The repo's shipped CDG backgrounds."""
+    """Where a shipped CDG background set would live. PiKaraoke bundles none, so
+    this is normally empty; the feature is driven by a room's own folder."""
     return os.path.join(os.path.dirname(__file__), "..", "static", "video", "cdg")
 
 
 def cdg_background_dir(custom_dir: str | None) -> str:
     """The directory CDG background clips are picked and served from.
 
-    A room's own folder when it has one, otherwise the shipped set. The browser
-    scales and loops whatever it finds, so no size or codec gate is needed: an
-    unplayable clip fails the same way an idle background does.
+    A room's own folder, set with --cdg-bg-video-path; without it there is
+    nothing to show, since no clips ship. The browser scales and loops whatever
+    it finds, so no size or codec gate is needed: an unplayable clip fails the
+    same way an idle background does.
     """
     if custom_dir and os.path.isdir(custom_dir):
         return custom_dir
