@@ -109,6 +109,7 @@ const TEMPLATE = `
   <div id="bottom-container"></div>
   <div id="video-container">
     <video id="cdg-bg" muted loop></video>
+    <img id="cdg-bg-image" alt="" />
     <video id="video" playsinline webkit-playsinline>
       <source id="video-source" src="" />
     </video>
@@ -417,6 +418,10 @@ export function getBgMusicFake() {
 
 export function getCdgBgFake() {
   return currentCdgBgFake;
+}
+
+export function getCdgBgImageElement() {
+  return document.getElementById("cdg-bg-image");
 }
 
 export function getBgVideoFake() {

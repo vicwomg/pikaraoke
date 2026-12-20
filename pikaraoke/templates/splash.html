@@ -139,6 +139,7 @@
 
 <div id="video-container" class="video-container">
   <video id="cdg-bg" disableRemotePlayback playsinline webkit-playsinline muted loop></video>
+  <img id="cdg-bg-image" alt="" />
   <video id="video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;">
     <source id="video-source" src="" />
   </video>
@@ -329,11 +330,11 @@
   video.is-pixelated {
     image-rendering: pixelated;
   }
-  /* The looping clip behind CDG lyrics. It fills the player beneath #video,
-     covering the container's black fill; #video keys its own black raster to
-     transparency (the #cdg-outline filter) so this shows through. Hidden until
-     a CDG song names a clip. */
-  #cdg-bg {
+  /* The clip or still behind CDG lyrics, filling the player beneath #video,
+     which keys its black raster out (#cdg-outline) so this shows through. Both
+     hidden until a CDG song names a background. */
+  #cdg-bg,
+  #cdg-bg-image {
     position: absolute;
     top: 0;
     left: 0;

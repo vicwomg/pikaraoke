@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from pikaraoke.lib.background_video import (
+    CdgBackground,
     cdg_background_dir,
     pick_cdg_background,
     video_choices,
@@ -104,7 +105,7 @@ class TestServingOneVideo:
 
 
 class TestServingACdgBackground:
-    """The route the now-playing payload names to loop a clip behind CDG lyrics,
+    """The route the now-playing payload names to show media behind CDG lyrics,
     from the room's folder or, with none, the shipped set."""
 
     @pytest.fixture
@@ -118,30 +119,40 @@ class TestServingACdgBackground:
             yield k
 
     def test_serves_a_clip_from_a_custom_folder(self, client, karaoke, video_dir):
-        karaoke.cdg_bg_video_path = str(video_dir)
+        karaoke.cdg_bg_media_path = str(video_dir)
 
-        response = client.get("/stream/cdg_bg_video/one.mp4")
+        response = client.get("/stream/cdg_bg_media/one.mp4")
 
         assert response.status_code == 200
         assert response.get_data(as_text=True) == "first-video"
 
+    def test_serves_an_image_with_its_own_type(self, client, karaoke, video_dir):
+        """An image is served as image/*, not announced as a video."""
+        (video_dir / "poster.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        karaoke.cdg_bg_media_path = str(video_dir)
+
+        response = client.get("/stream/cdg_bg_media/poster.png")
+
+        assert response.status_code == 200
+        assert response.mimetype == "image/png"
+
     @pytest.mark.parametrize("attempt", ["..%5Csecret.txt", "..\\secret.txt"])
     def test_refuses_a_path_outside_the_folder(self, client, karaoke, video_dir, attempt):
-        karaoke.cdg_bg_video_path = str(video_dir)
+        karaoke.cdg_bg_media_path = str(video_dir)
 
-        response = client.get(f"/stream/cdg_bg_video/{attempt}")
+        response = client.get(f"/stream/cdg_bg_media/{attempt}")
 
         assert response.status_code == 404
         assert CANARY not in response.get_data(as_text=True)
 
     def test_falls_back_to_the_shipped_set_without_a_custom_folder(self, client, karaoke, tmp_path):
-        karaoke.cdg_bg_video_path = None
+        karaoke.cdg_bg_media_path = None
         shipped = tmp_path / "shipped"
         shipped.mkdir()
         (shipped / "lights.mp4").write_text("shipped clip", encoding="utf-8")
 
         with patch("pikaraoke.lib.background_video._curated_cdg_root", return_value=str(shipped)):
-            response = client.get("/stream/cdg_bg_video/lights.mp4")
+            response = client.get("/stream/cdg_bg_media/lights.mp4")
 
         assert response.status_code == 200
         assert response.get_data(as_text=True) == "shipped clip"
@@ -222,9 +233,9 @@ class TestChoosingTheVideos:
 
 
 class TestPickingACdgBackground:
-    """Which clip loops behind CDG lyrics. The browser scales and loops it, so a
-    clip is named by filename with no size or codec gate: the shipped set, or a
-    room's own folder when it has one."""
+    """Which media shows behind CDG lyrics, and its kind. The client tolerates
+    anything, so an item is named by filename with no size or codec gate: the
+    shipped set, or a room's own folder when it has one."""
 
     @pytest.fixture
     def curated_root(self, tmp_path):
@@ -236,7 +247,7 @@ class TestPickingACdgBackground:
             yield root
 
     def test_curated_picks_a_shipped_clip(self, curated_root):
-        assert pick_cdg_background() == "lights.mp4"
+        assert pick_cdg_background() == CdgBackground("lights.mp4", "video")
 
     def test_curated_returns_none_when_the_set_is_empty(self, tmp_path):
         empty = tmp_path / "empty"
@@ -244,35 +255,43 @@ class TestPickingACdgBackground:
         with patch("pikaraoke.lib.background_video._curated_cdg_root", return_value=str(empty)):
             assert pick_cdg_background() is None
 
-    def test_non_videos_are_ignored(self, tmp_path):
+    def test_an_image_is_picked_and_typed(self, tmp_path):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "poster.png").write_text("image", encoding="utf-8")
+        assert pick_cdg_background(str(folder)) == CdgBackground("poster.png", "image")
+
+    def test_non_media_is_ignored(self, tmp_path):
         folder = tmp_path / "mine"
         folder.mkdir()
         (folder / "clip.mp4").write_text("clip", encoding="utf-8")
-        (folder / "notes.txt").write_text("not a video", encoding="utf-8")
-        assert pick_cdg_background(str(folder)) == "clip.mp4"
+        (folder / "notes.txt").write_text("not media", encoding="utf-8")
+        assert pick_cdg_background(str(folder)) == CdgBackground("clip.mp4", "video")
 
     def test_a_custom_folder_overrides_the_curated_set(self, curated_root, tmp_path):
         folder = tmp_path / "mine"
         folder.mkdir()
         (folder / "own.mp4").write_text("clip", encoding="utf-8")
-        assert pick_cdg_background(str(folder)) == "own.mp4"
+        assert pick_cdg_background(str(folder)) == CdgBackground("own.mp4", "video")
 
     def test_a_missing_custom_folder_falls_back_to_curated(self, curated_root, tmp_path):
         assert cdg_background_dir(str(tmp_path / "gone")) == str(curated_root)
-        assert pick_cdg_background(str(tmp_path / "gone")) == "lights.mp4"
+        assert pick_cdg_background(str(tmp_path / "gone")) == CdgBackground("lights.mp4", "video")
 
-    def test_the_last_clip_is_dropped_from_the_draw(self, tmp_path):
+    def test_the_last_item_is_dropped_from_the_draw(self, tmp_path):
         folder = tmp_path / "mine"
         folder.mkdir()
         for name in ("a.mp4", "b.mp4", "c.mp4"):
             (folder / name).write_text("clip", encoding="utf-8")
 
         for _ in range(20):
-            assert pick_cdg_background(str(folder), exclude="b.mp4") != "b.mp4"
+            assert pick_cdg_background(str(folder), exclude="b.mp4").name != "b.mp4"
 
-    def test_the_only_clip_still_plays_even_when_excluded(self, tmp_path):
+    def test_the_only_item_still_plays_even_when_excluded(self, tmp_path):
         folder = tmp_path / "mine"
         folder.mkdir()
         (folder / "only.mp4").write_text("clip", encoding="utf-8")
 
-        assert pick_cdg_background(str(folder), exclude="only.mp4") == "only.mp4"
+        assert pick_cdg_background(str(folder), exclude="only.mp4") == CdgBackground(
+            "only.mp4", "video"
+        )

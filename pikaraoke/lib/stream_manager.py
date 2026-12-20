@@ -31,7 +31,8 @@ class PlaybackResult:
         stream_uid: Identifier of this playback, unique per play of a file.
         subtitle_url: URL path for subtitles (if present).
         duration: Exact video duration in seconds (surfaces round it).
-        cdg_background_url: URL of a clip to loop behind CDG lyrics (if any).
+        cdg_background_url: URL of media to show behind CDG lyrics (if any).
+        cdg_background_type: "video" or "image", how the client renders it.
         error: Error message if playback failed.
     """
 
@@ -41,6 +42,7 @@ class PlaybackResult:
     subtitle_url: str | None = None
     duration: float | None = None
     cdg_background_url: str | None = None
+    cdg_background_type: str | None = None
     error: str | None = None
 
 
@@ -89,7 +91,7 @@ class StreamManager:
         streaming_format: str = "hls",
         base_path: str = "",
         get_duration: Callable[[str], float | None] = lambda _path: None,
-        cdg_bg_video_path: str | None = None,
+        cdg_bg_media_path: str | None = None,
     ) -> None:
         """Initialize the stream manager.
 
@@ -98,13 +100,13 @@ class StreamManager:
             streaming_format: Video streaming format ('hls' or 'mp4').
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
             get_duration: Returns a file's recorded duration, or None to probe.
-            cdg_bg_video_path: Directory of custom CDG background clips, or None
+            cdg_bg_media_path: Directory of custom CDG background media, or None
                 for the built-in set.
         """
         self.preferences = preferences
         self.streaming_format = streaming_format
         self._get_duration = get_duration
-        self.cdg_bg_video_path = cdg_bg_video_path
+        self.cdg_bg_media_path = cdg_bg_media_path
         self.ffmpeg_process = None
         self.ffmpeg_log: Queue | None = None
         self.base_path = normalize_url_base_path(base_path)
@@ -183,16 +185,22 @@ class StreamManager:
             subtitle_url = self._with_base_path(f"/subtitle/{fr.stream_uid}")
             logging.debug(f"Subtitle file found: {fr.ass_file_path}. URL: {subtitle_url}")
 
-        # A CDG song keyed over a looping background: the client blends the black
-        # raster out and plays this clip behind it, so the server renders the raw
-        # CDG as always and only names the clip. Picked once per play.
+        # The server renders raw CDG as always and only names the background and
+        # its kind; the client keys the black raster out and shows it behind.
+        # Picked once per play.
         cdg_background_url = None
+        cdg_background_type = None
         is_cdg = fr.cdg_file_path is not None or fr.cdg_stream is not None
-        if is_cdg and self.preferences.get_or_default("cdg_background_video"):
-            clip = pick_cdg_background(self.cdg_bg_video_path, exclude=self._last_cdg_background)
-            if clip:
-                self._last_cdg_background = clip
-                cdg_background_url = self._with_base_path(f"/stream/cdg_bg_video/{quote(clip)}")
+        if is_cdg and self.preferences.get_or_default("cdg_background"):
+            background = pick_cdg_background(
+                self.cdg_bg_media_path, exclude=self._last_cdg_background
+            )
+            if background:
+                self._last_cdg_background = background.name
+                cdg_background_url = self._with_base_path(
+                    f"/stream/cdg_bg_media/{quote(background.name)}"
+                )
+                cdg_background_type = background.kind
 
         # Check if the stream is ready to play
         if is_transcoding_complete or is_buffering_complete:
@@ -204,6 +212,7 @@ class StreamManager:
                 subtitle_url=subtitle_url,
                 duration=fr.duration,
                 cdg_background_url=cdg_background_url,
+                cdg_background_type=cdg_background_type,
             )
         else:
             error_message = _("Failed to prepare stream")

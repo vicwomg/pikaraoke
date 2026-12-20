@@ -328,9 +328,9 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         required=False,
     )
     background.add_argument(
-        "--cdg-bg-video-path",
+        "--cdg-bg-media-path",
         nargs="+",
-        help="Folder of your own videos to loop behind CDG (MP3+G) lyrics; enables the CDG background setting, which is off until this is set. Use MP4 (H.264); .m4v and .webm also work.",
+        help="Folder of your own images and/or videos to show behind CDG (MP3+G) lyrics; enables the CDG background setting, off until this is set. Videos: MP4 (H.264), .m4v, .webm. Images (no video to decode, so the choice for a weak player): .jpg, .png, .webp, .gif.",
         default=None,
         required=False,
     )
@@ -442,7 +442,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     logo_path = arg_path_parse(args.logo_path)
     bg_music_path = arg_path_parse(args.bg_music_path)
     bg_video_path = arg_path_parse(args.bg_video_path)
-    cdg_bg_video_path = arg_path_parse(args.cdg_bg_video_path)
+    cdg_bg_media_path = arg_path_parse(args.cdg_bg_media_path)
 
     if args.dolphly:
         logo_path = os.path.join(os.path.dirname(__file__), "..", "static", "images", "dolphly.png")
@@ -454,9 +454,9 @@ def parse_pikaraoke_args() -> argparse.Namespace:
         print(f"Background video not found: {bg_video_path}. Using the default.")
         bg_video_path = None
 
-    if cdg_bg_video_path is not None and not os.path.isdir(cdg_bg_video_path):
-        print(f"CDG background directory not found: {cdg_bg_video_path}. Using the built-in set.")
-        cdg_bg_video_path = None
+    if cdg_bg_media_path is not None and not os.path.isdir(cdg_bg_media_path):
+        print(f"CDG background directory not found: {cdg_bg_media_path}. Using the built-in set.")
+        cdg_bg_media_path = None
 
     dl_path = os.path.expanduser(arg_path_parse(args.download_path) or default_dl_dir)
 
@@ -467,7 +467,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     args.logo_path = logo_path
     args.bg_music_path = bg_music_path
     args.bg_video_path = bg_video_path
-    args.cdg_bg_video_path = cdg_bg_video_path
+    args.cdg_bg_media_path = cdg_bg_media_path
     args.download_path = dl_path
     args.backup_path = backup_path
 

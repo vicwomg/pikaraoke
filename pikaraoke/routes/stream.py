@@ -271,16 +271,17 @@ def stream_bg_video(file):
     return send_from_directory(directory, file)
 
 
-@stream_bp.route("/stream/cdg_bg_video/<file>")
+@stream_bp.route("/stream/cdg_bg_media/<file>")
 @public
-def stream_cdg_bg_video(file):
-    """Serve one CDG background clip by name, from the room's folder or the set.
+def stream_cdg_bg_media(file):
+    """Serve one CDG background item by name, from the room's folder or the set.
 
     send_from_directory, as for bg_video: `file` is from the URL, so only this
-    refuses one that escapes the directory, and the extension sets the type.
+    refuses one that escapes the directory, and the extension sets the type - so
+    an image is served with its own image/* mimetype.
     """
     k = get_karaoke_instance()
-    return send_from_directory(cdg_background_dir(k.cdg_bg_video_path), file)
+    return send_from_directory(cdg_background_dir(k.cdg_bg_media_path), file)
 
 
 # subtitle .ass

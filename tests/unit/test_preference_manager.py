@@ -284,7 +284,7 @@ def test_preference_manager_defaults_exist():
         "enable_fair_queue",
         "cdg_pixel_scaling",
         "avsync",
-        "cdg_background_video",
+        "cdg_background",
         "browse_results_per_page",
         "low_score_phrases",
         "mid_score_phrases",
