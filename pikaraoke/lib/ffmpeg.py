@@ -167,6 +167,10 @@ def build_ffmpeg_cmd(
         # Both MP4 and HLS streaming modes use this - difference is in serving:
         # - mp4: Stream concatenates init + segments for progressive playback
         # - hls: Browser requests segments via .m3u8 playlist
+        # Segments can only start on a keyframe, so a keyframe is forced every
+        # hls_segment_seconds; without it x264's default 10s GOP overrides
+        # hls_time and playback waits for a far larger buffer than it implies.
+        hls_segment_seconds = 3
         output = ffmpeg.output(
             audio,
             video,
@@ -178,7 +182,7 @@ def build_ffmpeg_cmd(
             ar=48000,  # Standard sample rate
             preset="ultrafast",
             f="hls",
-            hls_time=3,
+            hls_time=hls_segment_seconds,
             hls_list_size=0,
             hls_playlist_type="event",
             hls_segment_type="fmp4",
@@ -189,6 +193,7 @@ def build_ffmpeg_cmd(
             **{
                 "fps_mode": "cfr",
                 "avoid_negative_ts": "make_zero",
+                "force_key_frames": f"expr:gte(t,n_forced*{hls_segment_seconds})",
             },
         )
 

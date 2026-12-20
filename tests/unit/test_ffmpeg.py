@@ -107,6 +107,14 @@ class TestBuildFfmpegCmdCdg:
         args = build_ffmpeg_cmd(self._fr(cdg_file_path="/songs/song.cdg")).get_args()
         assert "neighbor" not in " ".join(args)
 
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_hls_forces_keyframes_at_the_segment_length(self, mock_hw):
+        """A keyframe every hls_time, so segments are cut to the requested
+        length and playback does not wait for x264's default 10s GOP."""
+        graph = " ".join(build_ffmpeg_cmd(self._fr(cdg_file_path="/songs/song.cdg")).get_args())
+        assert "-hls_time 3" in graph
+        assert "-force_key_frames expr:gte(t,n_forced*3)" in graph
+
 
 class TestSupportsHardwareH264Encoding:
     """Tests for the supports_hardware_h264_encoding function."""
