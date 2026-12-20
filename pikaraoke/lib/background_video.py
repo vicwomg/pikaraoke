@@ -97,15 +97,28 @@ def pick_cdg_background(
 
 
 # Fed into the live encode, so it must decode fast enough to keep that above
-# real-time: a 4K or AV1/VP9/HEVC clip would stall startup. The client path
-# needs no such gate, as it just shows nothing for a file it cannot play.
+# real-time. A clip decodes and composites every frame, so it is admitted only
+# at the output resolution and a cheap codec - a 4K or AV1/VP9/HEVC clip would
+# stall startup. A still decodes once and is scaled to the output a single time
+# (see _cdg_background_input), so its resolution does not bind the encode; it is
+# capped only so a huge raster cannot exhaust memory on a 1GB Pi at song start.
+# The client path needs none of this: it just shows nothing for a file it cannot
+# play.
 _SERVER_OUTPUT_RESOLUTION = (1920, 1080)
 _SERVER_VIDEO_CODECS = frozenset({"h264"})
 _SERVER_IMAGE_CODECS = frozenset({"mjpeg", "png", "webp", "gif", "bmp"})
+# 4K. Past this a still gains nothing after the downscale to 1080p and only
+# costs decode memory and startup latency.
+_SERVER_IMAGE_MAX_PIXELS = 3840 * 2160
 
 
 def _is_server_compositable(abs_path: str, kind: Literal["video", "image"]) -> bool:
-    """Whether media is safe to composite into the live server-side CDG encode."""
+    """Whether media is safe to composite into the live server-side CDG encode.
+
+    A clip must already be 1920x1080 and a cheap codec, so every frame
+    composites with no per-frame scale. A still is scaled to the output once, so
+    only its codec and a sane size are checked.
+    """
     try:
         streams = ffmpeg.probe(abs_path)["streams"]
     except Exception:
@@ -114,10 +127,14 @@ def _is_server_compositable(abs_path: str, kind: Literal["video", "image"]) -> b
     video = next((s for s in streams if s.get("codec_type") == "video"), None)
     if video is None:
         return False
-    if (video.get("width"), video.get("height")) != _SERVER_OUTPUT_RESOLUTION:
+    width, height = video.get("width"), video.get("height")
+    if kind == "image":
+        if video.get("codec_name") not in _SERVER_IMAGE_CODECS:
+            return False
+        return bool(width and height) and width * height <= _SERVER_IMAGE_MAX_PIXELS
+    if (width, height) != _SERVER_OUTPUT_RESOLUTION:
         return False
-    allowed = _SERVER_IMAGE_CODECS if kind == "image" else _SERVER_VIDEO_CODECS
-    return video.get("codec_name") in allowed
+    return video.get("codec_name") in _SERVER_VIDEO_CODECS
 
 
 def pick_server_cdg_background(

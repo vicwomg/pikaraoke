@@ -41,12 +41,20 @@ def get_media_duration(file_path: str) -> float | None:
 
 
 def _cdg_background_input(path: str, is_image: bool) -> Any:
-    """The background as a looping source; the output -t trims it to the song.
+    """The background as a 1920x1080 looping source; the output -t trims it.
 
-    Pre-screened to 1920x1080, so no scale here.
+    A clip is pre-screened to 1920x1080, so it just stream-loops. A still may be
+    any size up to the screening cap: it is scaled to cover 1920x1080 once, then
+    the single frame is looped, so the resize never runs per frame.
     """
     if is_image:
-        return ffmpeg.input(path, loop=1, framerate=25).video
+        return (
+            ffmpeg.input(path)
+            .video.filter("scale", 1920, 1080, force_original_aspect_ratio="increase")
+            .filter("crop", 1920, 1080)
+            .filter("loop", loop=-1, size=1)
+            .filter("fps", 25)
+        )
     return ffmpeg.input(path, stream_loop=-1).video
 
 

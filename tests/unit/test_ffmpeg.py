@@ -162,8 +162,9 @@ class TestBuildFfmpegCmdCdg:
         assert "-b:v 500k" not in graph
 
     @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
-    def test_composites_a_still_background_with_a_loop(self, mock_hw):
-        """A still is held with -loop, not stream_loop; the output -t trims it."""
+    def test_composites_a_still_background_scaled_once_then_looped(self, mock_hw):
+        """A still is scaled to cover 1920x1080 once, then the single frame is
+        looped (not stream_loop), so the resize never runs per frame; -t trims."""
         fr = self._fr(cdg_file_path="/songs/song.cdg")
         fr.duration_exact = 120.0
         graph = " ".join(
@@ -174,7 +175,9 @@ class TestBuildFfmpegCmdCdg:
                 cdg_background_is_image=True,
             ).get_args()
         )
-        assert "-loop 1" in graph
+        assert "scale=1920:1080:force_original_aspect_ratio=increase" in graph
+        assert "crop=1920:1080" in graph
+        assert "loop=loop=-1:size=1" in graph
         assert "-stream_loop" not in graph
 
     @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)

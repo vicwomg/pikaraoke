@@ -309,8 +309,10 @@ def _probe(codec_name, width=1920, height=1080):
 
 class TestPickingAServerCdgBackground:
     """The server composites the background into the live encode, so each
-    candidate is probed and only exact-1080p, cheap-codec media is admitted;
-    a heavy or wrong-sized item would stall startup, so it is skipped."""
+    candidate is probed. A clip composites every frame, so only exact-1080p,
+    cheap-codec clips are admitted. A still is scaled to the output once, so any
+    size up to a 4K cap is admitted on a cheap codec; a heavy, wrong-sized or
+    oversized item would stall startup or exhaust memory, so it is skipped."""
 
     def test_admits_a_1080p_h264_clip(self, tmp_path):
         folder = tmp_path / "mine"
@@ -325,6 +327,24 @@ class TestPickingAServerCdgBackground:
         (folder / "poster.png").write_text("image", encoding="utf-8")
         with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=_probe("png")):
             assert pick_server_cdg_background(str(folder)) == CdgBackground("poster.png", "image")
+
+    def test_admits_a_still_above_1080p(self, tmp_path):
+        """A still is scaled to the output, so its native size need not match."""
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "poster.png").write_text("image", encoding="utf-8")
+        probe = _probe("png", width=2752, height=1536)
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=probe):
+            assert pick_server_cdg_background(str(folder)) == CdgBackground("poster.png", "image")
+
+    def test_skips_a_still_past_the_pixel_cap(self, tmp_path):
+        """A huge raster would exhaust memory decoding on a small Pi."""
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "poster.png").write_text("image", encoding="utf-8")
+        probe = _probe("png", width=10000, height=10000)
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=probe):
+            assert pick_server_cdg_background(str(folder)) is None
 
     @pytest.mark.parametrize(
         "probe",
