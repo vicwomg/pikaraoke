@@ -7,7 +7,7 @@ import threading
 from pikaraoke.lib.get_platform import get_data_directory
 
 # Bump when the schema changes and add a branch to _migrate().
-_SCHEMA_VERSION = 3
+_SCHEMA_VERSION = 4
 
 _SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -66,8 +66,14 @@ CREATE TABLE IF NOT EXISTS sessions (
     uuid TEXT UNIQUE NOT NULL,
     name TEXT,
     started_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    ended_at TEXT
+    ended_at TEXT,
+    -- Scopes a session to one room, so servers sharing this database do not
+    -- close each other's open night. 'default' for a single server. NOCASE so
+    -- "Lounge" and "lounge" are one room, as for a singer's name.
+    room TEXT NOT NULL DEFAULT 'default' COLLATE NOCASE
 );
+
+CREATE INDEX IF NOT EXISTS idx_sessions_room_open ON sessions(room, ended_at);
 
 -- NOCASE so "Mike" and "mike" are one singer.
 CREATE TABLE IF NOT EXISTS singers (
@@ -212,6 +218,9 @@ class KaraokeDatabase:
         # Per-connection, not persisted in the file, so it cannot live in _SCHEMA.
         # Without it the ON DELETE clauses on `plays` are parsed and ignored.
         conn.execute("PRAGMA foreign_keys = ON")
+        # So a second writer waits rather than raising "database is locked" once
+        # two servers share the file. Idle on a lone, uncontended server.
+        conn.execute("PRAGMA busy_timeout = 5000")
         return conn
 
     def _create_schema(self) -> None:
@@ -263,6 +272,16 @@ class KaraokeDatabase:
                         "REFERENCES singers(id) ON DELETE CASCADE"
                     )
                     self._conn.execute("ALTER TABLE singers ADD COLUMN avatar_path TEXT")
+            if from_version < 4:
+                # A v1 database has no sessions table; _SCHEMA creates it complete.
+                # COLLATE NOCASE here too: a column added by ALTER defaults to
+                # BINARY whatever _SCHEMA says, so without it a migrated database
+                # would match room case-sensitively and a fresh one would not.
+                if self._table_exists("sessions"):
+                    self._conn.execute(
+                        "ALTER TABLE sessions ADD COLUMN room TEXT NOT NULL "
+                        "DEFAULT 'default' COLLATE NOCASE"
+                    )
 
     def _table_exists(self, name: str) -> bool:
         row = self._conn.execute(

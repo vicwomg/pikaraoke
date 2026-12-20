@@ -70,6 +70,7 @@ def _plays_filter(
     performer: str | None = None,
     song: str | None = None,
     youtube_id: str | None = None,
+    room: str | None = None,
 ) -> tuple[str, tuple]:
     """Build the WHERE clause narrowing a query over `plays p`, and its parameters.
 
@@ -78,6 +79,8 @@ def _plays_filter(
             so callers only need the id the UI already carries.
         condition: _SUNG or _SUNG_OR_PLAYING, or None to take every play on
             record.
+        room: Scope to the plays of one room's sessions, for the activity reports
+            a room shows of its own nights. None leaves a report venue-wide.
         performer: Scope to one singer, resolved to their singer row so the
             match is on identity rather than on the string the play was written
             under -- one name is one person wherever it is counted, which is what
@@ -91,6 +94,9 @@ def _plays_filter(
     if session_uuid:
         clauses.append("p.session_id = (SELECT id FROM sessions WHERE uuid = ?)")
         params += (session_uuid,)
+    if room is not None:
+        clauses.append("p.session_id IN (SELECT id FROM sessions WHERE room = ?)")
+        params += (room,)
     if performer:
         clauses.append("p.singer_id = (SELECT id FROM singers WHERE name = ? COLLATE NOCASE)")
         params += (performer,)
@@ -127,10 +133,19 @@ class PlayHistoryManager:
     another -- which is the whole of what they are for.
     """
 
-    def __init__(self, db: KaraokeDatabase, events: EventSystem, singers: SingerManager) -> None:
+    def __init__(
+        self,
+        db: KaraokeDatabase,
+        events: EventSystem,
+        singers: SingerManager,
+        room: str = "default",
+    ) -> None:
         self.db = db
         self.events = events
         self.singers = singers
+        # This server's room: stamped on the sessions it opens and the filter on
+        # every session read, so servers sharing one database keep to their own.
+        self.room = room
         # The play still in flight, or None when nothing is playing. Only the
         # in-process bookkeeping for resolving it; readers get the state from
         # plays.ended_at instead. The song and performer alongside it identify
@@ -172,8 +187,15 @@ class PlayHistoryManager:
         song that has been playing since last week. ended_at is backdated to
         played_at: the real end time went down with the old process, and
         stamping it now would invent a performance spanning the downtime.
+
+        Scoped to this room, so one server's restart leaves another room's
+        in-flight play alone.
         """
-        self.db.execute("UPDATE plays SET ended_at = played_at WHERE ended_at IS NULL")
+        self.db.execute(
+            "UPDATE plays SET ended_at = played_at WHERE ended_at IS NULL "
+            "AND session_id IN (SELECT id FROM sessions WHERE room = ?)",
+            (self.room,),
+        )
 
     # ------------------------------------------------------------------
     # Sessions
@@ -196,7 +218,11 @@ class PlayHistoryManager:
         """
         if self.get_current_session() is None:
             return
-        self.db.execute("UPDATE sessions SET ended_at = CURRENT_TIMESTAMP WHERE ended_at IS NULL")
+        self.db.execute(
+            "UPDATE sessions SET ended_at = CURRENT_TIMESTAMP "
+            "WHERE ended_at IS NULL AND room = ?",
+            (self.room,),
+        )
 
     def _roll_over_stale_session(self) -> None:
         """Close an abandoned auto-started session so the next play starts a night.
@@ -257,7 +283,10 @@ class PlayHistoryManager:
             name = name.strip() or None
         self._close_open_session()
         session_uuid = str(uuid.uuid4())
-        self.db.execute("INSERT INTO sessions (uuid, name) VALUES (?, ?)", (session_uuid, name))
+        self.db.execute(
+            "INSERT INTO sessions (uuid, name, room) VALUES (?, ?, ?)",
+            (session_uuid, name, self.room),
+        )
         self._announce_session_change()
         return session_uuid
 
@@ -269,10 +298,13 @@ class PlayHistoryManager:
     def get_current_session(self) -> dict | None:
         """Return the open session, or None if none is active."""
         if not self._session_cached:
-            rows = self.db.query(f"""
+            rows = self.db.query(
+                f"""
                 SELECT id, uuid, name, {_local("started_at", "started_at")}, ended_at
-                FROM sessions WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1
-                """)
+                FROM sessions WHERE room = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1
+                """,
+                (self.room,),
+            )
             self._cached_session = dict(rows[0]) if rows else None
             self._session_cached = True
         return self._cached_session
@@ -312,7 +344,9 @@ class PlayHistoryManager:
                 find it empty. The list styles them apart instead of hiding
                 them, and the Sessions page offers a checkbox to filter them out.
         """
-        where = "" if include_unnamed else "WHERE s.name IS NOT NULL"
+        where = "WHERE s.room = ?"
+        if not include_unnamed:
+            where += " AND s.name IS NOT NULL"
         rows = self.db.query(
             f"""
             SELECT s.id, s.uuid, s.name,
@@ -325,17 +359,24 @@ class PlayHistoryManager:
             ORDER BY s.started_at DESC, s.id DESC
             LIMIT ? OFFSET ?
             """,
-            (limit, offset),
+            (self.room, limit, offset),
         )
         return [dict(row) for row in rows]
 
     def session_exists(self, session_uuid: str) -> bool:
-        """Whether a session with this UUID is on record.
+        """Whether a session with this UUID is on record in this room.
 
         Callers that return nothing for an unknown session need this to tell it
-        apart from a session that simply has no plays.
+        apart from a session that simply has no plays. Room-scoped, so it is also
+        what confines activate_session and clear_session_plays to this room: a
+        UUID from another room reads as absent.
         """
-        return bool(self.db.query("SELECT id FROM sessions WHERE uuid = ?", (session_uuid,)))
+        return bool(
+            self.db.query(
+                "SELECT id FROM sessions WHERE uuid = ? AND room = ?",
+                (session_uuid, self.room),
+            )
+        )
 
     def activate_session(self, session_uuid: str) -> bool:
         """Reopen a session so new plays land in it, closing any other open one.
@@ -343,10 +384,15 @@ class PlayHistoryManager:
         Ending a session is otherwise one-way, so a mis-clicked End would split
         a night across two sessions with no way to rejoin them.
         """
+        # Before _close_open_session: a cross-room UUID bails without first
+        # closing this room's open night.
         if not self.session_exists(session_uuid):
             return False
         self._close_open_session()
-        self.db.execute("UPDATE sessions SET ended_at = NULL WHERE uuid = ?", (session_uuid,))
+        self.db.execute(
+            "UPDATE sessions SET ended_at = NULL WHERE uuid = ? AND room = ?",
+            (session_uuid, self.room),
+        )
         self._announce_session_change()
         return True
 
@@ -356,8 +402,10 @@ class PlayHistoryManager:
         Takes the same filter as get_sessions(), or the pager runs off the end
         of the list it is paging.
         """
-        where = "" if include_unnamed else "WHERE name IS NOT NULL"
-        return self.db.query(f"SELECT COUNT(*) FROM sessions {where}")[0][0]
+        where = "WHERE room = ?"
+        if not include_unnamed:
+            where += " AND name IS NOT NULL"
+        return self.db.query(f"SELECT COUNT(*) FROM sessions {where}", (self.room,))[0][0]
 
     def rename_session(self, session_uuid: str, name: str) -> bool:
         """Name a session (typically one that auto-started unnamed).
@@ -367,7 +415,8 @@ class PlayHistoryManager:
         as an empty session ribbon rather than as no session name.
         """
         cursor = self.db.execute(
-            "UPDATE sessions SET name = ? WHERE uuid = ?", (name.strip() or None, session_uuid)
+            "UPDATE sessions SET name = ? WHERE uuid = ? AND room = ?",
+            (name.strip() or None, session_uuid, self.room),
         )
         if cursor.rowcount == 0:
             return False
@@ -379,7 +428,9 @@ class PlayHistoryManager:
 
     def delete_session(self, session_uuid: str) -> bool:
         """Delete a session and, by cascade, all of its plays."""
-        cursor = self.db.execute("DELETE FROM sessions WHERE uuid = ?", (session_uuid,))
+        cursor = self.db.execute(
+            "DELETE FROM sessions WHERE uuid = ? AND room = ?", (session_uuid, self.room)
+        )
         if cursor.rowcount == 0:
             return False
         # Deleting the active session leaves none active, so the name on display
@@ -537,6 +588,7 @@ class PlayHistoryManager:
             performer,
             song,
             youtube_id,
+            room=self.room,
         )
 
         rows = self.db.query(
@@ -578,6 +630,7 @@ class PlayHistoryManager:
             performer,
             song,
             youtube_id,
+            room=self.room,
         )
         return self.db.query(f"SELECT COUNT(*) FROM plays p {where}", params)[0][0]
 
@@ -602,7 +655,12 @@ class PlayHistoryManager:
                 autocomplete, which is a directory of who sings here rather than
                 a report of what was sung.
         """
-        where, params = _plays_filter(session_uuid, _SUNG if completed_only else None)
+        # Room-scoped as a rankings report; venue-wide as the name directory.
+        where, params = _plays_filter(
+            session_uuid,
+            _SUNG if completed_only else None,
+            room=self.room if completed_only else None,
+        )
 
         limit_clause = ""
         if limit is not None:
@@ -674,7 +732,7 @@ class PlayHistoryManager:
         songs sung through are counted: a skip says the room did not want the
         song, which is the opposite of what a most-played chart claims.
         """
-        where, params = _plays_filter(session_uuid, _SUNG)
+        where, params = _plays_filter(session_uuid, _SUNG, room=self.room)
         # MAX(p.id) in the inner query is what picks which row the bare
         # song_title comes from: SQLite resolves bare columns in an aggregate
         # query against the row that produced the max, so the label is the
