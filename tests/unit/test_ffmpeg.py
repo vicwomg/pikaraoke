@@ -93,6 +93,20 @@ class TestBuildFfmpegCmdCdg:
         pipe = args.index("pipe:")
         assert args[pipe - 4 : pipe + 1] == ["-f", "cdg", "-copyts", "-i", "pipe:"]
 
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_cdg_upscaled_when_pixel_scaling_on(self, mock_hw):
+        """With pixel scaling on, CDG is nearest-neighbor upscaled server-side."""
+        args = build_ffmpeg_cmd(
+            self._fr(cdg_file_path="/songs/song.cdg"), cdg_pixel_scaling=True
+        ).get_args()
+        assert "scale=-1:1080:flags=neighbor" in " ".join(args)
+
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_cdg_not_upscaled_by_default(self, mock_hw):
+        """Off by default: no server-side scale, so a weak kiosk can decode it."""
+        args = build_ffmpeg_cmd(self._fr(cdg_file_path="/songs/song.cdg")).get_args()
+        assert "neighbor" not in " ".join(args)
+
 
 class TestSupportsHardwareH264Encoding:
     """Tests for the supports_hardware_h264_encoding function."""

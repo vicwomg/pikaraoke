@@ -378,7 +378,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     )
     playback.add_argument(
         "--cdg-pixel-scaling",
-        help="Deprecated and ignored: CDG files now render crisp on the client by default. Accepted for backward compatibility but has no effect.",
+        help="Upscale CDG files server-side so they render crisp on players that cannot pixel-scale video themselves (e.g. smart-TV browsers). A Chromium kiosk does not need this. Increases CPU usage and may be too heavy for a low-powered device such as a Pi 3B+.",
         action="store_true",
         required=False,
     )

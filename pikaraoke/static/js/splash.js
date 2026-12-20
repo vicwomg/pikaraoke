@@ -430,8 +430,10 @@ const handleNowPlayingUpdate = (np) => {
 
   const video = getVideoPlayer();
 
-  // CDG is pixel-art at native 300x216; nearest-neighbor it to the screen so it
-  // stays crisp. Toggled per song: photographic video must keep smooth scaling.
+  // CDG is pixel art. The server upscales it modestly (kept low so a Pi 3B+
+  // kiosk can decode it); a capable browser then nearest-neighbors the rest to
+  // the panel via image-rendering. WebKit TV browsers ignore this and lean on
+  // the server upscale alone. Photographic video must keep smooth scaling.
   $(video).toggleClass("is-pixelated", !!np.is_cdg);
 
   updateSubtitles(np.now_playing_subtitle_url, video);

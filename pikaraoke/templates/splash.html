@@ -297,8 +297,9 @@
     width: 100%;
     object-fit: contain;
   }
-  /* CDG only: nearest-neighbor the 300x216 frame up to the screen so the pixel
-     art stays hard-edged. Toggled per song from the now-playing handler. */
+  /* CDG only: a capable browser nearest-neighbors the server's modest upscale
+     the rest of the way to the panel, so pixel art stays hard-edged. WebKit TV
+     browsers ignore this; they rely on the server upscale. Toggled per song. */
   video.is-pixelated {
     image-rendering: pixelated;
   }
