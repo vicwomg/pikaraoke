@@ -1,8 +1,11 @@
 """Choosing background media: splash-screen videos, and CDG backgrounds."""
 
+import logging
 import os
 import random
 from typing import Literal, NamedTuple
+
+import ffmpeg
 
 # The set every target browser plays. .mov is h264 in a QuickTime container
 # often enough to be tempting and fails often enough outside Safari to become a
@@ -91,3 +94,45 @@ def pick_cdg_background(
     if not choices:
         return None
     return next((c for c in choices if c.name != exclude), choices[0])
+
+
+# Fed into the live encode, so it must decode fast enough to keep that above
+# real-time: a 4K or AV1/VP9/HEVC clip would stall startup. The client path
+# needs no such gate, as it just shows nothing for a file it cannot play.
+_SERVER_OUTPUT_RESOLUTION = (1920, 1080)
+_SERVER_VIDEO_CODECS = frozenset({"h264"})
+_SERVER_IMAGE_CODECS = frozenset({"mjpeg", "png", "webp", "gif", "bmp"})
+
+
+def _is_server_compositable(abs_path: str, kind: Literal["video", "image"]) -> bool:
+    """Whether media is safe to composite into the live server-side CDG encode."""
+    try:
+        streams = ffmpeg.probe(abs_path)["streams"]
+    except Exception:
+        logging.debug("CDG background probe failed for %s", abs_path)
+        return False
+    video = next((s for s in streams if s.get("codec_type") == "video"), None)
+    if video is None:
+        return False
+    if (video.get("width"), video.get("height")) != _SERVER_OUTPUT_RESOLUTION:
+        return False
+    allowed = _SERVER_IMAGE_CODECS if kind == "image" else _SERVER_VIDEO_CODECS
+    return video.get("codec_name") in allowed
+
+
+def pick_server_cdg_background(
+    custom_dir: str | None = None, exclude: str | None = None
+) -> CdgBackground | None:
+    """Pick a background safe to composite into the server-side CDG encode.
+
+    The first probed item that qualifies, trying `exclude` (shown last) only if
+    nothing else does. None leaves the song as plain pixel-scaled CDG.
+    """
+    directory = cdg_background_dir(custom_dir)
+    choices = media_choices(directory)
+    ordered = [c for c in choices if c.name != exclude]
+    ordered += [c for c in choices if c.name == exclude]
+    for choice in ordered:
+        if _is_server_compositable(os.path.join(directory, choice.name), choice.kind):
+            return choice
+    return None

@@ -137,6 +137,60 @@ class TestBuildFfmpegCmdCdg:
         assert "-hls_time 3" in graph
         assert "force_key_frames" not in graph
 
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_composites_background_when_pixel_scaling_and_a_clip(self, mock_hw):
+        """With pixel scaling on and a clip, the CDG is keyed, rimmed and overlaid
+        on a looping background in one encode (for players that cannot key it)."""
+        fr = self._fr(cdg_file_path="/songs/song.cdg")
+        fr.duration_exact = 120.0
+        graph = " ".join(
+            build_ffmpeg_cmd(
+                fr,
+                cdg_pixel_scaling=True,
+                cdg_background_path="/bg/clip.mp4",
+                cdg_background_is_image=False,
+            ).get_args()
+        )
+        assert "-stream_loop -1 -i /bg/clip.mp4" in graph
+        assert "scale=-1:1080:flags=neighbor" in graph
+        assert "colorkey=0x000000" in graph
+        assert "split=3" in graph
+        assert "alphaextract" in graph and "alphamerge" in graph and "dilation" in graph
+        assert "overlay" in graph
+        # Full-frame photographic output, so the 500k CDG graphics tier is gone.
+        assert "-b:v 5M" in graph
+        assert "-b:v 500k" not in graph
+
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_composites_a_still_background_with_a_loop(self, mock_hw):
+        """A still is held with -loop, not stream_loop; the output -t trims it."""
+        fr = self._fr(cdg_file_path="/songs/song.cdg")
+        fr.duration_exact = 120.0
+        graph = " ".join(
+            build_ffmpeg_cmd(
+                fr,
+                cdg_pixel_scaling=True,
+                cdg_background_path="/bg/poster.png",
+                cdg_background_is_image=True,
+            ).get_args()
+        )
+        assert "-loop 1" in graph
+        assert "-stream_loop" not in graph
+
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_no_composite_without_pixel_scaling_even_with_a_background(self, mock_hw):
+        """Off the pixel-scaling path the client keys the CDG, so the background
+        is never fed into the encode and the plain 500k CDG render stands."""
+        fr = self._fr(cdg_file_path="/songs/song.cdg")
+        graph = " ".join(
+            build_ffmpeg_cmd(
+                fr, cdg_pixel_scaling=False, cdg_background_path="/bg/clip.mp4"
+            ).get_args()
+        )
+        assert "/bg/clip.mp4" not in graph
+        assert "colorkey" not in graph
+        assert "-b:v 500k" in graph
+
 
 class TestSupportsHardwareH264Encoding:
     """Tests for the supports_hardware_h264_encoding function."""

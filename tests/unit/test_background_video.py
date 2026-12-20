@@ -10,6 +10,7 @@ from pikaraoke.lib.background_video import (
     CdgBackground,
     cdg_background_dir,
     pick_cdg_background,
+    pick_server_cdg_background,
     video_choices,
 )
 from pikaraoke.routes.splash import splash_bp
@@ -295,3 +296,68 @@ class TestPickingACdgBackground:
         assert pick_cdg_background(str(folder), exclude="only.mp4") == CdgBackground(
             "only.mp4", "video"
         )
+
+
+def _probe(codec_name, width=1920, height=1080):
+    """A minimal ffprobe result with one video stream."""
+    return {
+        "streams": [
+            {"codec_type": "video", "codec_name": codec_name, "width": width, "height": height}
+        ]
+    }
+
+
+class TestPickingAServerCdgBackground:
+    """The server composites the background into the live encode, so each
+    candidate is probed and only exact-1080p, cheap-codec media is admitted;
+    a heavy or wrong-sized item would stall startup, so it is skipped."""
+
+    def test_admits_a_1080p_h264_clip(self, tmp_path):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "clip.mp4").write_text("clip", encoding="utf-8")
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=_probe("h264")):
+            assert pick_server_cdg_background(str(folder)) == CdgBackground("clip.mp4", "video")
+
+    def test_admits_a_1080p_still(self, tmp_path):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "poster.png").write_text("image", encoding="utf-8")
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=_probe("png")):
+            assert pick_server_cdg_background(str(folder)) == CdgBackground("poster.png", "image")
+
+    @pytest.mark.parametrize(
+        "probe",
+        [
+            pytest.param(_probe("av1"), id="heavy-codec"),
+            pytest.param(_probe("vp9"), id="vp9"),
+            pytest.param(_probe("h264", width=3840, height=2160), id="wrong-size"),
+        ],
+    )
+    def test_skips_an_unsuitable_clip(self, tmp_path, probe):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "clip.mp4").write_text("clip", encoding="utf-8")
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", return_value=probe):
+            assert pick_server_cdg_background(str(folder)) is None
+
+    def test_passes_over_a_bad_item_to_an_eligible_one(self, tmp_path):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "huge.mp4").write_text("clip", encoding="utf-8")
+        (folder / "good.mp4").write_text("clip", encoding="utf-8")
+
+        def probe(path, *args, **kwargs):
+            return _probe("h264") if path.endswith("good.mp4") else _probe("av1")
+
+        with patch("pikaraoke.lib.background_video.ffmpeg.probe", side_effect=probe):
+            assert pick_server_cdg_background(str(folder)) == CdgBackground("good.mp4", "video")
+
+    def test_a_failed_probe_skips_the_item(self, tmp_path):
+        folder = tmp_path / "mine"
+        folder.mkdir()
+        (folder / "clip.mp4").write_text("clip", encoding="utf-8")
+        with patch(
+            "pikaraoke.lib.background_video.ffmpeg.probe", side_effect=Exception("unreadable")
+        ):
+            assert pick_server_cdg_background(str(folder)) is None

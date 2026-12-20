@@ -13,7 +13,11 @@ from threading import Thread
 from typing import Any, Callable
 from urllib.parse import quote
 
-from pikaraoke.lib.background_video import pick_cdg_background
+from pikaraoke.lib.background_video import (
+    cdg_background_dir,
+    pick_cdg_background,
+    pick_server_cdg_background,
+)
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.ffmpeg import build_ffmpeg_cmd
 from pikaraoke.lib.file_resolver import FileResolver, is_transcoding_required
@@ -172,35 +176,48 @@ class StreamManager:
             else:
                 stream_url_path = self._with_base_path(f"/stream/{fr.stream_uid}.mp4")
 
+        # Picked once per play, before transcoding. With pixel scaling on the
+        # server composites it into the encode (and the client is told of none);
+        # otherwise the client keys the raw CDG and shows it behind.
+        cdg_background_url = None
+        cdg_background_type = None
+        composite_path = None
+        composite_is_image = False
+        is_cdg = fr.cdg_file_path is not None or fr.cdg_stream is not None
+        if is_cdg and self.preferences.get_or_default("cdg_background"):
+            if self.preferences.get_or_default("cdg_pixel_scaling"):
+                background = pick_server_cdg_background(
+                    self.cdg_bg_media_path, exclude=self._last_cdg_background
+                )
+                if background:
+                    self._last_cdg_background = background.name
+                    composite_path = os.path.join(
+                        cdg_background_dir(self.cdg_bg_media_path), background.name
+                    )
+                    composite_is_image = background.kind == "image"
+            else:
+                background = pick_cdg_background(
+                    self.cdg_bg_media_path, exclude=self._last_cdg_background
+                )
+                if background:
+                    self._last_cdg_background = background.name
+                    cdg_background_url = self._with_base_path(
+                        f"/stream/cdg_bg_media/{quote(background.name)}"
+                    )
+                    cdg_background_type = background.kind
+
         if not requires_transcoding:
             is_transcoding_complete = self._copy_file(file_path, fr.output_file)
             is_buffering_complete = True
         else:
             is_transcoding_complete, is_buffering_complete = self._transcode_file(
-                fr, semitones, is_hls
+                fr, semitones, is_hls, composite_path, composite_is_image
             )
 
         subtitle_url = None
         if fr.ass_file_path:
             subtitle_url = self._with_base_path(f"/subtitle/{fr.stream_uid}")
             logging.debug(f"Subtitle file found: {fr.ass_file_path}. URL: {subtitle_url}")
-
-        # The server renders raw CDG as always and only names the background and
-        # its kind; the client keys the black raster out and shows it behind.
-        # Picked once per play.
-        cdg_background_url = None
-        cdg_background_type = None
-        is_cdg = fr.cdg_file_path is not None or fr.cdg_stream is not None
-        if is_cdg and self.preferences.get_or_default("cdg_background"):
-            background = pick_cdg_background(
-                self.cdg_bg_media_path, exclude=self._last_cdg_background
-            )
-            if background:
-                self._last_cdg_background = background.name
-                cdg_background_url = self._with_base_path(
-                    f"/stream/cdg_bg_media/{quote(background.name)}"
-                )
-                cdg_background_type = background.kind
 
         # Check if the stream is ready to play
         if is_transcoding_complete or is_buffering_complete:
@@ -239,13 +256,23 @@ class StreamManager:
         logging.debug(f"Copying file failed: {dest_path}")
         return False
 
-    def _transcode_file(self, fr: FileResolver, semitones: int, is_hls: bool) -> tuple[bool, bool]:
+    def _transcode_file(
+        self,
+        fr: FileResolver,
+        semitones: int,
+        is_hls: bool,
+        cdg_background_path: str | None = None,
+        cdg_background_is_image: bool = False,
+    ) -> tuple[bool, bool]:
         """Transcode a file using FFmpeg.
 
         Args:
             fr: FileResolver instance with file information.
             semitones: Semitones to transpose.
             is_hls: Whether to use HLS streaming format.
+            cdg_background_path: A screened 1080p background to composite behind
+                the CDG server-side, or None to render CDG alone.
+            cdg_background_is_image: Whether that background is a still.
 
         Returns:
             Tuple of (is_transcoding_complete, is_buffering_complete).
@@ -270,6 +297,8 @@ class StreamManager:
             complete_transcode_before_play,
             avsync,
             cdg_pixel_scaling,
+            cdg_background_path,
+            cdg_background_is_image,
         )
         self.ffmpeg_process = ffmpeg_cmd.run_async(pipe_stderr=True, pipe_stdin=True)
 
