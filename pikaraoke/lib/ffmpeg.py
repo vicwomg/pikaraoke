@@ -130,11 +130,11 @@ def build_ffmpeg_cmd(
         video = video.filter("tpad", stop_mode="clone", stop_duration=600)
         # CDG is pixel art at a ~300x216 native canvas. A Chromium kiosk
         # pixel-scales the <video> itself (image-rendering, in splash.html), so
-        # it is crisp with no server cost. WebKit TV browsers do not implement
-        # that for video, so an admin whose player is such a TV opts into a
-        # server-side nearest-neighbor upscale to 1080 (1:1 on a 1080 panel).
-        # Off by default: it adds encode cost and a low-powered kiosk (Pi 3B+)
-        # cannot software-decode 1080.
+        # it is crisp with no server cost. Engines that ignore image-rendering
+        # on video (WebKit, some smart TVs) leave CDG soft; for such a player an
+        # admin opts into this server-side nearest-neighbor upscale to 1080 (1:1
+        # on a 1080 panel). Off by default: it adds encode cost and a low-powered
+        # kiosk (Pi 3B+) cannot software-decode 1080.
         if cdg_pixel_scaling:
             video = video.filter("scale", -1, 1080, flags="neighbor")
     else:

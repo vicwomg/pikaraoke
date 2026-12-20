@@ -378,7 +378,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     )
     playback.add_argument(
         "--cdg-pixel-scaling",
-        help="Upscale CDG files server-side so they render crisp on players that cannot pixel-scale video themselves (e.g. smart-TV browsers). A Chromium kiosk does not need this. Increases CPU usage and may be too heavy for a low-powered device such as a Pi 3B+.",
+        help="Sharpen CDG server-side for players that render it soft. Uses more CPU.",
         action="store_true",
         required=False,
     )

@@ -297,9 +297,10 @@
     width: 100%;
     object-fit: contain;
   }
-  /* CDG only: a capable browser nearest-neighbors the server's modest upscale
-     the rest of the way to the panel, so pixel art stays hard-edged. WebKit TV
-     browsers ignore this; they rely on the server upscale. Toggled per song. */
+  /* CDG only: a capable browser (e.g. Chromium) nearest-neighbors the native
+     pixel art up to the panel, keeping it hard-edged at no server cost. Engines
+     that ignore image-rendering on video (WebKit, some smart TVs) stay soft
+     unless the admin enables the server-side upscale. Toggled per song. */
   video.is-pixelated {
     image-rendering: pixelated;
   }

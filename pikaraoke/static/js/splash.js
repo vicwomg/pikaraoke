@@ -430,10 +430,11 @@ const handleNowPlayingUpdate = (np) => {
 
   const video = getVideoPlayer();
 
-  // CDG is pixel art. The server upscales it modestly (kept low so a Pi 3B+
-  // kiosk can decode it); a capable browser then nearest-neighbors the rest to
-  // the panel via image-rendering. WebKit TV browsers ignore this and lean on
-  // the server upscale alone. Photographic video must keep smooth scaling.
+  // CDG is pixel art. A capable browser (e.g. Chromium) nearest-neighbors it
+  // up to the panel via image-rendering, so it is crisp with no server cost.
+  // Engines that ignore this on video (WebKit, some smart TVs) stay soft
+  // unless the admin enables the server-side upscale. Photographic video must
+  // keep smooth scaling.
   $(video).toggleClass("is-pixelated", !!np.is_cdg);
 
   updateSubtitles(np.now_playing_subtitle_url, video);
