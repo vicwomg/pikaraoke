@@ -757,6 +757,14 @@
 				</div>
 				<label class="panel-block px-5 py-3 is-justify-content-space-between">
 					<span>
+						{# MSG: Checkbox label which enable/disables server-side CDG pixel scaling #} {% trans %}Enable CDG pixel scaling{% endtrans %}
+						{# MSG: Help under the CDG pixel scaling setting: when to use it and its cost. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Turn on if CDG looks soft on your player; uses more CPU.{% endtrans %}</span>
+					</span>
+					<input id="pref-cdg-scaling" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="cdg_pixel_scaling" {% if cdg_pixel_scaling == True %}checked{% endif %}>
+				</label>
+				<label class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
 						{# MSG: Checkbox label for letting singers watch the playing song on their phone, synced to the TV. #} {% trans %}Let singers watch on their phones{% endtrans %}
 						{# MSG: Help under the phone-video setting: what it does and its bandwidth cost. #}
 						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Shows the playing video on the home screen, synced to the TV. Each phone adds to Wi-Fi use.{% endtrans %}</span>

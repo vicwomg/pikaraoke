@@ -223,6 +223,7 @@ class StreamManager:
         )
         avsync = self.preferences.get_or_default("avsync")
         buffer_size = int(self.preferences.get_or_default("buffer_size")) * 1000
+        cdg_pixel_scaling = self.preferences.get_or_default("cdg_pixel_scaling")
 
         ffmpeg_cmd = build_ffmpeg_cmd(
             fr,
@@ -231,6 +232,7 @@ class StreamManager:
             not is_hls,  # force mp4 encoding
             complete_transcode_before_play,
             avsync,
+            cdg_pixel_scaling,
         )
         self.ffmpeg_process = ffmpeg_cmd.run_async(pipe_stderr=True, pipe_stdin=True)
 

@@ -378,7 +378,7 @@ def parse_pikaraoke_args() -> argparse.Namespace:
     )
     playback.add_argument(
         "--cdg-pixel-scaling",
-        help="Deprecated and ignored: CDG files now render crisp on the client by default. Accepted for backward compatibility but has no effect.",
+        help="Sharpen CDG server-side for players that render it soft. Uses more CPU.",
         action="store_true",
         required=False,
     )

@@ -297,8 +297,10 @@
     width: 100%;
     object-fit: contain;
   }
-  /* CDG only: nearest-neighbor the 300x216 frame up to the screen so the pixel
-     art stays hard-edged. Toggled per song from the now-playing handler. */
+  /* CDG only: a capable browser (e.g. Chromium) nearest-neighbors the native
+     pixel art up to the panel, keeping it hard-edged at no server cost. Engines
+     that ignore image-rendering on video (WebKit, some smart TVs) stay soft
+     unless the admin enables the server-side upscale. Toggled per song. */
   video.is-pixelated {
     image-rendering: pixelated;
   }

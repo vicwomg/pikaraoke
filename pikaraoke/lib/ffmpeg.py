@@ -44,6 +44,7 @@ def build_ffmpeg_cmd(
     force_mp4_encoding: bool = False,
     buffer_fully_before_playback: bool = False,
     avsync: float = 0,
+    cdg_pixel_scaling: bool = False,
 ) -> Any:
     """Build an ffmpeg command for transcoding media.
 
@@ -56,6 +57,8 @@ def build_ffmpeg_cmd(
         normalize_audio: Whether to apply loudness normalization.
         force_mp4_encoding: If True, force mp4 encoding.
         avsync: Audio/video sync adjustment in seconds.
+        cdg_pixel_scaling: Nearest-neighbor upscale CDG server-side, for
+            players that cannot pixel-scale it themselves (e.g. TV browsers).
 
     Returns:
         ffmpeg stream object ready to execute with run_async().
@@ -125,6 +128,15 @@ def build_ffmpeg_cmd(
         # shorter track rather than playing through, so "ended" never fires (#942).
         # 600s is a ceiling on any outro; -t trims back to the audio length.
         video = video.filter("tpad", stop_mode="clone", stop_duration=600)
+        # CDG is pixel art at a ~300x216 native canvas. A Chromium kiosk
+        # pixel-scales the <video> itself (image-rendering, in splash.html), so
+        # it is crisp with no server cost. Engines that ignore image-rendering
+        # on video (WebKit, some smart TVs) leave CDG soft; for such a player an
+        # admin opts into this server-side nearest-neighbor upscale to 1080 (1:1
+        # on a 1080 panel). Off by default: it adds encode cost and a low-powered
+        # kiosk (Pi 3B+) cannot software-decode 1080.
+        if cdg_pixel_scaling:
+            video = video.filter("scale", -1, 1080, flags="neighbor")
     else:
         video = input.video
 
