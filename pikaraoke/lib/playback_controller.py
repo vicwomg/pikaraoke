@@ -84,6 +84,7 @@ class PlaybackController:
         filename_from_path: Callable[[str, bool], str],
         streaming_format: str = "hls",
         base_path: str = "",
+        get_duration: Callable[[str], int | None] = lambda _path: None,
     ) -> None:
         """Initialize the playback controller.
 
@@ -93,11 +94,14 @@ class PlaybackController:
             filename_from_path: Function to extract display name from path.
             streaming_format: Video streaming format ('hls' or 'mp4').
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
+            get_duration: Returns a file's recorded duration, or None to probe.
         """
         self.preferences = preferences
         self.events = events
         self.filename_from_path = filename_from_path
-        self.stream_manager = StreamManager(preferences, streaming_format, base_path)
+        self.stream_manager = StreamManager(
+            preferences, streaming_format, base_path, get_duration=get_duration
+        )
 
     @property
     def ffmpeg_process(self) -> "subprocess.Popen | None":

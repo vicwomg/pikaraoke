@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass
 from queue import Queue
 from threading import Thread
-from typing import Any
+from typing import Any, Callable
 
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.ffmpeg import build_ffmpeg_cmd
@@ -84,6 +84,7 @@ class StreamManager:
         preferences: PreferenceManager,
         streaming_format: str = "hls",
         base_path: str = "",
+        get_duration: Callable[[str], int | None] = lambda _path: None,
     ) -> None:
         """Initialize the stream manager.
 
@@ -91,9 +92,11 @@ class StreamManager:
             preferences: PreferenceManager instance for configuration.
             streaming_format: Video streaming format ('hls' or 'mp4').
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
+            get_duration: Returns a file's recorded duration, or None to probe.
         """
         self.preferences = preferences
         self.streaming_format = streaming_format
+        self._get_duration = get_duration
         self.ffmpeg_process = None
         self.ffmpeg_log: Queue | None = None
         self.base_path = normalize_url_base_path(base_path)
@@ -139,7 +142,9 @@ class StreamManager:
         logging.debug(f"Requires transcoding: {requires_transcoding}")
 
         try:
-            fr = FileResolver(file_path, streaming_format)
+            fr = FileResolver(
+                file_path, streaming_format, known_duration=self._get_duration(file_path)
+            )
         except Exception as e:
             error_message = _("Error resolving file: %s") % str(e)
             logging.error(error_message)

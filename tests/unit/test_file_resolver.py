@@ -307,6 +307,38 @@ class TestFileResolverInit:
         assert "_segment_" in fr.segment_pattern
         assert "_init.mp4" in fr.init_filename
 
+    @patch("pikaraoke.lib.file_resolver.get_media_duration")
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_known_duration_skips_probe_for_video(
+        self, mock_tmp, mock_create, mock_duration, tmp_path
+    ):
+        """A recorded duration skips the probe for a non-CDG replay."""
+        test_file = tmp_path / "song.mp4"
+        test_file.touch()
+
+        fr = FileResolver(str(test_file), known_duration=200)
+
+        mock_duration.assert_not_called()
+        assert fr.duration == 200
+        assert fr.duration_exact is None
+
+    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180.4)
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_known_duration_still_probes_cdg(self, mock_tmp, mock_create, mock_duration, tmp_path):
+        """CDG still probes: its trim needs the unrounded length, not the stored int."""
+        mp3_file = tmp_path / "song.mp3"
+        cdg_file = tmp_path / "song.cdg"
+        mp3_file.touch()
+        cdg_file.touch()
+
+        fr = FileResolver(str(mp3_file), known_duration=180)
+
+        mock_duration.assert_called_once()
+        assert fr.duration == 180
+        assert fr.duration_exact == 180.4
+
 
 class TestFileResolverHandleAegissubSubtitle:
     """Tests for FileResolver.handle_aegissub_subtile method."""

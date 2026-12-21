@@ -141,12 +141,19 @@ class FileResolver:
     file_extension: str | None = None
     ass_file_path: str | None = None
 
-    def __init__(self, file_path: str, streaming_format: str = "hls") -> None:
+    def __init__(
+        self,
+        file_path: str,
+        streaming_format: str = "hls",
+        known_duration: int | None = None,
+    ) -> None:
         """Initialize the FileResolver with a media file path.
 
         Args:
             file_path: Path to the media file to resolve.
             streaming_format: Video streaming format ('hls' or 'mp4').
+            known_duration: Recorded duration in seconds; skips the probe on a
+                non-CDG replay.
         """
         create_tmp_dir()
         self.tmp_dir = get_tmp_dir()
@@ -155,7 +162,7 @@ class FileResolver:
         # Include timestamp to ensure unique stream UIDs for repeated plays
         unique_string = f"{file_path}_{time.time()}"
         self.stream_uid = string_to_hash(unique_string)
-        self.process_file(file_path)
+        self.process_file(file_path, known_duration)
         self.streaming_format = streaming_format
 
         # Set output file extension based on streaming format
@@ -275,11 +282,12 @@ class FileResolver:
 
         raise Exception("No matching .cdg or .mcg file found for: " + file_path)
 
-    def process_file(self, file_path: str) -> None:
+    def process_file(self, file_path: str, known_duration: int | None = None) -> None:
         """Process a file path and set up resolution based on file type.
 
         Args:
             file_path: Path to the media file.
+            known_duration: Recorded duration; skips the probe on a non-CDG replay.
         """
 
         file_extension = os.path.splitext(file_path)[1].casefold()
@@ -294,6 +302,11 @@ class FileResolver:
             self.handle_aegissub_subtile(file_path)
         if not self.file_path:
             raise ValueError("File path is required to process file")
+        # CDG is exempt: its -t trim needs the unrounded length, not the stored int.
+        if known_duration is not None and not is_cdg_file(file_path):
+            self.duration = known_duration
+            self.duration_exact = None
+            return
         duration = get_media_duration(self.file_path)
         # duration is what the UI shows; duration_exact drives the CDG -t trim, where
         # rounding to the nearest second would clip the end of the song.
