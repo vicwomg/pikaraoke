@@ -115,6 +115,19 @@ class TestBuildFfmpegCmdCdg:
         assert "-hls_time 3" in graph
         assert "-force_key_frames expr:gte(t,n_forced*3)" in graph
 
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_hls_omits_forced_keyframes_for_a_copied_stream(self, mock_hw):
+        """A direct-play .mp4 copies its video, so there is no encoder to force
+        keyframes on; the flag is omitted rather than passed and ignored."""
+        fr = self._fr()
+        fr.file_path = "/songs/song.mp4"
+        fr.file_extension = ".mp4"
+        fr.cdg_file_path = None
+        graph = " ".join(build_ffmpeg_cmd(fr).get_args())
+        assert "-vcodec copy" in graph
+        assert "-hls_time 3" in graph
+        assert "force_key_frames" not in graph
+
 
 class TestSupportsHardwareH264Encoding:
     """Tests for the supports_hardware_h264_encoding function."""
