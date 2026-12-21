@@ -296,6 +296,7 @@ class Karaoke:
             filename_from_path=self.song_manager.display_name_from_path,
             streaming_format=self.streaming_format,
             base_path=self.url_base_path,
+            get_duration=self.db.get_duration,
         )
 
         # Admin alerts: producers raise and clear through the event system;

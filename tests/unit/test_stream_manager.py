@@ -597,3 +597,18 @@ class TestStreamManagerPlayFile:
 
         assert result.success is False
         assert result.error is not None
+
+    @patch("flask_babel._", side_effect=lambda x: x)
+    @patch("pikaraoke.lib.stream_manager.is_transcoding_required", return_value=False)
+    @patch("pikaraoke.lib.stream_manager.FileResolver")
+    def test_play_file_passes_recorded_duration_to_resolver(
+        self, mock_resolver_class, mock_transcode_check, mock_gettext, test_prefs
+    ):
+        """The recorded duration is handed to FileResolver so a replay skips the probe."""
+        sm = StreamManager(test_prefs, streaming_format="mp4", get_duration=lambda _p: 240)
+        self._setup_resolver(mock_resolver_class)
+
+        with patch.object(sm, "_copy_file", return_value=True):
+            sm.play_file("/songs/test.mp4")
+
+        assert mock_resolver_class.call_args.kwargs["known_duration"] == 240
