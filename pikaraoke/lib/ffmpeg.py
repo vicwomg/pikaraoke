@@ -167,6 +167,19 @@ def build_ffmpeg_cmd(
         # Both MP4 and HLS streaming modes use this - difference is in serving:
         # - mp4: Stream concatenates init + segments for progressive playback
         # - hls: Browser requests segments via .m3u8 playlist
+        # Segments can only start on a keyframe. When re-encoding, x264's default
+        # 10s GOP overrides hls_time and playback buffers a far larger lead than
+        # hls_time implies, so force a keyframe every hls_segment_seconds and tie
+        # the two to one value. A copied stream (direct-play .mp4) has no encoder
+        # to instruct and keeps its source keyframes, so the option is omitted
+        # there rather than silently ignored.
+        hls_segment_seconds = 3
+        extra_opts = {
+            "fps_mode": "cfr",
+            "avoid_negative_ts": "make_zero",
+        }
+        if vcodec != "copy":
+            extra_opts["force_key_frames"] = f"expr:gte(t,n_forced*{hls_segment_seconds})"
         output = ffmpeg.output(
             audio,
             video,
@@ -178,7 +191,7 @@ def build_ffmpeg_cmd(
             ar=48000,  # Standard sample rate
             preset="ultrafast",
             f="hls",
-            hls_time=3,
+            hls_time=hls_segment_seconds,
             hls_list_size=0,
             hls_playlist_type="event",
             hls_segment_type="fmp4",
@@ -186,10 +199,7 @@ def build_ffmpeg_cmd(
             hls_segment_filename=fr.segment_pattern,
             video_bitrate=vbitrate,
             **(cdg_opts if is_cdg else {}),
-            **{
-                "fps_mode": "cfr",
-                "avoid_negative_ts": "make_zero",
-            },
+            **extra_opts,
         )
 
     args = output.get_args()
