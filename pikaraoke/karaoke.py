@@ -1120,9 +1120,12 @@ class Karaoke:
                     with self._playback_lock:
                         song = self.queue_manager.pop_next()
                         if song:
-                            self.playback_controller.claim(song["file"])
+                            self.playback_controller.claim(song["file"], song["user"])
                     if not song:
                         continue
+                    # Show the claimed song as loading: play_file blocks on the
+                    # buffer next, and nothing else emits until it returns.
+                    self.update_now_playing_socket()
                     result = self.playback_controller.play_file(
                         song["file"], song["user"], song["semitones"]
                     )
@@ -1139,6 +1142,8 @@ class Karaoke:
                         )
                     elif result.error:
                         self.log_and_send(result.error, "danger")
+                        # Clear the loading state when the start never completed.
+                        self.reset_now_playing()
 
                 self.playback_controller.end_if_overran()
                 self.playback_controller.log_output()

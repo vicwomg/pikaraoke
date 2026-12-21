@@ -616,6 +616,31 @@ class TestPlaybackControllerGetNowPlaying:
         assert state["now_playing_transpose"] == 2
         assert state["is_paused"] is False
 
+    def test_reports_a_claimed_song_as_loading(self, test_prefs):
+        """A claimed song with no title yet is surfaced as loading."""
+        pc = PlaybackController(test_prefs, EventSystem(), lambda x, remove_youtube_id=True: x)
+        pc.claim("/songs/Test Song.mp4", "TestUser")
+
+        state = pc.get_now_playing()
+
+        assert state["now_playing"] is None
+        assert state["now_loading"] == "/songs/Test Song.mp4"
+        assert state["now_playing_user"] == "TestUser"
+
+    def test_a_playing_song_is_not_also_loading(self, test_prefs):
+        """Once the title is set the song is playing, not loading."""
+        pc = PlaybackController(test_prefs, EventSystem(), lambda x, remove_youtube_id=True: x)
+        pc.claim("/songs/Test Song.mp4", "TestUser")
+        pc.now_playing = "Test Song"
+
+        assert pc.get_now_playing()["now_loading"] is None
+
+    def test_nothing_is_loading_when_idle(self, test_prefs):
+        """No claim, no loading song."""
+        pc = PlaybackController(test_prefs, EventSystem(), lambda x, remove_youtube_id=True: x)
+
+        assert pc.get_now_playing()["now_loading"] is None
+
 
 class TestPlaybackControllerResetNowPlaying:
     """Tests for PlaybackController.reset_now_playing method."""

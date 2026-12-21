@@ -131,7 +131,7 @@ class PlaybackController:
             f"Playing file: {file_path} for user: {user}, transposed {semitones} semitones"
         )
 
-        self.claim(file_path)
+        self.claim(file_path, user)
 
         result = self.stream_manager.play_file(file_path, semitones)
 
@@ -141,7 +141,6 @@ class PlaybackController:
 
         self.playback_id = result.stream_uid
         self.now_playing = self.filename_from_path(file_path, remove_youtube_id=True)
-        self.now_playing_user = user
         self.now_playing_transpose = semitones
         self.now_playing_duration = result.duration
         self.now_playing_url = result.stream_url
@@ -159,14 +158,17 @@ class PlaybackController:
         logging.debug("Stream is playing")
         return result
 
-    def claim(self, file_path: str) -> None:
+    def claim(self, file_path: str, user: str | None = None) -> None:
         """Mark a file as the one playback owns, before any of it is read.
 
-        This field is what tells a rename request the file is spoken for, so it
-        must be set before the first yield point: play_file() sleeps through
-        transcoding and gevent serves HTTP requests during those sleeps.
+        The filename is what tells a rename request the file is spoken for, so
+        it must be set before the first yield point: play_file() sleeps through
+        transcoding and gevent serves HTTP requests during those sleeps. The
+        singer rides along so the surfaces can name who is starting before
+        now_playing (the title) is set.
         """
         self.now_playing_filename = file_path
+        self.now_playing_user = user
 
     def _is_current_playback(self, playback_id: str | None) -> bool:
         """Whether a report names the playback that is loaded right now.
@@ -374,8 +376,14 @@ class PlaybackController:
         Returns:
             Dictionary with now playing information.
         """
+        # Claimed and buffering, before play_file sets the title.
+        is_loading = self.now_playing is None and self.now_playing_filename is not None
         return {
             "now_playing": self.now_playing,
+            # Starting song's title, so the surfaces show it rather than nothing.
+            "now_loading": (
+                self.filename_from_path(self.now_playing_filename, True) if is_loading else None
+            ),
             "playback_id": self.playback_id,
             "now_playing_user": self.now_playing_user,
             "now_playing_duration": self.now_playing_duration,
