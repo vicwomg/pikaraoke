@@ -740,8 +740,8 @@ a.navbar-item.is-active {
   animation: dl-sheen 1.6s linear infinite;
 }
 
-/* A gentle breathe on a "starting" label where a bar would not fit - the queue
-   row and the splash - so it reads as working without a moving background. */
+/* A gentle breathe on a "starting" label where a bar would not fit - the
+   splash - so it reads as working without a moving background. */
 .is-starting {
   animation: pk-breathe 1.6s ease-in-out infinite;
 }
@@ -752,6 +752,22 @@ a.navbar-item.is-active {
   }
   50% {
     opacity: 0.4;
+  }
+}
+
+/* The queue's starting song breathes its whole row rather than wear a badge, so
+   the cue is quiet and integrated. It carries its own background: the trough
+   matches has-background-dark, whose !important the animation could not beat. */
+tr.is-loading-row {
+  animation: pk-row-pulse 1.8s ease-in-out infinite;
+}
+@keyframes pk-row-pulse {
+  0%,
+  100% {
+    background-color: var(--bulma-dark);
+  }
+  50% {
+    background-color: var(--bulma-scheme-main-ter);
   }
 }
 .np-times {
@@ -987,6 +1003,11 @@ td {
 
   .is-starting {
     animation: none;
+  }
+
+  tr.is-loading-row {
+    animation: none;
+    background-color: var(--bulma-scheme-main-ter);
   }
 }
 

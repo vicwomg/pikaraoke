@@ -138,8 +138,9 @@
     }
   };
 
-  // Generate now-playing row HTML; a loading song fills it too, tagged and
-  // without the options menu since there is nothing to act on yet.
+  // Generate now-playing row HTML; a loading song fills it too, its row
+  // breathing in place of a badge and without the options menu, since there is
+  // nothing to act on yet. The static icon already sets it apart from playing.
   function generateNowPlayingRow(np) {
     var loading = !np.now_playing && !!np.now_loading;
     var title = np.now_playing || np.now_loading;
@@ -147,7 +148,9 @@
       ? '{{ url_for("static", filename="images/now-playing.gif") }}'
       : '{{ url_for("static", filename="images/now-playing.png") }}';
 
-    var html = '<tr class="disabled-sort has-background-dark">';
+    var html = loading
+      ? '<tr class="disabled-sort is-loading-row">'
+      : '<tr class="disabled-sort has-background-dark">';
     html += '<td class="has-text-centered">';
     html += '<img src="' + iconSrc + '" alt="Now Playing">';
     html += '</td>';
@@ -162,9 +165,6 @@
     html += '<span class="is-hidden-mobile has-text-grey-light mx-2">&bull;</span>';
     html += '<span class="has-text-weight-bold has-text-white is-hidden-mobile">' + escapeHtml(title) + '</span>';
     html += '<span class="is-size-7 has-text-weight-bold has-text-white is-hidden-tablet" style="width: 100%;">' + escapeHtml(title) + '</span>';
-    if (loading) {
-      html += '<span class="tag is-warning is-light ml-2 is-starting">{{ _("Starting…") | forceescape }}</span>';
-    }
     html += '</div></td>';
 
     if (isAdmin && !loading) {
