@@ -62,17 +62,24 @@ def _composite_cdg_over_background(cdg: Any, background: Any) -> Any:
     """Overlay the upscaled CDG lyrics, with a synthesized black rim, onto media.
 
     Mirrors splash.html's #cdg-outline filter server-side, for players that
-    cannot key the CDG themselves: upscale, key the black raster out, dilate a
-    black copy under the glyphs so they stay legible over any media.
+    cannot key the CDG themselves: key the black raster out and dilate a black
+    copy under the glyphs so they stay legible over any media.
+
+    The whole key-and-rim composite is built at the CDG's ~300x216 native
+    raster; only the single finished layer is nearest-neighbor upscaled to 1080
+    and overlaid on the media once. Doing the per-pixel work before the ~25x
+    upscale is far cheaper, and because neighbor scaling only replicates pixels,
+    the result is identical to building it at 1080. One dilation at native
+    becomes a ~5px rim once scaled, standing in for the three passes that ran at
+    1080.
     """
-    cdg = cdg.filter("scale", -1, 1080, flags="neighbor")
     keyed = cdg.filter("format", "rgba").filter("colorkey", "0x000000", 0.1, 0.0)
     split = keyed.filter_multi_output("split", 3)
     glyphs, rim_src, mask_src = split[0], split[1], split[2]
-    mask = mask_src.filter("alphaextract").filter("dilation").filter("dilation").filter("dilation")
+    mask = mask_src.filter("alphaextract").filter("dilation")
     rim = ffmpeg.filter([rim_src.filter("lutrgb", r=0, g=0, b=0), mask], "alphamerge")
-    out = ffmpeg.overlay(background, rim, x="(W-w)/2", y="(H-h)/2")
-    return ffmpeg.overlay(out, glyphs, x="(W-w)/2", y="(H-h)/2")
+    outlined = ffmpeg.overlay(rim, glyphs).filter("scale", -1, 1080, flags="neighbor")
+    return ffmpeg.overlay(background, outlined, x="(W-w)/2", y="(H-h)/2")
 
 
 def build_ffmpeg_cmd(
