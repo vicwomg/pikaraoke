@@ -131,8 +131,8 @@ class FileResolver:
         segment_pattern: Pattern for HLS segment filenames.
         init_filename: Filename for HLS initialization segment.
         streaming_format: Video streaming format ('hls' or 'mp4').
-        duration: Duration of the media file in seconds, rounded.
-        duration_exact: Unrounded duration, used for the CDG output trim.
+        duration: Exact duration of the media file in seconds. Drives the CDG
+            -t trim, so it is unrounded; surfaces round it for display.
     """
 
     file_path: str | None = None
@@ -145,15 +145,15 @@ class FileResolver:
         self,
         file_path: str,
         streaming_format: str = "hls",
-        known_duration: int | None = None,
+        known_duration: float | None = None,
     ) -> None:
         """Initialize the FileResolver with a media file path.
 
         Args:
             file_path: Path to the media file to resolve.
             streaming_format: Video streaming format ('hls' or 'mp4').
-            known_duration: Recorded duration in seconds; skips the probe on a
-                non-CDG replay.
+            known_duration: Recorded exact duration in seconds; skips the probe
+                on a replay.
         """
         create_tmp_dir()
         self.tmp_dir = get_tmp_dir()
@@ -282,12 +282,12 @@ class FileResolver:
 
         raise Exception("No matching .cdg or .mcg file found for: " + file_path)
 
-    def process_file(self, file_path: str, known_duration: int | None = None) -> None:
+    def process_file(self, file_path: str, known_duration: float | None = None) -> None:
         """Process a file path and set up resolution based on file type.
 
         Args:
             file_path: Path to the media file.
-            known_duration: Recorded duration; skips the probe on a non-CDG replay.
+            known_duration: Recorded exact duration; skips the probe on a replay.
         """
 
         file_extension = os.path.splitext(file_path)[1].casefold()
@@ -302,13 +302,9 @@ class FileResolver:
             self.handle_aegissub_subtile(file_path)
         if not self.file_path:
             raise ValueError("File path is required to process file")
-        # CDG is exempt: its -t trim needs the unrounded length, not the stored int.
-        if known_duration is not None and not is_cdg_file(file_path):
+        # The stored length is the exact probe result, so a replay reuses it for
+        # the CDG -t trim as well; only a first play, with nothing stored, probes.
+        if known_duration is not None:
             self.duration = known_duration
-            self.duration_exact = None
             return
-        duration = get_media_duration(self.file_path)
-        # duration is what the UI shows; duration_exact drives the CDG -t trim, where
-        # rounding to the nearest second would clip the end of the song.
-        self.duration = round(duration) if duration is not None else None
-        self.duration_exact = duration
+        self.duration = get_media_duration(self.file_path)

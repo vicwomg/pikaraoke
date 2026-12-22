@@ -29,7 +29,7 @@ class DurationPopulator:
         self,
         db: KaraokeDatabase,
         events: EventSystem,
-        get_now_playing: Callable[[], tuple[str | None, int | None]],
+        get_now_playing: Callable[[], tuple[str | None, float | None]],
         spawn: Callable = spawn,
     ) -> None:
         self._db = db
