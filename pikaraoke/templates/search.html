@@ -266,11 +266,16 @@
 			searchInput.focus();
 		}
 
-		// A disclosure, not a setting: the panel starts hidden via its inline style.
+		// A disclosure, not a setting; its open state is remembered per tab.
+		if (isDisclosureOpen("searchAdvanced")) {
+			$("#show-advanced").attr("aria-expanded", "true");
+			$("#advanced-settings").show();
+		}
 		$("#show-advanced").on("click", function (e) {
 			e.preventDefault();
-			var expanded = $(this).attr("aria-expanded") === "true";
-			$(this).attr("aria-expanded", !expanded);
+			var open = $(this).attr("aria-expanded") !== "true";
+			$(this).attr("aria-expanded", open);
+			setDisclosureOpen("searchAdvanced", open);
 			$("#advanced-settings").slideToggle(120);
 		});
 

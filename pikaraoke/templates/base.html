@@ -376,6 +376,15 @@
       return sessionStorage.getItem("kj_mode") === "1";
     }
 
+    // Remember a disclosure's open state across SPA navigation, which otherwise
+    // rebuilds the page with every section at its collapsed default. Per tab.
+    window.isDisclosureOpen = function (key) {
+      return sessionStorage.getItem("disclosure:" + key) === "1";
+    };
+    window.setDisclosureOpen = function (key, open) {
+      sessionStorage.setItem("disclosure:" + key, open ? "1" : "0");
+    };
+
     // Swaps the KJ singer field for a "start a session" prompt. The server
     // renders the right one at page load; this keeps it correct when the host
     // starts or ends a session from another tab, since session_changed
