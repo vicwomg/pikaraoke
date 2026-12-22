@@ -242,7 +242,7 @@ const playBGVideo = async (play) => {
 }
 
 const shouldBackgroundMediaPlay = () => {
-  if (!autoplayConfirmed || nowPlaying.now_playing) return false;
+  if (!autoplayConfirmed || nowPlaying.now_playing || nowPlaying.now_loading) return false;
   // A queued song with autoplay on is a brief splash-delay gap before it starts,
   // so hold the background off. With autoplay off that song waits indefinitely
   // for its singer, so play the background through the wait rather than go dark.
@@ -376,6 +376,12 @@ const updateSubtitles = (subtitleUrl, video) => {
     .catch((e) => console.error(e));
 };
 
+const setNowPlayingSinger = (user) => {
+  $("#now-playing-singer")
+    .html(window.renderSingerAvatarForName(user))
+    .append(document.createTextNode(user == null ? "" : user));
+};
+
 const handleNowPlayingUpdate = (np) => {
   nowPlaying = np;
   if (np.session_name !== sessionName) {
@@ -401,9 +407,18 @@ const handleNowPlayingUpdate = (np) => {
         `<span class='is-size-6 has-text-success'><b>Key</b>: ${getSemitonesLabel(np.now_playing_transpose)} </span>`
       );
     }
-    $("#now-playing-singer")
-      .html(window.renderSingerAvatarForName(np.now_playing_user))
-      .append(document.createTextNode(np.now_playing_user == null ? "" : np.now_playing_user));
+    setNowPlayingSinger(np.now_playing_user);
+    $("#now-playing-song").removeClass("is-starting");
+    $("#now-playing .timestamp").show();
+    $("#now-playing").fadeIn();
+  } else if (np.now_loading) {
+    // Buffering before it starts: show it is on its way, no timestamp yet.
+    $("#now-playing-song")
+      .empty()
+      .addClass("is-starting")
+      .append($("<span>").text(`${PikaraokeConfig.translations.starting} ${np.now_loading}`));
+    setNowPlayingSinger(np.now_playing_user);
+    $("#now-playing .timestamp").hide();
     $("#now-playing").fadeIn();
   } else {
     $("#now-playing").fadeOut();
@@ -419,7 +434,7 @@ const handleNowPlayingUpdate = (np) => {
   }
 
   // Update bg music and video state
-  if (np.now_playing || np.up_next) {
+  if (np.now_playing || np.now_loading || np.up_next) {
     idleTime = 0;
   }
   // Capture this before the state update retires the background: a song that

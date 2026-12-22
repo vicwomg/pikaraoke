@@ -717,6 +717,7 @@ a.navbar-item.is-active {
   border-radius: 999px;
   background-color: var(--bulma-scheme-main-ter);
   overflow: hidden;
+  position: relative;
 }
 .np-bar-fill {
   height: 100%;
@@ -727,6 +728,47 @@ a.navbar-item.is-active {
 }
 .np-bar-fill.is-snapping {
   transition: none;
+}
+/* Starting: the empty focus bar carries the same travelling sheen the downloads
+   use, so a song that is buffering reads as live rather than stalled. */
+.np-bar.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--bulma-text-weak), transparent);
+  opacity: 0.35;
+  animation: dl-sheen 1.6s linear infinite;
+}
+
+/* A gentle breathe on a "starting" label where a bar would not fit - the
+   splash - so it reads as working without a moving background. */
+.is-starting {
+  animation: pk-breathe 1.6s ease-in-out infinite;
+}
+@keyframes pk-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* The queue's starting song breathes its whole row rather than wear a badge, so
+   the cue is quiet and integrated. It carries its own background: the trough
+   matches has-background-dark, whose !important the animation could not beat. */
+tr.is-loading-row {
+  animation: pk-row-pulse 1.8s ease-in-out infinite;
+}
+@keyframes pk-row-pulse {
+  0%,
+  100% {
+    background-color: var(--bulma-dark);
+  }
+  50% {
+    background-color: var(--bulma-scheme-main-ter);
+  }
 }
 .np-times {
   display: flex;
@@ -952,6 +994,20 @@ td {
   .dl-bar-fill.is-waiting::after {
     animation: none;
     opacity: 0.2;
+  }
+
+  .np-bar.is-loading::after {
+    animation: none;
+    opacity: 0.2;
+  }
+
+  .is-starting {
+    animation: none;
+  }
+
+  tr.is-loading-row {
+    animation: none;
+    background-color: var(--bulma-scheme-main-ter);
   }
 }
 

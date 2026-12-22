@@ -105,9 +105,9 @@
           onEnd: function (evt) {
              if (evt.oldIndex === evt.newIndex) return;
 
-             // Calculate offset: if now-playing row exists, DOM indices are offset by 1
+             // Calculate offset: if a now-playing or loading row exists, DOM indices are offset by 1
              var np = window.queuePageState.nowPlaying;
-             var offset = (np && np.now_playing) ? 1 : 0;
+             var offset = (np && (np.now_playing || np.now_loading)) ? 1 : 0;
 
              // Convert DOM indices to queue array indices
              var oldQueueIndex = evt.oldIndex - offset;
@@ -138,13 +138,19 @@
     }
   };
 
-  // Generate now-playing row HTML
+  // Generate now-playing row HTML; a loading song fills it too, its row
+  // breathing in place of a badge and without the options menu, since there is
+  // nothing to act on yet. The static icon already sets it apart from playing.
   function generateNowPlayingRow(np) {
+    var loading = !np.now_playing && !!np.now_loading;
+    var title = np.now_playing || np.now_loading;
     var iconSrc = window.isNowPlaying(np)
       ? '{{ url_for("static", filename="images/now-playing.gif") }}'
       : '{{ url_for("static", filename="images/now-playing.png") }}';
 
-    var html = '<tr class="disabled-sort has-background-dark">';
+    var html = loading
+      ? '<tr class="disabled-sort is-loading-row">'
+      : '<tr class="disabled-sort has-background-dark">';
     html += '<td class="has-text-centered">';
     html += '<img src="' + iconSrc + '" alt="Now Playing">';
     html += '</td>';
@@ -157,15 +163,17 @@
     html += '<div class="is-flex is-flex-wrap-wrap is-align-items-baseline">';
     html += '<span class="singer-line">' + window.renderSingerAvatarForName(np.now_playing_user) + '<span>' + escapeHtml(np.now_playing_user) + '</span></span>';
     html += '<span class="is-hidden-mobile has-text-grey-light mx-2">&bull;</span>';
-    html += '<span class="has-text-weight-bold has-text-white is-hidden-mobile">' + escapeHtml(np.now_playing) + '</span>';
-    html += '<span class="is-size-7 has-text-weight-bold has-text-white is-hidden-tablet" style="width: 100%;">' + escapeHtml(np.now_playing) + '</span>';
+    html += '<span class="has-text-weight-bold has-text-white is-hidden-mobile">' + escapeHtml(title) + '</span>';
+    html += '<span class="is-size-7 has-text-weight-bold has-text-white is-hidden-tablet" style="width: 100%;">' + escapeHtml(title) + '</span>';
     html += '</div></td>';
 
-    if (isAdmin) {
+    if (isAdmin && !loading) {
       html += '<td class="has-text-right">';
       html += '<a class="has-text-grey-light row-options-btn now-playing-options-btn" title="{{ _("Options") | forceescape }}">';
       html += '<span class="icon"><i class="ph ph-dots-three-vertical"></i></span></a>';
       html += '</td>';
+    } else if (isAdmin) {
+      html += '<td></td>';
     }
     html += '</tr>';
     return html;
@@ -408,7 +416,7 @@
     var np = window.queuePageState.nowPlaying;
     var colSpan = isAdmin ? 4 : 2;
 
-    if (np && np.now_playing) {
+    if (np && (np.now_playing || np.now_loading)) {
       html += generateNowPlayingRow(np);
     }
 
@@ -416,8 +424,8 @@
       queue.forEach(function(e, index) {
         html += generateQueueRow(e, index);
       });
-    } else if (!np || !np.now_playing) {
-      // Only show empty message if nothing is playing AND queue is empty
+    } else if (!np || (!np.now_playing && !np.now_loading)) {
+      // Only show empty message if nothing is playing or loading AND queue is empty
       html += '<tr><td colspan="' + colSpan + '"><p class="has-text-warning">{{ _("The queue is empty") | forceescape }}</p></td></tr>';
     }
 

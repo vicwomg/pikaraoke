@@ -95,13 +95,15 @@
 		return text.trim().replace(/\s+/g, " ").toLowerCase();
 	}
 
-	// The focus slot is one song at one point in its life. Three states, each a
-	// test on the payload: a song playing, a song cued but not started, or nothing.
+	// The focus slot is one song at one point in its life. Four states, each a
+	// test on the payload: playing, loading (buffering), cued, or nothing.
 	function handleNowPlaying(np) {
 		lastNp = np;
-		var playing = !!np.now_playing;
-		var pending = !playing && !!np.up_next;
-		var idle = !playing && !np.up_next;
+		// Buffering before it starts; up_next already names the song behind it.
+		var loading = !!np.now_loading;
+		var playing = !loading && !!np.now_playing;
+		var pending = !loading && !playing && !!np.up_next;
+		var idle = !loading && !playing && !np.up_next;
 		// Autoplay's ~2s gap between songs: a song is cued and arriving on its own.
 		var gap = pending && np.autoplay;
 		// A song waiting on a manual Start (autoplay off).
@@ -124,6 +126,9 @@
 		if (playing || gap) {
 			currentStateTitle = {{ _('Now Playing') | tojson }};
 			currentStateLine = {{ _('Now playing') | tojson }};
+		} else if (loading) {
+			currentStateTitle = {{ _('Starting…') | tojson }};
+			currentStateLine = {{ _('The song is starting…') | tojson }};
 		} else if (manualWait) {
 			currentStateTitle = {{ _('Ready to Start') | tojson }};
 			currentStateLine = {{ _('Ready to start') | tojson }};
@@ -148,6 +153,9 @@
 					"</span>";
 			}
 			$("#focus-song").html(html);
+		} else if (loading) {
+			$("#focus-song").html(`<p class="is-size-4 has-text-warning mb-1">${escapeHtml(np.now_loading)}</p>
+        <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(np.now_playing_user)}${escapeHtml(np.now_playing_user)}</span></p>`);
 		} else if (pending) {
 			$("#focus-song").html(`<p class="is-size-4 has-text-warning mb-1">${escapeHtml(np.up_next)}</p>
         <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(np.next_user)}${escapeHtml(np.next_user)}</span></p>`);
@@ -171,15 +179,16 @@
 		// the payload (snap, so it lands exact on a load or a song change); the live
 		// socket ticks it between seeds.
 		$("#np-progress").toggle(!idle);
+		$("#np-progress .np-bar").toggleClass("is-loading", loading);
 		// A playing song's live probed length; a cued one's stored length, if any.
 		npPlaying = playing;
 		npDuration = playing ? np.now_playing_duration : (pending ? np.up_next_duration : null);
 		renderBar(np.now_playing_position || 0, npDuration, true);
 
-		// Up Next. While playing, the queue head is the next song; while a song
-		// waits, the head is that song and the one after it is next.
-		var nextTitle = playing ? np.up_next : np.next_after;
-		var nextUser = playing ? np.next_user : np.next_after_user;
+		// Up Next. While a song plays or loads, the queue head is the next song;
+		// while a song waits, the head is that song and the one after it is next.
+		var nextTitle = (playing || loading) ? np.up_next : np.next_after;
+		var nextUser = (playing || loading) ? np.next_user : np.next_after_user;
 		if (nextTitle) {
 			$("#up-next").html(`<p class="mb-1">${escapeHtml(nextTitle)}</p>
         <p class="has-text-text mb-0"><span class="singer-line">${window.renderSingerAvatarForName(nextUser)}${escapeHtml(nextUser)}</span></p>`);
