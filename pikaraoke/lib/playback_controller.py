@@ -382,7 +382,9 @@ class PlaybackController:
             "now_playing": self.now_playing,
             # Starting song's title, so the surfaces show it rather than nothing.
             "now_loading": (
-                self.filename_from_path(self.now_playing_filename, True) if is_loading else None
+                self.filename_from_path(self.now_playing_filename, remove_youtube_id=True)
+                if is_loading
+                else None
             ),
             "playback_id": self.playback_id,
             "now_playing_user": self.now_playing_user,

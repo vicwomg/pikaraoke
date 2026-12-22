@@ -376,6 +376,12 @@ const updateSubtitles = (subtitleUrl, video) => {
     .catch((e) => console.error(e));
 };
 
+const setNowPlayingSinger = (user) => {
+  $("#now-playing-singer")
+    .html(window.renderSingerAvatarForName(user))
+    .append(document.createTextNode(user == null ? "" : user));
+};
+
 const handleNowPlayingUpdate = (np) => {
   nowPlaying = np;
   if (np.session_name !== sessionName) {
@@ -401,9 +407,7 @@ const handleNowPlayingUpdate = (np) => {
         `<span class='is-size-6 has-text-success'><b>Key</b>: ${getSemitonesLabel(np.now_playing_transpose)} </span>`
       );
     }
-    $("#now-playing-singer")
-      .html(window.renderSingerAvatarForName(np.now_playing_user))
-      .append(document.createTextNode(np.now_playing_user == null ? "" : np.now_playing_user));
+    setNowPlayingSinger(np.now_playing_user);
     $("#now-playing-song").removeClass("is-starting");
     $("#now-playing .timestamp").show();
     $("#now-playing").fadeIn();
@@ -413,9 +417,7 @@ const handleNowPlayingUpdate = (np) => {
       .empty()
       .addClass("is-starting")
       .append($("<span>").text(`${PikaraokeConfig.translations.starting} ${np.now_loading}`));
-    $("#now-playing-singer")
-      .html(window.renderSingerAvatarForName(np.now_playing_user))
-      .append(document.createTextNode(np.now_playing_user == null ? "" : np.now_playing_user));
+    setNowPlayingSinger(np.now_playing_user);
     $("#now-playing .timestamp").hide();
     $("#now-playing").fadeIn();
   } else {
