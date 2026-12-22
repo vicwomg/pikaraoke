@@ -230,6 +230,22 @@ class TestElectionByBeacon:
         a.emit("playback_position", 999.0, "PB1")
         assert karaoke.playback_controller.now_playing_position == 10.0
 
+    def test_stale_beacon_after_skip_does_not_set_position(self):
+        """A skip clears the loaded playback, but the master seat lingers. A late
+        beacon for the just-ended song must not write a position onto the empty
+        slot, or the next cued song inherits the skipped song's elapsed time."""
+        app, socketio, karaoke = make_socket_app()
+        karaoke.playback_controller.playback_id = "PB1"
+        a, a_sid = register(socketio, app)
+        a.emit("playback_position", 10.0, "PB1")
+        assert karaoke.playback_controller.now_playing_position == 10.0
+
+        # The song is skipped: nothing is loaded now, but a_sid is still master.
+        karaoke.playback_controller.playback_id = None
+        karaoke.playback_controller.now_playing_position = None
+        a.emit("playback_position", 10.0, "PB1")
+        assert karaoke.playback_controller.now_playing_position is None
+
 
 class TestRegistrationGate:
     """The seat and the position are only ever set by a registered splash."""
