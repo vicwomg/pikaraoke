@@ -109,7 +109,7 @@ class TestInit:
 
     def test_user_version(self, db):
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
-        assert ver == 4
+        assert ver == 5
 
     def test_fresh_schema_has_the_new_v2_columns(self, db):
         assert _NEW_IN_V2 <= _song_columns(db._conn)
@@ -196,7 +196,7 @@ class TestSchemaV2Migration:
         db = KaraokeDatabase(legacy_db_path)
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
         db.close()
-        assert ver == 4
+        assert ver == 5
 
     def test_existing_row_survives_with_nulls_in_the_new_columns(self, legacy_db_path):
         db = KaraokeDatabase(legacy_db_path)
@@ -307,6 +307,7 @@ class TestSchemaV3Migration:
         conn.executescript(_PLAY_HISTORY_PRE_V2)
         conn.executescript(_SINGERS_V2)
         # The columns a real v2 database gained in the v1->v2 migration.
+        conn.execute("ALTER TABLE songs ADD COLUMN duration INTEGER")
         conn.execute("ALTER TABLE plays ADD COLUMN singer_id INTEGER REFERENCES singers(id)")
         conn.execute("ALTER TABLE plays ADD COLUMN semitones INTEGER DEFAULT 0")
         conn.execute("INSERT INTO singers (name) VALUES ('Dave')")
@@ -353,6 +354,7 @@ class TestSchemaV4Migration:
         conn.executescript(_PLAY_HISTORY_PRE_V2)
         conn.executescript(_SINGERS_V2)
         # The columns a real v3 database gained in the earlier migrations.
+        conn.execute("ALTER TABLE songs ADD COLUMN duration INTEGER")
         conn.execute("ALTER TABLE plays ADD COLUMN singer_id INTEGER REFERENCES singers(id)")
         conn.execute("ALTER TABLE plays ADD COLUMN semitones INTEGER DEFAULT 0")
         conn.execute(
@@ -372,7 +374,7 @@ class TestSchemaV4Migration:
         version = db.schema_version
         db.close()
         assert "room" in columns
-        assert version == 4
+        assert version == 5
 
     def test_existing_session_reads_as_the_default_room(self, v3_db_path):
         db = KaraokeDatabase(v3_db_path)
@@ -391,6 +393,58 @@ class TestSchemaV4Migration:
     def test_reopening_does_not_re_run_the_migration(self, v3_db_path):
         for _ in range(3):
             db = KaraokeDatabase(v3_db_path)
+            db.close()
+
+
+class TestSchemaV5Migration:
+    """A CDG duration stored as a rounded whole second is cleared so the -t trim
+    re-probes it once at the exact length; a fractional CDG duration (already
+    exact) and any non-CDG row are left alone."""
+
+    @pytest.fixture
+    def v4_db_path(self, tmp_path):
+        path = str(tmp_path / "pikaraoke.db")
+        # Build the current schema, then rewind to v4 and seed durations.
+        KaraokeDatabase(path).close()
+        conn = sqlite3.connect(path)
+        conn.executemany(
+            "INSERT INTO songs (file_path, format, duration) VALUES (?, 'cdg', ?)",
+            [
+                ("/songs/zipped.zip", 236),  # rounded whole second, CDG
+                ("/songs/mp3cdg.mp3", 300.5),  # already exact, CDG
+            ],
+        )
+        conn.execute(
+            "INSERT INTO songs (file_path, format, duration) VALUES ('/songs/clip.mp4', 'mp4', 215)"
+        )
+        conn.execute("PRAGMA user_version = 4")
+        conn.commit()
+        conn.close()
+        return path
+
+    def test_rounded_cdg_duration_is_cleared_to_re_probe(self, v4_db_path):
+        db = KaraokeDatabase(v4_db_path)
+        version = db.schema_version
+        got = db.get_duration("/songs/zipped.zip")
+        db.close()
+        assert version == 5
+        assert got is None
+
+    def test_exact_cdg_duration_is_kept(self, v4_db_path):
+        db = KaraokeDatabase(v4_db_path)
+        got = db.get_duration("/songs/mp3cdg.mp3")
+        db.close()
+        assert got == 300.5
+
+    def test_whole_non_cdg_duration_is_kept(self, v4_db_path):
+        db = KaraokeDatabase(v4_db_path)
+        got = db.get_duration("/songs/clip.mp4")
+        db.close()
+        assert got == 215
+
+    def test_reopening_does_not_re_run_the_migration(self, v4_db_path):
+        for _ in range(3):
+            db = KaraokeDatabase(v4_db_path)
             db.close()
 
 
@@ -446,9 +500,10 @@ class TestSetDuration:
         db.set_duration(song, 212)
         assert self._duration(db, song) == 212
 
-    def test_rounds_to_whole_seconds(self, db, song):
+    def test_stores_the_exact_seconds_unrounded(self, db, song):
+        # The CDG -t trim reuses this value and needs sub-second precision.
         db.set_duration(song, 211.6)
-        assert self._duration(db, song) == 212
+        assert self._duration(db, song) == 211.6
 
     def test_does_not_overwrite_an_existing_value(self, db, song):
         db.set_duration(song, 200)

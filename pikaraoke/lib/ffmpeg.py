@@ -19,6 +19,9 @@ if TYPE_CHECKING:
 def get_media_duration(file_path: str) -> float | None:
     """Get the duration of a media file in seconds.
 
+    Returned unrounded: the CDG -t trim needs the exact length, and the stored
+    value is reused for it, so rounding here would clip the end of a CDG song.
+
     Args:
         file_path: Path to the media file.
 
@@ -140,9 +143,12 @@ def build_ffmpeg_cmd(
     else:
         video = input.video
 
-    cdg_opts = {"pix_fmt": "yuv420p"}
-    if is_cdg and fr.duration_exact:
-        cdg_opts["t"] = fr.duration_exact + avsync
+    # Trim the padded output back to the audio. fr.duration is the exact probed
+    # length (reused from the stored value on a replay, so no re-probe), and
+    # avsync shifts the audio after the probe, so fold it into the cut.
+    cdg_opts: dict[str, Any] = {"pix_fmt": "yuv420p"}
+    if is_cdg and fr.duration:
+        cdg_opts["t"] = fr.duration + avsync
 
     # Build output based on format
     if force_mp4_encoding:

@@ -313,31 +313,32 @@ class TestFileResolverInit:
     def test_known_duration_skips_probe_for_video(
         self, mock_tmp, mock_create, mock_duration, tmp_path
     ):
-        """A recorded duration skips the probe for a non-CDG replay."""
+        """A recorded duration skips the probe for a replay, kept unrounded."""
         test_file = tmp_path / "song.mp4"
         test_file.touch()
 
-        fr = FileResolver(str(test_file), known_duration=200)
+        fr = FileResolver(str(test_file), known_duration=200.4)
 
         mock_duration.assert_not_called()
-        assert fr.duration == 200
-        assert fr.duration_exact is None
+        assert fr.duration == 200.4
 
-    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180.4)
+    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180)
     @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
     @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
-    def test_known_duration_still_probes_cdg(self, mock_tmp, mock_create, mock_duration, tmp_path):
-        """CDG still probes: its trim needs the unrounded length, not the stored int."""
+    def test_known_duration_skips_probe_for_cdg(
+        self, mock_tmp, mock_create, mock_duration, tmp_path
+    ):
+        """CDG reuses the stored duration too, unrounded: the -t trim needs the
+        exact length, and the stored value is it, so no fresh probe is needed."""
         mp3_file = tmp_path / "song.mp3"
         cdg_file = tmp_path / "song.cdg"
         mp3_file.touch()
         cdg_file.touch()
 
-        fr = FileResolver(str(mp3_file), known_duration=180)
+        fr = FileResolver(str(mp3_file), known_duration=180.4)
 
-        mock_duration.assert_called_once()
-        assert fr.duration == 180
-        assert fr.duration_exact == 180.4
+        mock_duration.assert_not_called()
+        assert fr.duration == 180.4
 
 
 class TestFileResolverHandleAegissubSubtitle:

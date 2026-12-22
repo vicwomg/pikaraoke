@@ -47,7 +47,7 @@ class PlaybackController:
         now_playing_filename: File path of the currently playing song.
         now_playing_user: User who queued the current song.
         now_playing_transpose: Semitones to transpose current song.
-        now_playing_duration: Duration of current song in seconds.
+        now_playing_duration: Exact duration of current song in seconds.
         now_playing_url: Stream URL for current song.
         now_playing_subtitle_url: URL path for subtitles.
         now_playing_position: Current playback position in seconds.
@@ -61,7 +61,7 @@ class PlaybackController:
     now_playing_filename: str | None = None
     now_playing_user: str | None = None
     now_playing_transpose: int = 0
-    now_playing_duration: int | None = None
+    now_playing_duration: float | None = None
     now_playing_url: str | None = None
     now_playing_subtitle_url: str | None = None
     now_playing_position: float | None = None

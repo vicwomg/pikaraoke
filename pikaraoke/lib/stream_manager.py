@@ -28,7 +28,7 @@ class PlaybackResult:
         stream_url: URL path for the video stream.
         stream_uid: Identifier of this playback, unique per play of a file.
         subtitle_url: URL path for subtitles (if present).
-        duration: Video duration in seconds.
+        duration: Exact video duration in seconds (surfaces round it).
         error: Error message if playback failed.
     """
 
@@ -36,7 +36,7 @@ class PlaybackResult:
     stream_url: str | None = None
     stream_uid: str | None = None
     subtitle_url: str | None = None
-    duration: int | None = None
+    duration: float | None = None
     error: str | None = None
 
 
@@ -84,7 +84,7 @@ class StreamManager:
         preferences: PreferenceManager,
         streaming_format: str = "hls",
         base_path: str = "",
-        get_duration: Callable[[str], int | None] = lambda _path: None,
+        get_duration: Callable[[str], float | None] = lambda _path: None,
     ) -> None:
         """Initialize the stream manager.
 

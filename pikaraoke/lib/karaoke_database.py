@@ -7,7 +7,7 @@ import threading
 from pikaraoke.lib.get_platform import get_data_directory
 
 # Bump when the schema changes and add a branch to _migrate().
-_SCHEMA_VERSION = 4
+_SCHEMA_VERSION = 5
 
 _SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS songs (
     file_path TEXT UNIQUE NOT NULL,
     youtube_id TEXT,
     format TEXT NOT NULL,
-    -- Whole seconds, from the container header; NULL until a file is probed.
+    -- Exact seconds from the container header; NULL until a file is probed.
+    -- The CDG -t trim reuses this, so it is stored unrounded: SQLite keeps the
+    -- fractional value as REAL despite the INTEGER affinity. Surfaces round it.
     duration INTEGER,
     artist TEXT,
     title TEXT,
@@ -282,6 +284,15 @@ class KaraokeDatabase:
                         "ALTER TABLE sessions ADD COLUMN room TEXT NOT NULL "
                         "DEFAULT 'default' COLLATE NOCASE"
                     )
+            if from_version < 5:
+                # The CDG -t trim now reuses songs.duration instead of re-probing
+                # each play. A row stored before this holds a rounded whole second
+                # (SQLite types it 'integer'), which clips the tail, so clear the
+                # integer-typed CDG rows to re-probe them once at the exact length.
+                self._conn.execute(
+                    "UPDATE songs SET duration = NULL WHERE typeof(duration) = 'integer' "
+                    "AND (file_path LIKE '%.zip' OR file_path LIKE '%.mp3')"
+                )
 
     def _table_exists(self, name: str) -> bool:
         row = self._conn.execute(
@@ -312,8 +323,8 @@ class KaraokeDatabase:
             ).fetchone()
             return row[0] if row else None
 
-    def get_duration(self, file_path: str) -> int | None:
-        """Return a song's stored duration in seconds, or None if unset or absent.
+    def get_duration(self, file_path: str) -> float | None:
+        """Return a song's stored exact duration in seconds, or None if unset or absent.
 
         Lets a caller skip the probe for a row already filled, so a downloaded
         song is not re-probed when it is then auto-queued.
@@ -427,15 +438,16 @@ class KaraokeDatabase:
         self.update_paths([(old_path, new_path)])
 
     def set_duration(self, file_path: str, seconds: float) -> None:
-        """Store a duration in whole seconds, only if the row has none yet.
+        """Store the exact duration in seconds, only if the row has none yet.
 
         The NULL guard lives here so the several sources that fill a row never
-        race each other over the same value. Rounded like file_resolver.
+        race each other over the same value. Stored unrounded so the CDG -t trim
+        can reuse it; surfaces round it for display.
         """
         with self._lock, self._conn:
             self._conn.execute(
                 "UPDATE songs SET duration = ? WHERE file_path = ? AND duration IS NULL",
-                (round(seconds), file_path),
+                (seconds, file_path),
             )
 
     # ------------------------------------------------------------------

@@ -70,12 +70,13 @@ class TestIsTransposeEnabled:
 class TestBuildFfmpegCmdCdg:
     """Tests for where build_ffmpeg_cmd reads CDG graphics from."""
 
-    def _fr(self, cdg_file_path=None, cdg_stream=None):
+    def _fr(self, cdg_file_path=None, cdg_stream=None, duration=183.4):
         fr = MagicMock()
         fr.file_path = "/songs/song.mp3"
         fr.file_extension = ".mp3"
         fr.cdg_file_path = cdg_file_path
         fr.cdg_stream = cdg_stream
+        fr.duration = duration
         fr.output_file = "/tmp/1.m3u8"
         fr.init_filename = "1_init.mp4"
         fr.segment_pattern = "/tmp/1_segment_%03d.m4s"
@@ -106,6 +107,14 @@ class TestBuildFfmpegCmdCdg:
         """Off by default: no server-side scale, so a weak kiosk can decode it."""
         args = build_ffmpeg_cmd(self._fr(cdg_file_path="/songs/song.cdg")).get_args()
         assert "neighbor" not in " ".join(args)
+
+    @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
+    def test_cdg_trims_to_the_exact_audio_length(self, mock_hw):
+        """The padded CDG video runs long, so -t trims the output back to the
+        exact audio length (the reused probe result), unrounded."""
+        graph = " ".join(build_ffmpeg_cmd(self._fr(cdg_file_path="/songs/song.cdg")).get_args())
+        assert "-t 183.4" in graph
+        assert "-shortest" not in graph
 
     @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
     def test_hls_forces_keyframes_at_the_segment_length(self, mock_hw):
@@ -185,7 +194,8 @@ class TestGetMediaDuration:
     """Tests for the get_media_duration function."""
 
     def test_returns_exact_duration(self):
-        """Duration is returned unrounded: the CDG -t trim needs sub-second precision."""
+        """Duration is returned unrounded: the CDG -t trim reuses it and needs
+        sub-second precision to avoid clipping the end."""
         with patch("pikaraoke.lib.ffmpeg.ffmpeg.probe") as mock_probe:
             mock_probe.return_value = {"format": {"duration": "183.456"}}
             result = get_media_duration("/path/to/video.mp4")
