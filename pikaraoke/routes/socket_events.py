@@ -232,11 +232,7 @@ def setup_socket_events(socketio):
         # Only the master's position is authoritative, and only for the playback
         # it is playing.
         if sid == master_splash_id:
-            if (
-                playback_id is not None
-                and current_playback_id is not None
-                and (playback_id != current_playback_id)
-            ):
+            if playback_id is not None and playback_id != current_playback_id:
                 logging.debug(
                     f"Ignoring position for playback {playback_id} "
                     f"(current {current_playback_id})"
