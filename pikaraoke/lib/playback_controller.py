@@ -50,6 +50,8 @@ class PlaybackController:
         now_playing_duration: Exact duration of current song in seconds.
         now_playing_url: Stream URL for current song.
         now_playing_subtitle_url: URL path for subtitles.
+        now_playing_cdg_background_url: URL of media to show behind CDG lyrics.
+        now_playing_cdg_background_type: "video" or "image" for that media.
         now_playing_position: Current playback position in seconds.
         playback_id: Stream uid of the current playback, None when nothing is loaded.
         is_paused: Whether playback is paused.
@@ -64,6 +66,8 @@ class PlaybackController:
     now_playing_duration: float | None = None
     now_playing_url: str | None = None
     now_playing_subtitle_url: str | None = None
+    now_playing_cdg_background_url: str | None = None
+    now_playing_cdg_background_type: str | None = None
     now_playing_position: float | None = None
     playback_id: str | None = None
     is_paused: bool = True
@@ -85,6 +89,7 @@ class PlaybackController:
         streaming_format: str = "hls",
         base_path: str = "",
         get_duration: Callable[[str], int | None] = lambda _path: None,
+        cdg_bg_media_path: str | None = None,
     ) -> None:
         """Initialize the playback controller.
 
@@ -95,12 +100,18 @@ class PlaybackController:
             streaming_format: Video streaming format ('hls' or 'mp4').
             base_path: URL path prefix when PiKaraoke is hosted under a subpath.
             get_duration: Returns a file's recorded duration, or None to probe.
+            cdg_bg_media_path: Directory of custom CDG background media, or None
+                for the built-in set.
         """
         self.preferences = preferences
         self.events = events
         self.filename_from_path = filename_from_path
         self.stream_manager = StreamManager(
-            preferences, streaming_format, base_path, get_duration=get_duration
+            preferences,
+            streaming_format,
+            base_path,
+            get_duration=get_duration,
+            cdg_bg_media_path=cdg_bg_media_path,
         )
 
     @property
@@ -145,6 +156,8 @@ class PlaybackController:
         self.now_playing_duration = result.duration
         self.now_playing_url = result.stream_url
         self.now_playing_subtitle_url = result.subtitle_url
+        self.now_playing_cdg_background_url = result.cdg_background_url
+        self.now_playing_cdg_background_type = result.cdg_background_type
         self.is_paused = False
 
         self.events.emit("playback_started")
@@ -378,6 +391,7 @@ class PlaybackController:
         """
         # Claimed and buffering, before play_file sets the title.
         is_loading = self.now_playing is None and self.now_playing_filename is not None
+        is_cdg = is_cdg_file(self.now_playing_filename) if self.now_playing_filename else False
         return {
             "now_playing": self.now_playing,
             # Starting song's title, so the surfaces show it rather than nothing.
@@ -391,9 +405,9 @@ class PlaybackController:
             "now_playing_duration": self.now_playing_duration,
             "now_playing_transpose": self.now_playing_transpose,
             "now_playing_url": self.now_playing_url,
-            "is_cdg": (
-                is_cdg_file(self.now_playing_filename) if self.now_playing_filename else False
-            ),
+            "is_cdg": is_cdg,
+            "now_playing_cdg_background_url": self.now_playing_cdg_background_url,
+            "now_playing_cdg_background_type": self.now_playing_cdg_background_type,
             "now_playing_subtitle_url": self.now_playing_subtitle_url,
             "now_playing_position": self.now_playing_position,
             "is_paused": self.is_paused,
@@ -407,6 +421,8 @@ class PlaybackController:
         self.now_playing_user = None
         self.now_playing_url = None
         self.now_playing_subtitle_url = None
+        self.now_playing_cdg_background_url = None
+        self.now_playing_cdg_background_type = None
         self.is_paused = True
         self.is_playing = False
         self.start_requested = False

@@ -358,6 +358,10 @@ input.switch[type="checkbox"]:focus-visible {
   outline: 2px solid var(--bulma-link);
   outline-offset: 2px;
 }
+input.switch[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 
 /* The heading row baseline-aligns its action so a text action sits on the title's
    baseline. A glyph action -- the autoplay switch, the bulk-rename icon -- has no

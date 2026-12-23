@@ -17,6 +17,8 @@ import {
   getVideoElement,
   getVideoFake,
   getBgMusicFake,
+  getCdgBgFake,
+  getCdgBgImageElement,
   state,
 } from "./splash.setup.js";
 
@@ -789,5 +791,68 @@ describe("background media state", () => {
     expect(music.volume).toBe(0);
     expect(music.paused).toBe(true);
     expect(music.loadCalls).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("CDG background", () => {
+  const base = {
+    now_playing: "Song",
+    now_playing_user: null,
+    now_playing_duration: null,
+    now_playing_transpose: 0,
+    now_playing_subtitle_url: null,
+    now_playing_position: 0,
+    is_paused: false,
+    up_next: null,
+    next_user: null,
+    session_name: "",
+    volume: 0.85,
+  };
+  const cdgBgImage = () => getCdgBgImageElement();
+  const outlined = () => getVideoElement().classList.contains("cdg-outlined");
+
+  it("loops a video background and outlines the lyrics over it", () => {
+    splash.handleNowPlayingUpdate({
+      ...base,
+      is_cdg: true,
+      now_playing_url: "http://stream/cdg.m3u8",
+      now_playing_cdg_background_url: "/stream/cdg_bg_media/clip.mp4",
+      now_playing_cdg_background_type: "video",
+      playback_id: "PB1",
+    });
+
+    expect(document.getElementById("cdg-bg").style.display).toBe("block");
+    expect(getCdgBgFake().playCalls).toBeGreaterThanOrEqual(1);
+    expect(cdgBgImage().style.display).toBe("none");
+    expect(outlined()).toBe(true);
+  });
+
+  it("shows an image background with no second video to decode", () => {
+    splash.handleNowPlayingUpdate({
+      ...base,
+      is_cdg: true,
+      now_playing_url: "http://stream/cdg.m3u8",
+      now_playing_cdg_background_url: "/stream/cdg_bg_media/poster.png",
+      now_playing_cdg_background_type: "image",
+      playback_id: "PB1",
+    });
+
+    expect(cdgBgImage().getAttribute("src")).toBe("/stream/cdg_bg_media/poster.png");
+    expect(cdgBgImage().style.display).toBe("block");
+    expect(document.getElementById("cdg-bg").style.display).toBe("none");
+    expect(outlined()).toBe(true);
+  });
+
+  it("clears the background and the outline for a non-CDG song", () => {
+    splash.handleNowPlayingUpdate({
+      ...base,
+      is_cdg: false,
+      now_playing_url: "http://stream/video",
+      playback_id: "PB2",
+    });
+
+    expect(document.getElementById("cdg-bg").style.display).toBe("none");
+    expect(cdgBgImage().style.display).toBe("none");
+    expect(outlined()).toBe(false);
   });
 });

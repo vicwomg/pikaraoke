@@ -40,6 +40,48 @@ def get_media_duration(file_path: str) -> float | None:
     return duration
 
 
+def _cdg_background_input(path: str, is_image: bool) -> Any:
+    """The background as a 1920x1080 looping source; the output -t trims it.
+
+    A clip is pre-screened to 1920x1080, so it just stream-loops. A still may be
+    any size up to the screening cap: it is scaled to cover 1920x1080 once, then
+    the single frame is looped, so the resize never runs per frame.
+    """
+    if is_image:
+        return (
+            ffmpeg.input(path)
+            .video.filter("scale", 1920, 1080, force_original_aspect_ratio="increase")
+            .filter("crop", 1920, 1080)
+            .filter("loop", loop=-1, size=1)
+            .filter("fps", 25)
+        )
+    return ffmpeg.input(path, stream_loop=-1).video
+
+
+def _composite_cdg_over_background(cdg: Any, background: Any) -> Any:
+    """Overlay the upscaled CDG lyrics, with a synthesized black rim, onto media.
+
+    Mirrors splash.html's #cdg-outline filter server-side, for players that
+    cannot key the CDG themselves: key the black raster out and dilate a black
+    copy under the glyphs so they stay legible over any media.
+
+    The whole key-and-rim composite is built at the CDG's ~300x216 native
+    raster; only the single finished layer is nearest-neighbor upscaled to 1080
+    and overlaid on the media once. Doing the per-pixel work before the ~25x
+    upscale is far cheaper, and because neighbor scaling only replicates pixels,
+    the result is identical to building it at 1080. One dilation at native
+    becomes a ~5px rim once scaled, standing in for the three passes that ran at
+    1080.
+    """
+    keyed = cdg.filter("format", "rgba").filter("colorkey", "0x000000", 0.1, 0.0)
+    split = keyed.filter_multi_output("split", 3)
+    glyphs, rim_src, mask_src = split[0], split[1], split[2]
+    mask = mask_src.filter("alphaextract").filter("dilation")
+    rim = ffmpeg.filter([rim_src.filter("lutrgb", r=0, g=0, b=0), mask], "alphamerge")
+    outlined = ffmpeg.overlay(rim, glyphs).filter("scale", -1, 1080, flags="neighbor")
+    return ffmpeg.overlay(background, outlined, x="(W-w)/2", y="(H-h)/2")
+
+
 def build_ffmpeg_cmd(
     fr: FileResolver,
     semitones: int = 0,
@@ -48,6 +90,8 @@ def build_ffmpeg_cmd(
     buffer_fully_before_playback: bool = False,
     avsync: float = 0,
     cdg_pixel_scaling: bool = False,
+    cdg_background_path: str | None = None,
+    cdg_background_is_image: bool = False,
 ) -> Any:
     """Build an ffmpeg command for transcoding media.
 
@@ -62,12 +106,17 @@ def build_ffmpeg_cmd(
         avsync: Audio/video sync adjustment in seconds.
         cdg_pixel_scaling: Nearest-neighbor upscale CDG server-side, for
             players that cannot pixel-scale it themselves (e.g. TV browsers).
+        cdg_background_path: A screened 1080p image or H.264 clip to composite
+            behind the CDG lyrics. Only used with cdg_pixel_scaling.
+        cdg_background_is_image: Whether that background is a still, not a clip.
 
     Returns:
         ffmpeg stream object ready to execute with run_async().
     """
     avsync = float(avsync)
     is_cdg = fr.cdg_file_path is not None or fr.cdg_stream is not None
+    # Full-frame photographic output, so the CDG 500k graphics tier no longer fits.
+    is_cdg_composite = is_cdg and cdg_pixel_scaling and cdg_background_path is not None
     is_transposed = semitones != 0
 
     if fr.file_path is None:
@@ -86,7 +135,7 @@ def build_ffmpeg_cmd(
 
     # Optimize bitrate: CDG is simple graphics (500k), video files need more
     # Pi 3B+ struggles with 5M in real-time, 2M provides better stability
-    if is_cdg:
+    if is_cdg and not is_cdg_composite:
         vbitrate = "500k"
     elif using_hardware_encoder:
         vbitrate = "2M"
@@ -138,7 +187,10 @@ def build_ffmpeg_cmd(
         # admin opts into this server-side nearest-neighbor upscale to 1080 (1:1
         # on a 1080 panel). Off by default: it adds encode cost and a low-powered
         # kiosk (Pi 3B+) cannot software-decode 1080.
-        if cdg_pixel_scaling:
+        if is_cdg_composite:
+            background = _cdg_background_input(cdg_background_path, cdg_background_is_image)
+            video = _composite_cdg_over_background(video, background)
+        elif cdg_pixel_scaling:
             video = video.filter("scale", -1, 1080, flags="neighbor")
     else:
         video = input.video

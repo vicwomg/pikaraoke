@@ -133,6 +133,7 @@ const stopVideoPlayback = () => {
   video.pause();
   $("#video-source").attr("src", "");
   video.load();
+  clearCdgBackground();
   hideVideo();
 }
 
@@ -164,6 +165,65 @@ const getBackgroundVideoPlayer = () => document.getElementById('bg-video');
 const getRandomBgVideo = () =>
   bgVideoChoices[Math.floor(Math.random() * bgVideoChoices.length)];
 const getVideoPlayer = () => $("#video")[0]
+const getCdgBackgroundPlayer = () => document.getElementById('cdg-bg');
+const getCdgBackgroundImage = () => document.getElementById('cdg-bg-image');
+
+// Show a clip or still behind CDG lyrics, keyed through #video's outline filter;
+// now_playing names the URL and type only for a CDG song with one. Once per song
+// load, so a clip is not restarted on every refresh. A still skips the second
+// video decode, so it is the background a weak player can run.
+const applyCdgBackground = (np) => {
+  const url = np.is_cdg ? np.now_playing_cdg_background_url : null;
+  if (!url) {
+    clearCdgBackground();
+    return;
+  }
+  if (np.now_playing_cdg_background_type === 'image') {
+    showCdgImageBackground(url);
+  } else {
+    showCdgVideoBackground(url);
+  }
+  $(getVideoPlayer()).addClass('cdg-outlined');
+};
+
+const showCdgVideoBackground = (url) => {
+  hideCdgImageBackground();
+  const cdgBg = getCdgBackgroundPlayer();
+  if (cdgBg.getAttribute('src') !== url) {
+    cdgBg.setAttribute('src', url);
+    cdgBg.load();
+  }
+  // Explicit value: clearing it falls back to the stylesheet's display:none.
+  cdgBg.style.display = 'block';
+  cdgBg.play().catch(() => console.log("Autoplay blocked (CDG background)"));
+};
+
+const showCdgImageBackground = (url) => {
+  stopCdgVideoBackground();
+  const img = getCdgBackgroundImage();
+  if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+  img.style.display = 'block';
+};
+
+const stopCdgVideoBackground = () => {
+  const cdgBg = getCdgBackgroundPlayer();
+  cdgBg.pause();
+  cdgBg.removeAttribute('src');
+  cdgBg.load();
+  cdgBg.style.display = 'none';
+};
+
+const hideCdgImageBackground = () => {
+  const img = getCdgBackgroundImage();
+  img.removeAttribute('src');
+  img.style.display = 'none';
+};
+
+const clearCdgBackground = () => {
+  stopCdgVideoBackground();
+  hideCdgImageBackground();
+  $(getVideoPlayer()).removeClass('cdg-outlined');
+};
 
 const getNextBgMusicSong = () => {
   // Fall back to the remembered track once a teardown has dropped the live src.
@@ -472,6 +532,8 @@ const handleNowPlayingUpdate = (np) => {
         video.addEventListener("loadedmetadata", () => { video.currentTime = resumeAt; }, { once: true });
       }
     };
+
+    applyCdgBackground(np);
 
     if (streamUrl.endsWith('.m3u8')) {
       const useNativeHLS = video.canPlayType('application/vnd.apple.mpegurl') && !isChrome && !isEdge && !isMobileSafari;

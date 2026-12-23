@@ -108,6 +108,8 @@ const TEMPLATE = `
   <div id="top-container"></div>
   <div id="bottom-container"></div>
   <div id="video-container">
+    <video id="cdg-bg" muted loop></video>
+    <img id="cdg-bg-image" alt="" />
     <video id="video" playsinline webkit-playsinline>
       <source id="video-source" src="" />
     </video>
@@ -145,6 +147,7 @@ const TEMPLATE = `
 let currentVideoFake = null;
 let currentAudioFake = null;
 let currentBgVideoFake = null;
+let currentCdgBgFake = null;
 
 beforeAll(async () => {
   vi.useFakeTimers();
@@ -357,6 +360,8 @@ beforeEach(() => {
   );
   currentBgVideoFake = makeMediaFake();
   bindMediaFake(document.getElementById("bg-video"), currentBgVideoFake);
+  currentCdgBgFake = makeMediaFake();
+  bindMediaFake(document.getElementById("cdg-bg"), currentCdgBgFake);
 
   // A clean notification per test: the fade timers from a previous test
   // may otherwise leave it populated, and a populated notification makes
@@ -409,6 +414,14 @@ export function getVideoFake() {
 
 export function getBgMusicFake() {
   return currentAudioFake;
+}
+
+export function getCdgBgFake() {
+  return currentCdgBgFake;
+}
+
+export function getCdgBgImageElement() {
+  return document.getElementById("cdg-bg-image");
 }
 
 export function getBgVideoFake() {
