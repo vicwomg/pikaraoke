@@ -7,6 +7,7 @@ from flask_smorest import Blueprint
 from pikaraoke.constants import ITUNES_COUNTRIES, LANGUAGES, per_page_options
 from pikaraoke.lib import keep_awake
 from pikaraoke.lib.auth import public
+from pikaraoke.lib.background_video import cdg_background_dir, media_choices
 from pikaraoke.lib.current_app import (
     get_admin_auth,
     get_karaoke_instance,
@@ -61,6 +62,7 @@ def settings():
         avsync=k.avsync,
         cdg_background=k.preferences.get_or_default("cdg_background"),
         cdg_bg_media_path=k.cdg_bg_media_path,
+        cdg_background_available=bool(media_choices(cdg_background_dir(k.cdg_bg_media_path))),
         autoplay=k.autoplay,
         limit_user_songs_by=k.limit_user_songs_by,
         enable_fair_queue=k.enable_fair_queue,
