@@ -65,17 +65,17 @@ def media_choices(path: str | None, limit: int = 50) -> list[CdgBackground]:
 
 
 def _curated_cdg_root() -> str:
-    """Where a shipped CDG background set would live. PiKaraoke bundles none, so
-    this is normally empty; the feature is driven by a room's own folder."""
-    return os.path.join(os.path.dirname(__file__), "..", "static", "video", "cdg")
+    """Where the shipped CDG background set lives, used when no room folder is set
+    with --cdg-bg-media-path."""
+    return os.path.join(os.path.dirname(__file__), "..", "static", "media", "cdg")
 
 
 def cdg_background_dir(custom_dir: str | None) -> str:
     """The directory CDG background media is picked and served from.
 
-    A room's own folder, set with --cdg-bg-media-path; nothing ships. The client
-    tolerates anything, so no size or codec gate is needed: an unplayable file
-    just shows no background, the way an idle screen does.
+    A room's own folder set with --cdg-bg-media-path, otherwise the shipped set.
+    The client tolerates anything, so no size or codec gate is needed: an
+    unplayable file just shows no background, the way an idle screen does.
     """
     if custom_dir and os.path.isdir(custom_dir):
         return custom_dir
