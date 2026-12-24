@@ -855,4 +855,30 @@ describe("CDG background", () => {
     expect(cdgBgImage().style.display).toBe("none");
     expect(outlined()).toBe(false);
   });
+
+  it("restores volume for the next song after a skip faded it down", () => {
+    splash.handleNowPlayingUpdate({
+      ...base,
+      is_cdg: true,
+      now_playing_url: "http://stream/one.m3u8",
+      now_playing_cdg_background_url: "/stream/cdg_bg_media/one.mp4",
+      now_playing_cdg_background_type: "video",
+      volume: 0.85,
+      playback_id: "PB1",
+    });
+    // A skip faded this element to silence; the cached value still matches.
+    video.volume = 0;
+
+    splash.handleNowPlayingUpdate({
+      ...base,
+      is_cdg: true,
+      now_playing_url: "http://stream/two.m3u8",
+      now_playing_cdg_background_url: "/stream/cdg_bg_media/two.mp4",
+      now_playing_cdg_background_type: "video",
+      volume: 0.85,
+      playback_id: "PB2",
+    });
+
+    expect(video.volume).toBe(0.85);
+  });
 });
