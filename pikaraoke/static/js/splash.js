@@ -517,6 +517,9 @@ const handleNowPlayingUpdate = (np) => {
   if (np.now_playing_url && np.now_playing_url !== currentVideoUrl) {
     currentVideoUrl = np.now_playing_url;
     const streamUrl = np.now_playing_url;
+    // Cancel a skip's volume fade, or its callback pauses and hides the song
+    // now taking this element.
+    $(video).stop(true);
     $("#video-source").attr("src", "");
     video.load();
     $("#video-source").attr("src", streamUrl);
@@ -551,10 +554,10 @@ const handleNowPlayingUpdate = (np) => {
     }
 
     video.load();
-    if (volume !== np.volume) {
-      volume = np.volume;
-      video.volume = volume;
-    }
+    // Unconditional: a cancelled fade can leave the volume low while the
+    // cached value still matches it.
+    volume = np.volume;
+    video.volume = volume;
 
     const duration = $("#duration");
     if (np.now_playing_duration) {
