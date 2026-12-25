@@ -698,18 +698,16 @@ def suggest_metadata(
     ]
 
 
-def confident_rename(raw_name: str, suggestions: list[dict]) -> str | None:
-    """The name a just-downloaded song should be auto-renamed to, or None.
+def confident_match(raw_name: str, suggestions: list[dict]) -> dict | None:
+    """The suggestion a just-downloaded song should be auto-renamed to, or None.
 
-    `suggestions` is suggest_metadata()'s output for the raw filename stem.
-    Returns the top suggestion's name only when iTunes confirmed both fields
-    (CONFIRMED_SCORE) and the result differs from the name on disk -- a score of
-    100 means the file is already named that, so there is nothing to apply.
+    The whole suggestion, so its year and genre travel with the name, but only
+    when iTunes confirmed both fields (CONFIRMED_SCORE) and its name differs
+    from the name on disk; a score of 100 means the file is already named that.
     """
     if not suggestions:
         return None
     best = suggestions[0]
     if best["score"] < CONFIRMED_SCORE:
         return None
-    proposal = best["display"]
-    return proposal if proposal != raw_name else None
+    return best if best["display"] != raw_name else None

@@ -7,38 +7,45 @@ import pytest
 
 from pikaraoke.lib.karaoke_database import MetadataStatus
 from pikaraoke.lib.library_scanner import build_song_record
-from pikaraoke.lib.metadata_providers import CONFIRMED_SCORE, confident_rename
+from pikaraoke.lib.metadata_providers import CONFIRMED_SCORE, confident_match
 from pikaraoke.lib.song_manager import SongManager
 
 
-def _suggestion(display, score):
-    return {"display": display, "score": score, "artist": "", "title": ""}
+def _suggestion(display, score, year="", genre=""):
+    return {
+        "display": display,
+        "score": score,
+        "artist": "",
+        "title": "",
+        "year": year,
+        "genre": genre,
+    }
 
 
-class TestConfidentRename:
-    """The pure decision: given suggest_metadata output, what name (if any) to apply."""
+class TestConfidentMatch:
+    """The pure decision: given suggest_metadata output, which match (if any) to apply."""
 
     def test_none_when_no_suggestions(self):
-        assert confident_rename("Whatever", []) is None
+        assert confident_match("Whatever", []) is None
 
-    def test_renames_on_a_confirmed_match(self):
+    def test_matches_on_a_confirmed_match(self):
         suggestions = [_suggestion("Beyoncé - Halo", CONFIRMED_SCORE)]
-        assert confident_rename("KARAOKE Halo Beyonce", suggestions) == "Beyoncé - Halo"
+        assert confident_match("KARAOKE Halo Beyonce", suggestions)["display"] == "Beyoncé - Halo"
 
     def test_none_below_the_confirmed_band(self):
         suggestions = [_suggestion("Beyoncé - Halo", CONFIRMED_SCORE - 1)]
-        assert confident_rename("KARAOKE Halo Beyonce", suggestions) is None
+        assert confident_match("KARAOKE Halo Beyonce", suggestions) is None
 
     def test_none_when_already_named_the_proposal(self):
         # A score of 100 means the name on disk already is the proposal.
-        assert confident_rename("Beyoncé - Halo", [_suggestion("Beyoncé - Halo", 100)]) is None
+        assert confident_match("Beyoncé - Halo", [_suggestion("Beyoncé - Halo", 100)]) is None
 
     def test_reads_only_the_top_suggestion(self):
         suggestions = [
             _suggestion("Beyoncé - Halo", CONFIRMED_SCORE),
             _suggestion("Wrong Song", 100),
         ]
-        assert confident_rename("x", suggestions) == "Beyoncé - Halo"
+        assert confident_match("x", suggestions)["display"] == "Beyoncé - Halo"
 
 
 @pytest.fixture
@@ -66,17 +73,43 @@ def _add_song(k, songs_dir, name):
 
 
 class TestApplySuggestedRename:
-    def test_keeps_the_youtube_id_and_stamps_the_status(self, karaoke_with_real_songs):
+    def test_keeps_the_youtube_id_and_records_the_match(self, karaoke_with_real_songs):
         k, songs_dir = karaoke_with_real_songs
         src = _add_song(k, songs_dir, "KARAOKE Halo Beyonce---dQw4w9WgXcQ.mp4")
+        match = _suggestion("Beyoncé - Halo", CONFIRMED_SCORE, year="2008", genre="Pop")
 
-        new_path = k.apply_suggested_rename(src, "Beyoncé - Halo", MetadataStatus.AUTOMATIC)
+        new_path = k.apply_suggested_rename(src, match, MetadataStatus.AUTOMATIC, "US")
 
         assert os.path.basename(new_path) == "Beyoncé - Halo---dQw4w9WgXcQ.mp4"
         assert os.path.isfile(new_path)
         assert not os.path.exists(src)
-        row = k.db.query("SELECT metadata_status FROM songs WHERE file_path = ?", (new_path,))
-        assert row[0][0] == MetadataStatus.AUTOMATIC
+        row = k.db.query(
+            "SELECT metadata_status, year, genre, suggested_year, suggested_genre, "
+            "suggested_score, metadata_country FROM songs WHERE file_path = ?",
+            (new_path,),
+        )
+        assert tuple(row[0]) == (
+            MetadataStatus.AUTOMATIC,
+            2008,
+            "Pop",
+            2008,
+            "Pop",
+            CONFIRMED_SCORE,
+            "US",
+        )
+
+    def test_a_match_without_a_year_records_null(self, karaoke_with_real_songs):
+        k, songs_dir = karaoke_with_real_songs
+        src = _add_song(k, songs_dir, "KARAOKE Halo Beyonce---dQw4w9WgXcQ.mp4")
+        match = _suggestion("Beyoncé - Halo", CONFIRMED_SCORE)
+
+        new_path = k.apply_suggested_rename(src, match, MetadataStatus.AUTOMATIC, "US")
+
+        row = k.db.query(
+            "SELECT year, genre, suggested_year, suggested_genre FROM songs WHERE file_path = ?",
+            (new_path,),
+        )
+        assert tuple(row[0]) == (None, None, None, None)
 
 
 class TestAutorenameDownload:
