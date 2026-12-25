@@ -433,6 +433,13 @@ _ONE_CORRECTION = 98  # fields confirmed; one of order / noise / characters is w
 _MANY_CORRECTIONS = 95  # fields confirmed; two or three of them are
 _UNCONFIRMED_CEILING = 94  # nothing unconfirmed may enter the confirmed band
 
+# The floor of the confirmed band: at or above this, iTunes matched both the
+# artist and the title exactly, so the suggestion names the same recording and
+# no storefront can improve on it. Confidence, not size of change -- a confirmed
+# match can still reorder and strip hard. The post-download auto-rename applies
+# only here.
+CONFIRMED_SCORE = _MANY_CORRECTIONS
+
 
 def _disqualifying_qualifiers(title: str) -> list[str]:
     """The qualifiers in the title that are neither a credit nor droppable noise.
@@ -689,3 +696,20 @@ def suggest_metadata(
         {**r, "display": _proposal(r, artist_first), "score": max(0, score), "reason": reason}
         for score, reason, r in truncated
     ]
+
+
+def confident_rename(raw_name: str, suggestions: list[dict]) -> str | None:
+    """The name a just-downloaded song should be auto-renamed to, or None.
+
+    `suggestions` is suggest_metadata()'s output for the raw filename stem.
+    Returns the top suggestion's name only when iTunes confirmed both fields
+    (CONFIRMED_SCORE) and the result differs from the name on disk -- a score of
+    100 means the file is already named that, so there is nothing to apply.
+    """
+    if not suggestions:
+        return None
+    best = suggestions[0]
+    if best["score"] < CONFIRMED_SCORE:
+        return None
+    proposal = best["display"]
+    return proposal if proposal != raw_name else None
