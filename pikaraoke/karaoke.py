@@ -35,7 +35,7 @@ from pikaraoke.lib.keep_awake import KeepAwake
 from pikaraoke.lib.library_scanner import LibraryScanner, ScanResult
 from pikaraoke.lib.metadata_parser import youtube_id_suffix
 from pikaraoke.lib.metadata_providers import (
-    confident_rename,
+    confident_match,
     get_provider,
     suggest_metadata,
 )
@@ -762,19 +762,28 @@ class Karaoke:
             self.events.emit("queue_update")
         return new_path
 
-    def apply_suggested_rename(self, song_path: str, proposed_name: str, status: str) -> str:
-        """Rename a song to an iTunes-derived name and record how it was settled.
+    def apply_suggested_rename(self, song_path: str, match: dict, status: str, country: str) -> str:
+        """Rename a song to an iTunes match and record how it was settled.
 
         The shared apply step behind the post-download auto-rename. Re-appends
         the YouTube id -- re-download dedup and the play log's youtube_id
         identity both key on it, and it cannot be recovered from the filename
         afterwards -- then renames through rename_song, which carries the
         companions, the queue entry, the song_renamed event and the case-only
-        two-step rename, and finally stamps metadata_status.
+        two-step rename, and finally records the match's year, genre, score and
+        storefront against the row.
         """
-        new_name = proposed_name + youtube_id_suffix(song_path)
+        new_name = match["display"] + youtube_id_suffix(song_path)
         new_path = self.rename_song(song_path, new_name)
-        self.db.set_metadata_status(new_path, status)
+        year = match.get("year")
+        self.db.record_confirmed_match(
+            new_path,
+            status=status,
+            year=int(year) if year else None,
+            genre=match.get("genre") or None,
+            score=match["score"],
+            country=country,
+        )
         return new_path
 
     def rename_singer(self, old_name: str, new_name: str) -> str:
@@ -1122,14 +1131,18 @@ class Karaoke:
         if not self.preferences.get_or_default("enable_autorename_downloads"):
             return song_path
         raw_name = self.song_manager.filename_from_path(song_path, tidy=False)
-        provider = get_provider(self.preferences)
+        country = self.preferences.get("itunes_search_country", "US")
+        provider = get_provider(self.preferences, country)
         artist_first = self.preferences.get_or_default("suggestion_name_order") == "artist_title"
         suggestions = suggest_metadata(raw_name, provider=provider, artist_first=artist_first)
-        proposal = confident_rename(raw_name, suggestions)
-        if proposal is None:
+        match = confident_match(raw_name, suggestions)
+        if match is None:
             return song_path
+        proposal = match["display"]
         try:
-            new_path = self.apply_suggested_rename(song_path, proposal, MetadataStatus.AUTOMATIC)
+            new_path = self.apply_suggested_rename(
+                song_path, match, MetadataStatus.AUTOMATIC, country
+            )
         except (FileExistsError, OSError, SongInUseError) as e:
             logging.warning("Could not auto-rename %s to '%s': %s", song_path, proposal, e)
             return song_path

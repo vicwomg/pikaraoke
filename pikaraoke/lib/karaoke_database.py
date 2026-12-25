@@ -468,18 +468,29 @@ class KaraokeDatabase:
         """Update a single song's file path (UI-triggered rename)."""
         self.update_paths([(old_path, new_path)])
 
-    def set_metadata_status(self, file_path: str, status: str) -> None:
-        """Record how a song's name was settled (see MetadataStatus).
+    def record_confirmed_match(
+        self,
+        file_path: str,
+        *,
+        status: str,
+        year: int | None,
+        genre: str | None,
+        score: int,
+        country: str,
+    ) -> None:
+        """Settle a song on a confident online match (see MetadataStatus).
 
-        The shared apply step stamps this after a rename, so the row remembers a
-        machine auto-rename apart from a hand edit -- a distinction nothing can
-        reconstruct from the filename once it is written.
+        Durable year/genre are the confirmed values, so the song needs no
+        follow-up; the suggested_* columns keep the same match with its score
+        and storefront as an audit trail, and status records who settled it.
         """
         with self._lock, self._conn:
             self._conn.execute(
-                "UPDATE songs SET metadata_status = ?, updated_at = CURRENT_TIMESTAMP "
+                "UPDATE songs SET metadata_status = ?, year = ?, genre = ?, "
+                "suggested_year = ?, suggested_genre = ?, suggested_score = ?, "
+                "metadata_country = ?, updated_at = CURRENT_TIMESTAMP "
                 "WHERE file_path = ?",
-                (status, file_path),
+                (status, year, genre, year, genre, score, country, file_path),
             )
 
     def set_duration(self, file_path: str, seconds: float) -> None:
