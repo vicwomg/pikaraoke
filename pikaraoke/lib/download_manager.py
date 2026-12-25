@@ -564,15 +564,16 @@ class DownloadManager:
                 )
 
             if enqueue:
-                if song_path and self._preferences.get_or_default("enable_autorename_downloads"):
-                    # Registration may have auto-renamed the file, moving it out from
-                    # under this path. The id suffix is preserved across that rename,
-                    # so re-resolve by it to enqueue the file that now exists.
-                    if video_id:
-                        song_path = (
-                            self._song_manager.songs.find_by_id(self._download_path, video_id)
-                            or song_path
-                        )
+                if song_path and video_id:
+                    # The song_downloaded handler ran synchronously above and, with
+                    # auto-rename on, moved the file out from under song_path. The id
+                    # suffix survives the rename, so re-resolve by it; a no-op when
+                    # nothing moved. Not gated on the live pref: toggling it off
+                    # mid-download would otherwise strand the enqueue on the old path.
+                    song_path = (
+                        self._song_manager.songs.find_by_id(self._download_path, video_id)
+                        or song_path
+                    )
                 if song_path:
                     self._queue_manager.enqueue(song_path, user, log_action=False)
                 else:

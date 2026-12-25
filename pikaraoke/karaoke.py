@@ -1114,7 +1114,10 @@ class Karaoke:
         nobody's existing organisation is rewritten behind their back. Returns
         the new path when it renames, else the path unchanged. Runs on the
         download worker greenlet, so the one rate-limited iTunes call it makes
-        yields at its network I/O rather than blocking playback.
+        yields at its network I/O rather than blocking playback. This download's
+        own enqueue does wait on the lookup, since it follows the rename so the
+        queue entry lands at the final name; enqueuing first would race the
+        duration probe against the rename moving the file.
         """
         if not self.preferences.get_or_default("enable_autorename_downloads"):
             return song_path
