@@ -60,6 +60,7 @@ class PreferenceManager:
         "metadata_provider": "itunes",
         "itunes_search_country": "US",
         "suggestion_name_order": "artist_title",
+        "enable_autorename_downloads": False,
         # Empty means the default location beside the database; set by
         # --backup-path and shown read-only, as a launch-set location.
         "backup_path": "",

@@ -344,6 +344,9 @@ class MockKaraoke:
     get_now_playing = Karaoke.get_now_playing
     is_song_in_use = Karaoke.is_song_in_use
     rename_song = Karaoke.rename_song
+    apply_suggested_rename = Karaoke.apply_suggested_rename
+    register_downloaded_song = Karaoke.register_downloaded_song
+    _autorename_download = Karaoke._autorename_download
     rename_singer = Karaoke.rename_singer
     merge_singers = Karaoke.merge_singers
     delete_singer = Karaoke.delete_singer

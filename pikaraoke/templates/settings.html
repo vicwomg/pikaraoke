@@ -975,6 +975,13 @@
 						</select>
 					</div>
 				</div>
+				<label class="panel-block px-5 py-3 is-justify-content-space-between">
+					<span>
+						{# MSG: Checkbox label for renaming a new download to its iTunes match automatically. #} {% trans %}Auto-rename new downloads on a confident match{% endtrans %}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Renames a freshly downloaded song to the artist and title iTunes has for it, but only when both match exactly. The name follows the iTunes country set above, which may list the song in its own language.{% endtrans %}</span>
+					</span>
+					<input id="pref-autorename-downloads" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="enable_autorename_downloads" {% if enable_autorename_downloads == True %}checked{% endif %}>
+				</label>
 			</div>
 
 			<hr class="my-0">

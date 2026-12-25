@@ -194,6 +194,37 @@ CREATE TABLE IF NOT EXISTS singer_preferences (
 """
 
 
+class MetadataStatus:
+    """Lifecycle of a song's online metadata lookup (songs.metadata_status).
+
+    Splits on two questions: has the row been settled, and by whom. The machine
+    states are PENDING (not looked up yet), SUGGESTED (a lookup returned
+    something, stored but unjudged) and NO_MATCH (the storefront had nothing).
+    The settled states are terminal -- a worker sweep never revisits them -- and
+    record who settled the name:
+
+      ACCEPTED   a human let the lookup's answer stand
+      MANUAL     a human typed a name of their own
+      AUTOMATIC  the machine renamed a fresh download with nobody asked
+
+    AUTOMATIC is distinct from ACCEPTED on purpose: recording a machine rename as
+    accepted would assert a human review that never happened, and the one
+    question an auto-rename owes its user -- "what did you change without asking
+    me?" -- could then never be answered. Unlike the two human states it is not a
+    blessing of the name, so a later storefront re-run may revisit it.
+
+    SUGGESTED says a lookup returned something and says nothing about quality --
+    a score of 12 is SUGGESTED too; quality lives in suggested_score alone.
+    """
+
+    PENDING = "pending"
+    SUGGESTED = "suggested"
+    NO_MATCH = "no_match"
+    ACCEPTED = "accepted"
+    MANUAL = "manual"
+    AUTOMATIC = "automatic"
+
+
 class KaraokeDatabase:
     """Persistent song library backed by SQLite.
 
@@ -436,6 +467,20 @@ class KaraokeDatabase:
     def update_path(self, old_path: str, new_path: str) -> None:
         """Update a single song's file path (UI-triggered rename)."""
         self.update_paths([(old_path, new_path)])
+
+    def set_metadata_status(self, file_path: str, status: str) -> None:
+        """Record how a song's name was settled (see MetadataStatus).
+
+        The shared apply step stamps this after a rename, so the row remembers a
+        machine auto-rename apart from a hand edit -- a distinction nothing can
+        reconstruct from the filename once it is written.
+        """
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE songs SET metadata_status = ?, updated_at = CURRENT_TIMESTAMP "
+                "WHERE file_path = ?",
+                (status, file_path),
+            )
 
     def set_duration(self, file_path: str, seconds: float) -> None:
         """Store the exact duration in seconds, only if the row has none yet.
