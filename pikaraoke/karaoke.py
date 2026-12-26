@@ -765,13 +765,9 @@ class Karaoke:
     def apply_suggested_rename(self, song_path: str, match: dict, status: str, country: str) -> str:
         """Rename a song to an iTunes match and record how it was settled.
 
-        The shared apply step behind the post-download auto-rename. Re-appends
-        the YouTube id -- re-download dedup and the play log's youtube_id
-        identity both key on it, and it cannot be recovered from the filename
-        afterwards -- then renames through rename_song, which carries the
-        companions, the queue entry, the song_renamed event and the case-only
-        two-step rename, and finally records the match's year, genre, score and
-        storefront against the row.
+        Re-appends the YouTube id, which dedup and the play log's identity key
+        on and which the renamed filename cannot otherwise recover, then renames
+        and records the match's year, genre, score and storefront.
         """
         new_name = match["display"] + youtube_id_suffix(song_path)
         new_path = self.rename_song(song_path, new_name)
@@ -1103,9 +1099,8 @@ class Karaoke:
         """Add a finished download to the library, then announce it to browsers.
 
         Registration happens first so the queue link the search page swaps in on
-        this event resolves against a song the library already knows about, and
-        the auto-rename -- which renames that same row -- runs before the
-        announce so the link carries the final name rather than yt-dlp's.
+        this event resolves against a song the library already knows about. The
+        auto-rename runs before the announce so the link carries the final name.
         """
         self.song_manager.register_song(song_path)
         song_path = self._autorename_download(song_path)
@@ -1119,14 +1114,10 @@ class Karaoke:
     def _autorename_download(self, song_path: str) -> str:
         """Rename a just-downloaded song to a confident iTunes match, if enabled.
 
-        New downloads only: a settled library is renamed by hand, never swept, so
-        nobody's existing organisation is rewritten behind their back. Returns
-        the new path when it renames, else the path unchanged. Runs on the
-        download worker greenlet, so the one rate-limited iTunes call it makes
-        yields at its network I/O rather than blocking playback. This download's
-        own enqueue does wait on the lookup, since it follows the rename so the
-        queue entry lands at the final name; enqueuing first would race the
-        duration probe against the rename moving the file.
+        New downloads only, never a sweep of an already-organised library.
+        Returns the new path when it renames, else the path unchanged. The
+        lookup runs here, before the enqueue, so the queue entry lands at the
+        final name rather than racing the rename.
         """
         if not self.preferences.get_or_default("enable_autorename_downloads"):
             return song_path

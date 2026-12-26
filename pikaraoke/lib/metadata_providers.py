@@ -432,13 +432,7 @@ _ALREADY_CORRECT = 100  # the name as submitted is what we would rename it to
 _ONE_CORRECTION = 98  # fields confirmed; one of order / noise / characters is wrong
 _MANY_CORRECTIONS = 95  # fields confirmed; two or three of them are
 _UNCONFIRMED_CEILING = 94  # nothing unconfirmed may enter the confirmed band
-
-# The floor of the confirmed band: at or above this, iTunes matched both the
-# artist and the title exactly, so the suggestion names the same recording and
-# no storefront can improve on it. Confidence, not size of change -- a confirmed
-# match can still reorder and strip hard. The post-download auto-rename applies
-# only here.
-CONFIRMED_SCORE = _MANY_CORRECTIONS
+CONFIRMED_SCORE = _MANY_CORRECTIONS  # auto-rename floor: both fields confirmed exact
 
 
 def _disqualifying_qualifiers(title: str) -> list[str]:
