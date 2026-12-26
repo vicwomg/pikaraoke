@@ -4,7 +4,7 @@ version = "1.23.0"
 description = "Youtube-based Karaoke machine for Raspberry Pi, OSX, Windows, and Linux"
 authors = [{name = "Vic Wong"}]
 readme = "docs/README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11.5"
 keywords = ["karaoke", "ktv", "video", "audio", "youtube", "raspberry-pi", "osx", "windows", "linux"]
 classifiers = [
   "Topic :: Multimedia :: Video",
@@ -83,7 +83,7 @@ stubPath = "src/stubs"
 reportMissingImports = "error"
 reportMissingTypeStubs = false
 
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 pythonPlatform = "Linux"
 
 [tool.coverage.run]

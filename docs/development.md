@@ -56,7 +56,7 @@ uv run pikaraoke
 ### Style
 
 - PEP 8, Black (100 char line length), isort, pycln - pre-commit catches most of it automatically
-- Type hints required, using modern syntax (`str | None`). Python 3.10+ is the minimum, so `from __future__ import annotations` is not needed in new code.
+- Type hints required, using modern syntax (`str | None`). Python 3.11.5+ is the minimum, so `from __future__ import annotations` is not needed in new code.
 - Concise docstrings for public APIs - explain "why", not "how"
 - A comment earns its place with a measured number, a rejected alternative, or a platform quirk. State it once, at the definition, and prune any comment an edit makes wrong.
 
