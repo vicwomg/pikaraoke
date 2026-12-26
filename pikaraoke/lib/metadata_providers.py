@@ -432,6 +432,7 @@ _ALREADY_CORRECT = 100  # the name as submitted is what we would rename it to
 _ONE_CORRECTION = 98  # fields confirmed; one of order / noise / characters is wrong
 _MANY_CORRECTIONS = 95  # fields confirmed; two or three of them are
 _UNCONFIRMED_CEILING = 94  # nothing unconfirmed may enter the confirmed band
+CONFIRMED_SCORE = _MANY_CORRECTIONS  # auto-rename floor: both fields confirmed exact
 
 
 def _disqualifying_qualifiers(title: str) -> list[str]:
@@ -689,3 +690,18 @@ def suggest_metadata(
         {**r, "display": _proposal(r, artist_first), "score": max(0, score), "reason": reason}
         for score, reason, r in truncated
     ]
+
+
+def confident_match(raw_name: str, suggestions: list[dict]) -> dict | None:
+    """The suggestion a just-downloaded song should be auto-renamed to, or None.
+
+    The whole suggestion, so its year and genre travel with the name, but only
+    when iTunes confirmed both fields (CONFIRMED_SCORE) and its name differs
+    from the name on disk; a score of 100 means the file is already named that.
+    """
+    if not suggestions:
+        return None
+    best = suggestions[0]
+    if best["score"] < CONFIRMED_SCORE:
+        return None
+    return best if best["display"] != raw_name else None

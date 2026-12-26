@@ -194,6 +194,30 @@ CREATE TABLE IF NOT EXISTS singer_preferences (
 """
 
 
+class MetadataStatus:
+    """Lifecycle of a song's online metadata lookup (songs.metadata_status).
+
+    PENDING (not looked up), SUGGESTED (a lookup returned something, unjudged --
+    quality lives in suggested_score, not here) and NO_MATCH are the unsettled
+    states. The settled states record who settled the name:
+
+      ACCEPTED   a human let the lookup's answer stand
+      MANUAL     a human typed a name of their own
+      AUTOMATIC  the machine renamed a fresh download, nobody asked
+
+    AUTOMATIC is kept distinct from ACCEPTED so a machine rename never asserts a
+    human review that did not happen; being unblessed, a later re-run may revisit
+    it, where the two human states are terminal.
+    """
+
+    PENDING = "pending"
+    SUGGESTED = "suggested"
+    NO_MATCH = "no_match"
+    ACCEPTED = "accepted"
+    MANUAL = "manual"
+    AUTOMATIC = "automatic"
+
+
 class KaraokeDatabase:
     """Persistent song library backed by SQLite.
 
@@ -436,6 +460,30 @@ class KaraokeDatabase:
     def update_path(self, old_path: str, new_path: str) -> None:
         """Update a single song's file path (UI-triggered rename)."""
         self.update_paths([(old_path, new_path)])
+
+    def record_confirmed_match(
+        self,
+        file_path: str,
+        *,
+        status: str,
+        year: int | None,
+        genre: str | None,
+        score: int,
+        country: str,
+    ) -> None:
+        """Settle a song on a confident online match (see MetadataStatus).
+
+        year/genre take the confirmed values; the suggested_* columns keep the
+        same match with its score and storefront as an audit trail.
+        """
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE songs SET metadata_status = ?, year = ?, genre = ?, "
+                "suggested_year = ?, suggested_genre = ?, suggested_score = ?, "
+                "metadata_country = ?, updated_at = CURRENT_TIMESTAMP "
+                "WHERE file_path = ?",
+                (status, year, genre, year, genre, score, country, file_path),
+            )
 
     def set_duration(self, file_path: str, seconds: float) -> None:
         """Store the exact duration in seconds, only if the row has none yet.
