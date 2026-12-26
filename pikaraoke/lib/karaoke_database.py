@@ -197,24 +197,17 @@ CREATE TABLE IF NOT EXISTS singer_preferences (
 class MetadataStatus:
     """Lifecycle of a song's online metadata lookup (songs.metadata_status).
 
-    Splits on two questions: has the row been settled, and by whom. The machine
-    states are PENDING (not looked up yet), SUGGESTED (a lookup returned
-    something, stored but unjudged) and NO_MATCH (the storefront had nothing).
-    The settled states are terminal -- a worker sweep never revisits them -- and
-    record who settled the name:
+    PENDING (not looked up), SUGGESTED (a lookup returned something, unjudged --
+    quality lives in suggested_score, not here) and NO_MATCH are the unsettled
+    states. The settled states record who settled the name:
 
       ACCEPTED   a human let the lookup's answer stand
       MANUAL     a human typed a name of their own
-      AUTOMATIC  the machine renamed a fresh download with nobody asked
+      AUTOMATIC  the machine renamed a fresh download, nobody asked
 
-    AUTOMATIC is distinct from ACCEPTED on purpose: recording a machine rename as
-    accepted would assert a human review that never happened, and the one
-    question an auto-rename owes its user -- "what did you change without asking
-    me?" -- could then never be answered. Unlike the two human states it is not a
-    blessing of the name, so a later storefront re-run may revisit it.
-
-    SUGGESTED says a lookup returned something and says nothing about quality --
-    a score of 12 is SUGGESTED too; quality lives in suggested_score alone.
+    AUTOMATIC is kept distinct from ACCEPTED so a machine rename never asserts a
+    human review that did not happen; being unblessed, a later re-run may revisit
+    it, where the two human states are terminal.
     """
 
     PENDING = "pending"
@@ -480,9 +473,8 @@ class KaraokeDatabase:
     ) -> None:
         """Settle a song on a confident online match (see MetadataStatus).
 
-        Durable year/genre are the confirmed values, so the song needs no
-        follow-up; the suggested_* columns keep the same match with its score
-        and storefront as an audit trail, and status records who settled it.
+        year/genre take the confirmed values; the suggested_* columns keep the
+        same match with its score and storefront as an audit trail.
         """
         with self._lock, self._conn:
             self._conn.execute(
