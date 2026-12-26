@@ -71,7 +71,7 @@ Uninstalling removes the pikaraoke package and its shortcuts. Your songs, settin
 ### Prerequisites
 
 - A modern web browser (Chrome/Chromium/Edge recommended)
-- Python 3.10 or greater: [Python downloads](https://www.python.org/downloads/)
+- Python 3.11.5 or greater: [Python downloads](https://www.python.org/downloads/)
 - FFmpeg (preferably a build with lib-rubberband for transposing): [FFmpeg downloads](https://ffmpeg.org/download.html)
 - A js runtime installed to your PATH. [Node.js](https://nodejs.org/en/download/) is most common, [Deno](https://deno.com/) is probably easiest for non-developers.
 
