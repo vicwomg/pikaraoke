@@ -283,6 +283,7 @@ def test_preference_manager_defaults_exist():
         "limit_user_songs_by",
         "enable_fair_queue",
         "cdg_pixel_scaling",
+        "require_singer_password",
         "avsync",
         "cdg_background",
         "browse_results_per_page",
