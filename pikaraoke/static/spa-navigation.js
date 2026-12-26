@@ -235,6 +235,9 @@
         // Handle browser back/forward buttons
         window.addEventListener('popstate', handlePopState);
 
+        // Also before a full-page leave, which no SPA navigation records.
+        window.addEventListener('pagehide', rememberLocation);
+
         // Ensure hamburger menu works across all pages
         initHamburgerMenu();
 
@@ -429,6 +432,41 @@
         });
     }
 
+    // Songs holds its whole state (filter, sort, folder, page) in the URL, so
+    // entering it from elsewhere reopens the last listing and scroll rather than
+    // the bare path. Per tab only. Keyed by the first path segment.
+    const REMEMBERED_SECTION = 'browse';
+
+    function isRememberedSection(pathWithQuery) {
+        let path = pathWithQuery.split('?')[0];
+        const basePath = window.pikaraokeConfig.basePath;
+        if (basePath && path.startsWith(basePath)) {
+            path = path.substring(basePath.length) || '/';
+        }
+        return path.split('/')[1] === REMEMBERED_SECTION;
+    }
+
+    function rememberLocation() {
+        if (!isRememberedSection(currentPath)) return;
+        try {
+            sessionStorage.setItem(
+                'spa:lastLocation:' + REMEMBERED_SECTION,
+                JSON.stringify({ url: currentPath, scrollY: window.scrollY })
+            );
+        } catch (e) {
+            // Storage disabled or full: the bare navbar path still works.
+        }
+    }
+
+    function recallLocation() {
+        try {
+            const raw = sessionStorage.getItem('spa:lastLocation:' + REMEMBERED_SECTION);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     /**
      * Attach click listeners to all navigation links
      */
@@ -439,7 +477,17 @@
             // Only intercept internal links that should use SPA navigation
             if (href && !href.startsWith('http') && !href.startsWith('#') && !shouldExcludeLink(this)) {
                 e.preventDefault();
-                navigateTo(href);
+                // Reopen the last listing when entering Songs from elsewhere (the
+                // navbar, a home card). Links inside Songs -- Clear, "Show all",
+                // the breadcrumb, a sort -- reset state, so they fall through.
+                const reopen =
+                    isRememberedSection(href) && !href.includes('?') && !isRememberedSection(currentPath);
+                const recalled = reopen ? recallLocation() : null;
+                if (recalled) {
+                    navigateTo(recalled.url, true, recalled.scrollY);
+                } else {
+                    navigateTo(href);
+                }
             }
         });
     }
@@ -490,8 +538,9 @@
      * Navigate to a new page dynamically
      * @param {string} url - The URL to navigate to
      * @param {boolean} addToHistory - Whether to add to browser history
+     * @param {number|null} restoreScrollY - Offset to jump to on reopen, 0 included; null scrolls to the top normally
      */
-    async function navigateTo(url, addToHistory = true) {
+    async function navigateTo(url, addToHistory = true, restoreScrollY = null) {
         // Prevent concurrent navigations
         if (isNavigating) {
             return;
@@ -503,6 +552,9 @@
         }
 
         isNavigating = true;
+
+        // Record the page being left; the guards above skip it on a no-op.
+        rememberLocation();
 
         // Close hamburger menu if open
         $('.navbar-burger').removeClass('is-active');
@@ -568,8 +620,12 @@
                 // Execute page-specific inline scripts
                 executeScripts(newScripts);
 
-                // Scroll to top
-                window.scrollTo({ top: 0, behavior: config.scrollBehavior });
+                // Top, or a restored offset on reopen -- jumped, not animated.
+                const isRestore = restoreScrollY !== null;
+                window.scrollTo({
+                    top: isRestore ? restoreScrollY : 0,
+                    behavior: isRestore ? 'auto' : config.scrollBehavior,
+                });
 
                 // Update browser history
                 if (addToHistory) {

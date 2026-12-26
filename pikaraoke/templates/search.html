@@ -252,17 +252,20 @@
 		$("#clear-search").on("click", function (e) {
 			e.preventDefault();
 			searchInput.value = "";
+			try { sessionStorage.removeItem("lastSearchTerm"); } catch (e) {}
 			searchInput.focus();
 		});
 
-		// re-populate the search field with the previous search term
+		// The term is remembered per tab, so returning to Add New by the navbar keeps
+		// it. The results are not restored -- that means re-querying YouTube.
 		const qSearchString = new URLSearchParams(window.location.search).get("search_string");
 		if (qSearchString) {
 			searchInput.value = qSearchString;
+			try { sessionStorage.setItem("lastSearchTerm", qSearchString); } catch (e) {}
 		} else {
-			// Only on a fresh page. Focusing a results page pops the mobile keyboard
-			// over the results the search just produced; Clear and tapping the box
-			// are the ways back in.
+			try { searchInput.value = sessionStorage.getItem("lastSearchTerm") || ""; } catch (e) {}
+			// Only on a page without results. Focusing a results page pops the mobile
+			// keyboard over them; Clear and tapping the box are the ways back in.
 			searchInput.focus();
 		}
 
