@@ -339,6 +339,47 @@ class TestDownloadManagerExecuteDownload:
     @patch("flask_babel._", side_effect=lambda x: x)
     @patch("subprocess.Popen")
     @patch("pikaraoke.lib.download_manager.build_ytdl_download_command")
+    def test_enqueue_follows_a_rename_to_the_new_path(
+        self,
+        mock_build_cmd,
+        mock_popen,
+        mock_gettext,
+        download_manager,
+        song_manager,
+        queue_manager,
+    ):
+        """A song_downloaded handler that renames the file is followed by id.
+
+        The enqueue re-resolves by id rather than trusting the pre-rename path,
+        so the renamed file is what reaches the queue -- and it does so without
+        reading enable_autorename_downloads back, which a mid-download toggle
+        could leave disagreeing with whether a rename happened.
+        """
+        mock_build_cmd.return_value = ["yt-dlp", "url"]
+        mock_process = MagicMock()
+        mock_process.stdout.readline.side_effect = [
+            f"{PATH_PREFIX}/songs/raw---dQw4w9WgXcQ.mp4",
+            "",
+        ]
+        mock_process.poll.return_value = 0
+        mock_popen.return_value = mock_process
+        song_manager.songs.is_valid_song.return_value = True
+
+        # The handler renames raw---id.mp4 to the iTunes name, keeping the id.
+        renamed = "/songs/Artist - Song---dQw4w9WgXcQ.mp4"
+
+        def rename_on_download(path, video_id):
+            song_manager.songs.find_by_id.return_value = renamed
+
+        download_manager._events.on("song_downloaded", rename_on_download)
+
+        download_manager._execute_download(make_request(enqueue=True, user="TestUser"))
+
+        queue_manager.enqueue.assert_called_once_with(renamed, "TestUser", log_action=False)
+
+    @patch("flask_babel._", side_effect=lambda x: x)
+    @patch("subprocess.Popen")
+    @patch("pikaraoke.lib.download_manager.build_ytdl_download_command")
     def test_execute_download_enqueue_without_path(
         self, mock_build_cmd, mock_popen, mock_gettext, download_manager, song_manager, events
     ):

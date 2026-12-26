@@ -299,6 +299,7 @@ def test_preference_manager_defaults_exist():
         "metadata_provider",
         "itunes_search_country",
         "suggestion_name_order",
+        "enable_autorename_downloads",
         "backup_path",
         "backup_on_startup",
         "keep_backups",

@@ -539,6 +539,10 @@ class TestRegisterDownloadedSong:
         from unittest.mock import MagicMock
 
         k = MagicMock()
+        # Auto-rename off (or no confident match): the announced path is the one
+        # that was downloaded. The renamed-path case is covered in
+        # test_autorename_downloads.py.
+        k._autorename_download.side_effect = lambda path: path
 
         self._call(k)
 

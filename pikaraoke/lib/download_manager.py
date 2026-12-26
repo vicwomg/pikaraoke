@@ -564,6 +564,14 @@ class DownloadManager:
                 )
 
             if enqueue:
+                if song_path and video_id:
+                    # Auto-rename may have moved the file during the handler above;
+                    # the id suffix survives, so re-resolve by it (a no-op if not).
+                    # Unconditional: a mid-download pref flip must not strand this.
+                    song_path = (
+                        self._song_manager.songs.find_by_id(self._download_path, video_id)
+                        or song_path
+                    )
                 if song_path:
                     self._queue_manager.enqueue(song_path, user, log_action=False)
                 else:

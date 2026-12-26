@@ -30,9 +30,15 @@ from pikaraoke.lib.get_platform import (
     get_platform,
     is_raspberry_pi,
 )
-from pikaraoke.lib.karaoke_database import KaraokeDatabase
+from pikaraoke.lib.karaoke_database import KaraokeDatabase, MetadataStatus
 from pikaraoke.lib.keep_awake import KeepAwake
 from pikaraoke.lib.library_scanner import LibraryScanner, ScanResult
+from pikaraoke.lib.metadata_parser import youtube_id_suffix
+from pikaraoke.lib.metadata_providers import (
+    confident_match,
+    get_provider,
+    suggest_metadata,
+)
 from pikaraoke.lib.network import get_ip
 from pikaraoke.lib.play_history_manager import PlayHistoryManager
 from pikaraoke.lib.playback_controller import PlaybackController
@@ -756,6 +762,26 @@ class Karaoke:
             self.events.emit("queue_update")
         return new_path
 
+    def apply_suggested_rename(self, song_path: str, match: dict, status: str, country: str) -> str:
+        """Rename a song to an iTunes match and record how it was settled.
+
+        Re-appends the YouTube id, which dedup and the play log's identity key
+        on and which the renamed filename cannot otherwise recover, then renames
+        and records the match's year, genre, score and storefront.
+        """
+        new_name = match["display"] + youtube_id_suffix(song_path)
+        new_path = self.rename_song(song_path, new_name)
+        year = match.get("year")
+        self.db.record_confirmed_match(
+            new_path,
+            status=status,
+            year=int(year) if year else None,
+            genre=match.get("genre") or None,
+            score=match["score"],
+            country=country,
+        )
+        return new_path
+
     def rename_singer(self, old_name: str, new_name: str) -> str:
         """Move a singer's name across the queue, the screen, history and their row.
 
@@ -1073,15 +1099,46 @@ class Karaoke:
         """Add a finished download to the library, then announce it to browsers.
 
         Registration happens first so the queue link the search page swaps in on
-        this event resolves against a song the library already knows about.
+        this event resolves against a song the library already knows about. The
+        auto-rename runs before the announce so the link carries the final name.
         """
         self.song_manager.register_song(song_path)
+        song_path = self._autorename_download(song_path)
         if self.socketio:
             self.socketio.emit(
                 "song_downloaded",
                 {"youtube_id": youtube_id, "path": song_path},
                 namespace="/",
             )
+
+    def _autorename_download(self, song_path: str) -> str:
+        """Rename a just-downloaded song to a confident iTunes match, if enabled.
+
+        New downloads only, never a sweep of an already-organised library.
+        Returns the new path when it renames, else the path unchanged. The
+        lookup runs here, before the enqueue, so the queue entry lands at the
+        final name rather than racing the rename.
+        """
+        if not self.preferences.get_or_default("enable_autorename_downloads"):
+            return song_path
+        raw_name = self.song_manager.filename_from_path(song_path, tidy=False)
+        country = self.preferences.get("itunes_search_country", "US")
+        provider = get_provider(self.preferences, country)
+        artist_first = self.preferences.get_or_default("suggestion_name_order") == "artist_title"
+        suggestions = suggest_metadata(raw_name, provider=provider, artist_first=artist_first)
+        match = confident_match(raw_name, suggestions)
+        if match is None:
+            return song_path
+        proposal = match["display"]
+        try:
+            new_path = self.apply_suggested_rename(
+                song_path, match, MetadataStatus.AUTOMATIC, country
+            )
+        except (FileExistsError, OSError, SongInUseError) as e:
+            logging.warning("Could not auto-rename %s to '%s': %s", song_path, proposal, e)
+            return song_path
+        logging.info("Auto-renamed download to '%s' on a confident iTunes match", proposal)
+        return new_path
 
     def run(self) -> None:
         """Main run loop - processes queue and plays songs.

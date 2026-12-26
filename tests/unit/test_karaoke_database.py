@@ -5,7 +5,7 @@ import sqlite3
 
 import pytest
 
-from pikaraoke.lib.karaoke_database import KaraokeDatabase
+from pikaraoke.lib.karaoke_database import KaraokeDatabase, MetadataStatus
 
 # The songs table exactly as shipped by 1.20.0, before play history existed.
 _SCHEMA_1_20_0 = """
@@ -750,3 +750,34 @@ class TestGetPathsByYoutubeIds:
     def test_ignores_songs_without_a_youtube_id(self, db):
         db.insert_songs([{"file_path": "/songs/Local.zip", "youtube_id": None, "format": "zip"}])
         assert db.get_paths_by_youtube_ids(["aaaaaaaaaaa"]) == {}
+
+
+class TestRecordConfirmedMatch:
+    def test_writes_durable_and_suggested_columns(self, db):
+        db.insert_songs([{"file_path": "/songs/x.mp4", "youtube_id": None, "format": "mp4"}])
+        db.record_confirmed_match(
+            "/songs/x.mp4",
+            status=MetadataStatus.AUTOMATIC,
+            year=2008,
+            genre="Pop",
+            score=95,
+            country="US",
+        )
+        row = db.query(
+            "SELECT metadata_status, year, genre, suggested_year, suggested_genre, "
+            "suggested_score, metadata_country FROM songs WHERE file_path = ?",
+            ("/songs/x.mp4",),
+        )
+        assert tuple(row[0]) == ("automatic", 2008, "Pop", 2008, "Pop", 95, "US")
+
+    def test_absent_path_is_a_no_op(self, db):
+        # No row to update, no error.
+        db.record_confirmed_match(
+            "/songs/missing.mp4",
+            status=MetadataStatus.AUTOMATIC,
+            year=None,
+            genre=None,
+            score=95,
+            country="US",
+        )
+        assert db.get_song_count() == 0
