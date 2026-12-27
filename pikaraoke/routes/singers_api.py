@@ -7,6 +7,7 @@ from flask import jsonify, request
 from flask_smorest import Blueprint
 from marshmallow import Schema, ValidationError, fields, post_load, validate
 
+from pikaraoke.constants import LANGUAGES
 from pikaraoke.lib.auth import log_in_singer, password_rejection, public
 from pikaraoke.lib.current_app import (
     clear_singer_session,
@@ -150,6 +151,42 @@ def rename_singer(form):
     return jsonify({"success": True, "name": form["new_name"], "action": outcome})
 
 
+class LanguageForm(Schema):
+    name = fields.String(
+        required=True, metadata={"description": "The singer whose language to set"}
+    )
+    language = fields.String(
+        load_default="", metadata={"description": "A LANGUAGES code, or empty to follow the host"}
+    )
+
+    @post_load
+    def clean(self, data, **kwargs):
+        data["name"] = _clean_singer_name(data["name"], "name")
+        return data
+
+
+@singers_api_bp.route("/api/singer/language", methods=["POST"])
+@public
+@singers_api_bp.arguments(LanguageForm, location="form")
+def set_language(form):
+    """Save the named singer's interface language; open to the room, as a favourite is."""
+    name, language = form["name"], form["language"]
+    if language and language not in LANGUAGES:
+        # MSG: Error when an unknown interface-language code is submitted.
+        return jsonify({"success": False, "error": _("Unknown language")}), 400
+    k = get_karaoke_instance()
+    survivor = k.singer_manager.merged_into_name(name)
+    if survivor:
+        # MSG: Error when setting a language under a name the host merged into another. %(name)s is the surviving name.
+        error = _("This name was merged into %(name)s. Set your name to continue.", name=survivor)
+        return jsonify({"success": False, "error": error})
+    barrier = singer_lock_barrier(k, name)
+    if barrier:
+        return _lock_refusal(barrier)
+    k.singer_manager.set_language(name, language)
+    return jsonify({"success": True, "language": language})
+
+
 # ----------------------------------------------------------------------
 # The name lock: a singer claims, proves and manages their own password
 # ----------------------------------------------------------------------
@@ -242,8 +279,9 @@ def logout_singer():
 @singers_api_bp.route("/api/singer/status")
 @public
 def singer_status():
-    """Report a name's lock state for the identity dialog: is it protected, is this
-    device logged in to it, and is a password required to use any name."""
+    """Report a name's state for the identity dialog: is it protected, is this
+    device logged in to it, is a password required to use any name, and the
+    singer's saved interface language so the picker opens on their current choice."""
     k = get_karaoke_instance()
     name = normalize_name(request.args.get("name") or current_singer_name() or "")
     return jsonify(
@@ -252,6 +290,7 @@ def singer_status():
             "protected": bool(name) and k.singer_manager.is_protected(name),
             "authenticated": bool(name) and _authed_as(name),
             "required": bool(getattr(k, "require_singer_password", False)),
+            "language": (k.singer_manager.get_language(name) or "") if name else "",
         }
     )
 

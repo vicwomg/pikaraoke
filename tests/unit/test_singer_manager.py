@@ -642,3 +642,54 @@ class TestNameLock:
         assert roster["Dave"]["protected"] is True
         assert roster["Eve"]["protected"] is False
         assert "secret_hash" not in roster["Dave"]
+
+
+class TestLanguage:
+    def test_an_unknown_name_has_no_language(self, singers):
+        assert singers.get_language("Ghost") is None
+
+    def test_a_name_with_no_choice_has_no_language(self, singers):
+        singers.get_or_create("Dave")
+        assert singers.get_language("Dave") is None
+
+    def test_setting_a_language_creates_the_row_and_reads_back(self, db, singers):
+        singers.set_language("Dave", "fr_FR")
+        assert singers.get_language("Dave") == "fr_FR"
+        # The singer row was created by the save, as a star would create it.
+        assert singers.find("Dave") is not None
+
+    def test_the_language_is_case_insensitive_to_the_name(self, singers):
+        singers.set_language("Dave", "de_DE")
+        assert singers.get_language("dave") == "de_DE"
+
+    def test_a_later_choice_overwrites_the_earlier_one(self, singers):
+        singers.set_language("Dave", "fr_FR")
+        singers.set_language("Dave", "ja_JP")
+        assert singers.get_language("Dave") == "ja_JP"
+
+    def test_an_empty_value_clears_the_choice(self, singers):
+        singers.set_language("Dave", "fr_FR")
+        singers.set_language("Dave", "")
+        assert singers.get_language("Dave") is None
+
+    def test_clearing_an_unset_language_is_a_no_op(self, singers):
+        singers.get_or_create("Dave")
+        singers.set_language("Dave", "")
+        assert singers.get_language("Dave") is None
+
+    def test_the_language_follows_a_rename(self, singers):
+        singers.set_language("Dvae", "ko_KR")
+        singers.rename("Dvae", "Dave")
+        assert singers.get_language("Dave") == "ko_KR"
+
+    def test_a_merge_carries_the_losers_language_when_the_survivor_has_none(self, singers):
+        singers.set_language("Dvae", "it_IT")
+        singers.get_or_create("Dave")
+        singers.merge("Dvae", "Dave")
+        assert singers.get_language("Dave") == "it_IT"
+
+    def test_a_merge_keeps_the_survivors_own_language(self, singers):
+        singers.set_language("Dvae", "it_IT")
+        singers.set_language("Dave", "fr_FR")
+        singers.merge("Dvae", "Dave")
+        assert singers.get_language("Dave") == "fr_FR"

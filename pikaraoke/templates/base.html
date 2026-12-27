@@ -35,9 +35,12 @@
       loginUrl: "{% if not blank_page %}{{ url_for('singers_api.login_singer') }}{% endif %}",
       logoutUrl: "{% if not blank_page %}{{ url_for('singers_api.logout_singer') }}{% endif %}",
       statusUrl: "{% if not blank_page %}{{ url_for('singers_api.singer_status') }}{% endif %}",
+      languageUrl: "{% if not blank_page %}{{ url_for('singers_api.set_language') }}{% endif %}",
       singerNameMaxLength: {{ singer_name_max_length }},
       // Lowercased names that take the system robot, not a monogram.
-      systemSingers: {{ (system_singers or []) | tojson }}
+      systemSingers: {{ (system_singers or []) | tojson }},
+      // The languages the profile picker offers, { code: name }.
+      languages: {{ (languages or {}) | tojson }}
     };
     // Translations for JS (static JS cannot use Jinja2 directly).
     // Gettext output is Markup, so Jinja never autoescapes it. Inside a <script> a
@@ -58,6 +61,10 @@
       identityRenamed: {{ _('You are now {name}') | tojson }},
       // {# MSG: Quiet button in the profile dialog that clears the name on this device. #}
       identityLogout: {{ _('Log out') | tojson }},
+      // {# MSG: Label on the interface-language picker in the profile dialog. #}
+      languageLabel: {{ _('Language') | tojson }},
+      // {# MSG: The picker's first option, keeping the interface in the host's chosen language. #}
+      languageHostDefault: {{ _('Host default') | tojson }},
       // {# MSG: Label on the name field in the identity dialog. #}
       usernameLabel: {{ _('Name') | tojson }},
       // {# MSG: Hint under the name field noting the name is public. #}
@@ -1058,6 +1065,15 @@
             </div>
             <p class="help is-hidden" id="text-prompt-password-help"></p>
             <p class="help is-danger is-hidden" id="text-prompt-password-error"></p>
+          </div>
+          {# Shown only by the identity dialog in profile mode. #}
+          <div class="field is-hidden" id="text-prompt-language-field">
+            <label class="label" id="text-prompt-language-label" for="text-prompt-language"></label>
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select id="text-prompt-language"></select>
+              </div>
+            </div>
           </div>
           {# Legend for the red asterisk on required labels; shown only by the identity dialog. #}
           <p class="help is-hidden" id="text-prompt-required-note"><span class="has-text-danger">*</span> {% trans %}Required{% endtrans %}</p>

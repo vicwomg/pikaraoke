@@ -26,7 +26,12 @@ from pikaraoke.lib.admin_auth import AdminAuth
 from pikaraoke.lib.args import parse_pikaraoke_args
 from pikaraoke.lib.auth import document_auth, install_auth_gate
 from pikaraoke.lib.browser import Browser
-from pikaraoke.lib.current_app import favourite_paths, get_karaoke_instance, is_admin
+from pikaraoke.lib.current_app import (
+    current_singer_name,
+    favourite_paths,
+    get_karaoke_instance,
+    is_admin,
+)
 from pikaraoke.lib.ffmpeg import is_ffmpeg_installed
 from pikaraoke.lib.file_resolver import delete_tmp_dir
 from pikaraoke.lib.get_platform import get_platform, has_js_runtime, is_windows
@@ -126,43 +131,51 @@ document_auth(app, api)
 
 
 def get_locale() -> str | None:
-    """Select the language to display based on user preference or Accept-Language header.
+    """Select the language to display for this request.
 
-    Returns:
-        Language code string (e.g., 'en', 'fr') or None.
+    A singer's saved language outranks the host default and travels with their
+    name across devices through the identity cookie; the splash is the room's own
+    screen, so it ignores every per-singer or per-device choice.
     """
-    # Check config.ini lang settings (if karaoke instance is initialized)
+    if request.blueprint != "splash":
+        try:
+            name = current_singer_name()
+            if name:
+                singer_lang = get_karaoke_instance().singer_manager.get_language(name)
+                if singer_lang in LANGUAGES:
+                    return singer_lang
+        except (RuntimeError, AttributeError):
+            # Karaoke instance not ready, or no request context yet.
+            pass
+
+        # A device-local override, for a device with no name of its own.
+        if request.args.get("lang"):
+            session["lang"] = request.args.get("lang")
+        if session.get("lang") in LANGUAGES:
+            return session["lang"]
+
     try:
-        k = get_karaoke_instance()
-        preferred_lang = k.preferences.get("preferred_language")
-        if preferred_lang and preferred_lang in LANGUAGES.keys():
+        preferred_lang = get_karaoke_instance().preferences.get("preferred_language")
+        if preferred_lang and preferred_lang in LANGUAGES:
             return preferred_lang
     except (RuntimeError, AttributeError):
-        # App context not available or karaoke instance not initialized yet
         pass
 
-    # Check URL arguments
-    if request.args.get("lang"):
-        session["lang"] = request.args.get("lang")
-        locale = session.get("lang", "en")
-    # Use browser header
-    else:
-        locale = request.accept_languages.best_match(LANGUAGES.keys())
-
-    # An unknown code (a stale session cookie, a hand-edited ?lang=) makes Babel raise
-    # UnknownLocaleError on every render, so never hand one back.
+    locale = request.accept_languages.best_match(LANGUAGES.keys())
     return locale if locale in LANGUAGES else None
 
 
 @app.context_processor
 def inject_path_config() -> dict[str, object]:
-    """Expose path-prefix settings and the singer-name cap to templates."""
+    """Expose path-prefix settings, the singer-name cap and the language list to templates."""
     return {
         "base_path": app.config["PIKARAOKE_BASE_PATH"],
         "socketio_path": app.config["PIKARAOKE_SOCKETIO_PATH"],
         "cookie_path": app.config["SESSION_COOKIE_PATH"],
         "singer_name_max_length": SINGER_NAME_MAX_LENGTH,
         "system_singers": sorted(PLACEHOLDER_SINGERS),
+        # The identity dialog builds its language picker client-side.
+        "languages": LANGUAGES,
     }
 
 

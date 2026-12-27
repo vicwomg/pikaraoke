@@ -41,6 +41,7 @@ _BASE_TEMPLATE_ENDPOINTS = [
     ("/api/singer/login", "singers_api.login_singer"),
     ("/api/singer/logout", "singers_api.logout_singer"),
     ("/api/singer/status", "singers_api.singer_status"),
+    ("/api/singer/language", "singers_api.set_language"),
 ]
 
 
