@@ -409,6 +409,23 @@ class TestNameLockRoutes:
         resp = client.post("/api/singer/password", data={"name": "Dave", "password": "new"})
         assert resp.status_code == 403
 
+    def test_the_admin_is_not_exempt_from_a_name_lock(self, env):
+        # A name lock answers to its singer, not the host: an admin not logged in
+        # as the name is refused exactly as any other device is.
+        from tests.conftest import StubAdminAuth
+
+        client, sm, _ = env
+        client.application.config["ADMIN_AUTH"] = StubAdminAuth(admin=True)
+        sm.set_password("Dave", "hunter2")
+        client.set_cookie("user", "Dave")
+        resp = client.post(
+            "/api/singer/favourite",
+            data={"song": "/s/a.mp4", "starred": "true", "song_added_by": "Dave"},
+        )
+        body = resp.get_json()
+        assert body["success"] is False
+        assert body["auth_required"] is True
+
     def test_status_reports_protection_and_enforcement(self, env):
         client, sm, k = env
         sm.set_password("Dave", "hunter2")
