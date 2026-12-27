@@ -1029,8 +1029,12 @@
 					<button id="sync-library-btn" class="button is-primary is-flex-shrink-0 ml-4"><span class="icon"><i class="ph ph-arrows-clockwise"></i></span><span>{% trans %}Sync Now{% endtrans %}</span></button>
 				</div>
 				<div class="panel-block px-5 py-3 is-justify-content-space-between">
-					{# MSG: Help text beside the Back up now button. #}
-					<span>{% trans %}Saves the metadata, singers and play history the song files cannot rebuild.{% endtrans %}</span>
+					<span>
+						{# MSG: Title beside the Back up now button. #}
+						{% trans %}Backup{% endtrans %}
+						{# MSG: Help text explaining what a backup saves. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Saves the metadata, singers and play history the song files cannot rebuild.{% endtrans %}</span>
+					</span>
 					{# MSG: Button that writes a database backup. #}
 					<button id="backup-now-btn" class="button is-primary is-flex-shrink-0 ml-4"><span class="icon"><i class="ph ph-floppy-disk"></i></span><span>{% trans %}Back up now{% endtrans %}</span></button>
 				</div>
@@ -1109,22 +1113,12 @@
 					<input id="pref-keep-awake" type="checkbox" class="user-preference-checkbox switch ml-4 mr-0" data-pref="keep_awake" {% if keep_awake == True %}checked{% endif %}>
 				</label>
 				{% endif %}
-				{# The lines inside a multi-line trans block are part of its message id:
-				   re-indenting them detaches the label from its translations. #}
 				<div class="panel-block px-5 py-3 is-justify-content-space-between">
 					<span>
 						{# MSG: Label for the YT-DLP update on the updates section #}
 						{% trans %}YT-DLP update{% endtrans %}
-						{# MSG: Text explaining why you might want to update yt-dlp. #}
-						<span class="is-block is-size-7 has-text-grey-light">{% trans %}
-						If downloads or searches stopped working, updating yt-dlp will probably fix it.<br/>
-						The current installed version is: "{{ youtubedl_version }}".
-					{% endtrans %}</span>
-						{# MSG: Help text which explains why updating yt-dlp can fail. The log is a file on the machine running Pikaraoke. #}
-						<span class="is-block is-size-7 has-text-warning">{% trans -%}
-							* This update link above may fail if you don't have proper file permissions.
-							Check the pikaraoke log for errors.
-						{%- endtrans %}</span>
+						{# MSG: Help text beside the yt-dlp update button. #}
+						<span class="is-block is-size-7 has-text-grey-light">{% trans %}Updates yt-dlp to the latest version, which may fix broken downloads and searches.{% endtrans %}</span>
 					</span>
 					{# MSG: Text for the link which will try and update yt-dlp on the machine running Pikaraoke. #}
 					<a id="update-ytdl-link" class="button is-primary is-flex-shrink-0 ml-4" href="{{ url_for('admin.update_ytdl') }}">{% trans %}Update yt-dlp{% endtrans %}</a>

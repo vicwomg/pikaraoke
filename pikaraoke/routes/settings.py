@@ -36,7 +36,6 @@ def settings():
         is_pi=k.is_raspberry_pi,
         is_linux=is_linux(),
         is_container=is_running_in_docker(),
-        youtubedl_version=k.youtubedl_version,
         volume=int(k.volume * 100),
         bg_music_volume=int(k.bg_music_volume * 100),
         disable_bg_music=k.disable_bg_music,
