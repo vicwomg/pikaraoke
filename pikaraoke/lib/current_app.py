@@ -64,14 +64,15 @@ def authorized_singer_name() -> str | None:
     """This device's singer name, but only when it may touch that singer's saved data.
 
     An unprotected name is served on courtesy; a protected one needs this device
-    logged in as it, or the caller to be the admin. None otherwise, so a read
-    yields no stars and a write is refused.
+    logged in as it. None otherwise, so a read yields no stars and a write is
+    refused. Admin status is no substitute: a name lock answers to its singer, not
+    to the host.
     """
     name = current_singer_name()
     if name is None:
         return None
     singers = get_karaoke_instance().singer_manager
-    if not singers.is_protected(name) or is_admin():
+    if not singers.is_protected(name):
         return name
     singer = singers.find(name)
     return name if singer and current_singer_id() == singer["id"] else None
@@ -82,17 +83,17 @@ def singer_lock_barrier(k, name: str) -> str | None:
 
     "locked": the name is protected and this device is not logged in as it.
     "unprotected": the require-a-password policy is on and the name has no lock yet.
-    The admin always passes. Takes the Karaoke instance the caller already holds,
-    so it honours a route's own lookup rather than reaching for the global.
+    Admin status grants no exemption: host powers and a singer's name lock are
+    separate concerns, so the admin acts under a name only by logging in as that
+    singer. Takes the Karaoke instance the caller already holds, so it honours a
+    route's own lookup rather than reaching for the global.
     """
     singers = k.singer_manager
     if singers.is_protected(name):
-        if is_admin():
-            return None
         singer = singers.find(name)
         return None if singer and _session_singer_id(singers) == singer["id"] else "locked"
     if getattr(k, "require_singer_password", False):
-        return None if is_admin() else "unprotected"
+        return "unprotected"
     return None
 
 

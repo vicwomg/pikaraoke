@@ -282,6 +282,22 @@ class TestEnqueueNameLock:
         )
         assert resp.get_json()["auth_required"] is True
 
+    @patch("pikaraoke.routes.queue_api.get_karaoke_instance")
+    def test_enforcement_applies_to_the_admin_too(self, mock_get_instance, app, client, queue_env):
+        # Being the host is no exemption: the admin follows the singer-name rules
+        # like everyone else, so enforcement still asks them to set a password.
+        from tests.conftest import StubAdminAuth
+
+        app.config["ADMIN_AUTH"] = StubAdminAuth(admin=True)
+        song_path = "/songs/a---dQw4w9WgXcQ.mp4"
+        _qm, mock_karaoke, _qu, _np = queue_env
+        self._in_library(mock_karaoke, song_path)
+        mock_karaoke.require_singer_password = True
+        mock_get_instance.return_value = mock_karaoke
+
+        resp = client.post("/api/enqueue", data={"song_to_add": song_path, "song_added_by": "Host"})
+        assert resp.get_json()["auth_required"] is True
+
 
 class TestQueueApiContract:
     """Tests that verify the queue API returns expected data structure.
