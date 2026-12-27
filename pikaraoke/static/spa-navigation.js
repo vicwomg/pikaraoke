@@ -94,6 +94,10 @@
         const $pwField = $('#text-prompt-password-field');
         const $pw = $('#text-prompt-password');
         const $pwError = $('#text-prompt-password-error');
+        // The language picker is the identity dialog's profile-mode field.
+        const language = opts.language || null;
+        const $langField = $('#text-prompt-language-field');
+        const $lang = $('#text-prompt-language');
 
         // A label plus, when the field is required, a red asterisk the modal's
         // footnote legend explains. Rebuilt each open so no star leaks between callers.
@@ -126,6 +130,19 @@
             $('#text-prompt-password-help').text(pw.help || '').toggleClass('is-hidden', !pw.help);
             $pw.attr('placeholder', pw.placeholder || '').attr('autocomplete', pw.autocomplete || 'off');
         }
+        $langField.toggleClass('is-hidden', !language);
+        if (language) {
+            setLabel('#text-prompt-language-label', language.label || '', false);
+            // Rebuilt each open: a blank "host default" option, then one per language.
+            $lang.empty();
+            $('<option>').val('').text(language.hostDefaultLabel || '').appendTo($lang);
+            const options = language.options || {};
+            Object.keys(options).forEach(function (code) {
+                $('<option>').val(code).text(options[code]).appendTo($lang);
+            });
+            $lang.val(language.value || '');
+        }
+
         // The asterisk legend shows whenever a field on screen is starred.
         $('#text-prompt-required-note').toggleClass('is-hidden', !(opts.required || (pw && pw.required)));
         // A left-pushed quiet action (e.g. log out), shown only when the caller
@@ -143,6 +160,7 @@
         function teardown() {
             $modal.removeClass('is-active');
             $pwField.addClass('is-hidden');
+            $langField.addClass('is-hidden');
             $('#text-prompt-required-note').addClass('is-hidden');
             $pw.val('').attr('type', 'password');
             $ok.off('.prompt');
@@ -156,6 +174,11 @@
             if (!$input.val().trim()) { return true; }
             return !!(pw && pw.required && !$pw.val());
         }
+        // Fold the chosen language into whatever object the prompt resolves.
+        function withLanguage(result) {
+            if (language && result && typeof result === 'object') { result.language = $lang.val(); }
+            return result;
+        }
         function accept() {
             if (okDisabled()) {
                 return; // Save stays inert on a blank name or a missing required password.
@@ -167,17 +190,18 @@
                 return;
             }
             const values = { value: value, password: $pw.val() };
+            const chosen = withLanguage(values);
             $pwError.addClass('is-hidden').text('');
             if (!pw.onSubmit) {
                 teardown();
-                d.resolve(values);
+                d.resolve(chosen);
                 return;
             }
             // Async: the dialog stays open and shows the reason if the submit fails
             // (a wrong password, a taken name), so the singer can try again.
             $ok.prop('disabled', true);
             pw.onSubmit(values)
-                .done(function (result) { teardown(); d.resolve(result || values); })
+                .done(function (result) { teardown(); d.resolve(withLanguage(result || chosen)); })
                 .fail(function (message) {
                     $pwError.text(message || window.translations.errorLabel).removeClass('is-hidden');
                     $ok.prop('disabled', okDisabled());
@@ -345,13 +369,24 @@
                 autocomplete: mustLogin ? 'current-password' : 'new-password',
                 onSubmit: submitIdentity
             };
+            // Profile-mode only: a newcomer at the gate has no name to key a language on.
+            const languageWas = status.language || '';
+            const language = opts.showLanguage ? {
+                label: t.languageLabel,
+                hostDefaultLabel: t.languageHostDefault,
+                options: (window.pikaraokeConfig && window.pikaraokeConfig.languages) || {},
+                value: languageWas
+            } : null;
             // The name is always required; its asterisk and the password's share one legend.
             // selectValue false: multi-field dialog, so no name preselect.
-            window.promptForText(Object.assign({}, opts, { password: pw, required: true, selectValue: false }))
+            window.promptForText(Object.assign({}, opts, { password: pw, language: language, required: true, selectValue: false }))
                 .done(function (res) {
-                    d.resolve(typeof res === 'string'
+                    const out = typeof res === 'string'
                         ? { name: res, action: 'plain', authed: false }
-                        : res);
+                        : res;
+                    // The prior choice, so the caller reloads only on a real change.
+                    if (opts.showLanguage) { out.languageWas = languageWas; }
+                    d.resolve(out);
                 })
                 .fail(function (reason) { d.reject(reason); });
         });
@@ -450,8 +485,17 @@
                 // only when there is a name to clear.
                 secondaryLabel: joining ? null : t.identityLogout,
                 secondaryIcon: joining ? null : 'ph-sign-out',
+                // Language is a Profile field: offered once the device has a name to key it on.
+                showLanguage: !joining,
                 value: currentName
             }).done(function (res) {
+                // A saved-language change needs a full reload: Babel renders server-side.
+                const langChanged = ('language' in res) && (res.language || '') !== (res.languageWas || '');
+                // Saved against the settled name, so a rename lands it on the surviving row.
+                function applyLanguage(name) {
+                    $.post(window.pikaraokeConfig.languageUrl, { name: name, language: res.language || '' })
+                        .always(function () { window.location.reload(); });
+                }
                 if (res.action === 'login' || res.action === 'claim' || res.action === 'change') {
                     // The device is now logged in to the name; a cookie write, no move.
                     const changed = window.setIdentity(res.name);
@@ -459,12 +503,16 @@
                         : res.action === 'change' ? t.passwordChanged
                         : t.loggedIn.replace('{name}', res.name);
                     window.showNotification(msg, 'is-success');
+                    if (langChanged) { applyLanguage(res.name); return; }
                     if (changed && window.spaNavigation) { window.spaNavigation.rerender(); }
                 } else if (joining) {
                     // Naming an anonymous device: a plain cookie write, no move.
                     if (window.setIdentity(res.name) && window.spaNavigation) {
                         window.spaNavigation.rerender();
                     }
+                } else if (langChanged) {
+                    // Rename first, so the language saves onto the name that survives.
+                    changeIdentity(currentName, res.name, applyLanguage);
                 } else {
                     changeIdentity(currentName, res.name);
                 }
@@ -503,8 +551,10 @@
      * another singer is refused -- that collapse is the KJ's to make.
      * @param {string} oldName - The name currently in the cookie
      * @param {string} newName - The name the singer typed
+     * @param {function} [onSettled] - Called with the settled name on success in place
+     *   of re-rendering, so a caller that will reload (a language change) runs after the move.
      */
-    function changeIdentity(oldName, newName) {
+    function changeIdentity(oldName, newName, onSettled) {
         const t = window.translations;
         $.ajax({
             url: window.pikaraokeConfig.renameUrl,
@@ -517,6 +567,10 @@
             const changed = window.setIdentity(resp.name);
             if (resp.action === 'renamed') {
                 window.showNotification(t.identityRenamed.replace('{name}', resp.name), 'is-success');
+            }
+            if (onSettled) {
+                onSettled(resp.name);
+                return;
             }
             if (changed && window.spaNavigation) {
                 window.spaNavigation.rerender();

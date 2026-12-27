@@ -305,6 +305,36 @@ class SingerManager:
             )
 
     # ------------------------------------------------------------------
+    # Preferences: the interface language, kept against the name
+    # ------------------------------------------------------------------
+
+    def get_language(self, name: str) -> str | None:
+        """This singer's saved interface language, or None when they follow the host."""
+        singer = self.find(name)
+        if singer is None:
+            return None
+        rows = self.db.query(
+            "SELECT value FROM singer_preferences WHERE singer_id = ? AND key = 'language'",
+            (singer["id"],),
+        )
+        return rows[0]["value"] if rows else None
+
+    def set_language(self, name: str, language: str) -> None:
+        """Save this singer's interface language; an empty value clears it to the host default."""
+        singer_id = self.get_or_create(name, refresh_casing=False)
+        if language:
+            self.db.execute(
+                "INSERT OR REPLACE INTO singer_preferences (singer_id, key, value) "
+                "VALUES (?, 'language', ?)",
+                (singer_id, language),
+            )
+        else:
+            self.db.execute(
+                "DELETE FROM singer_preferences WHERE singer_id = ? AND key = 'language'",
+                (singer_id,),
+            )
+
+    # ------------------------------------------------------------------
     # The name lock: an optional password that claims a username
     # ------------------------------------------------------------------
 

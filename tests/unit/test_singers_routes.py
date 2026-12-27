@@ -106,6 +106,45 @@ class TestSetFavourite:
         karaoke.singer_manager.add_favourite.assert_not_called()
 
 
+class TestSetLanguage:
+    def test_saving_a_language_calls_the_manager(self, client, karaoke):
+        resp = client.post("/api/singer/language", data={"name": "Alice", "language": "fr_FR"})
+        assert resp.status_code == 200
+        assert resp.get_json() == {"success": True, "language": "fr_FR"}
+        karaoke.singer_manager.set_language.assert_called_once_with("Alice", "fr_FR")
+
+    def test_an_empty_language_clears_the_choice(self, client, karaoke):
+        resp = client.post("/api/singer/language", data={"name": "Alice", "language": ""})
+        assert resp.status_code == 200
+        karaoke.singer_manager.set_language.assert_called_once_with("Alice", "")
+
+    def test_a_missing_language_defaults_to_clearing(self, client, karaoke):
+        client.post("/api/singer/language", data={"name": "Alice"})
+        karaoke.singer_manager.set_language.assert_called_once_with("Alice", "")
+
+    def test_an_unknown_language_is_refused(self, client, karaoke):
+        resp = client.post("/api/singer/language", data={"name": "Alice", "language": "xx_XX"})
+        assert resp.status_code == 400
+        karaoke.singer_manager.set_language.assert_not_called()
+
+    def test_the_name_is_normalised_before_the_manager_sees_it(self, client, karaoke):
+        client.post("/api/singer/language", data={"name": "  Jo   B  ", "language": "de_DE"})
+        karaoke.singer_manager.set_language.assert_called_once_with("Jo B", "de_DE")
+
+    def test_a_blank_name_is_refused(self, client, karaoke):
+        resp = client.post("/api/singer/language", data={"name": "   ", "language": "de_DE"})
+        assert resp.status_code == 422
+        karaoke.singer_manager.set_language.assert_not_called()
+
+    def test_a_merged_name_is_turned_away(self, client, karaoke):
+        karaoke.singer_manager.merged_into_name.return_value = "Dave"
+        resp = client.post("/api/singer/language", data={"name": "Dvae", "language": "de_DE"})
+        body = resp.get_json()
+        assert body["success"] is False
+        assert "Dave" in body["error"]
+        karaoke.singer_manager.set_language.assert_not_called()
+
+
 class TestMergeSingers:
     def _post(self, client, loser, survivor):
         return client.post("/api/singer/merge", json={"loser": loser, "survivor": survivor})
@@ -413,3 +452,28 @@ class TestNameLockRoutes:
             data={"song": "/s/a.mp4", "starred": "true", "song_added_by": "Dave"},
         )
         assert resp.get_json()["auth_required"] is True
+
+    def test_setting_a_protected_names_language_is_refused_without_a_login(self, env):
+        # The language borrows the same lock barrier as the favourite: a stranger
+        # cannot change a protected singer's interface language.
+        client, sm, _ = env
+        sm.set_password("Dave", "hunter2")
+        resp = client.post("/api/singer/language", data={"name": "Dave", "language": "fr_FR"})
+        assert resp.get_json()["auth_required"] is True
+        assert sm.get_language("Dave") is None
+
+    def test_login_then_the_language_saves_and_status_reports_it(self, env):
+        client, sm, _ = env
+        sm.set_password("Dave", "hunter2")
+        client.post("/api/singer/login", data={"name": "Dave", "password": "hunter2"})
+        ok = client.post("/api/singer/language", data={"name": "Dave", "language": "fr_FR"})
+        assert ok.get_json()["success"] is True
+        assert sm.get_language("Dave") == "fr_FR"
+        body = client.get("/api/singer/status", query_string={"name": "Dave"}).get_json()
+        assert body["language"] == "fr_FR"
+
+    def test_status_reports_an_empty_language_when_none_is_saved(self, env):
+        client, sm, _ = env
+        sm.get_or_create("Dave")
+        body = client.get("/api/singer/status", query_string={"name": "Dave"}).get_json()
+        assert body["language"] == ""

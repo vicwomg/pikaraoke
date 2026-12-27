@@ -48,6 +48,7 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "singers_api.logout_singer",
     "singers_api.rename_singer",
     "singers_api.set_favourite",
+    "singers_api.set_language",
     "singers_api.set_password",
     "singers_api.singer_status",
     "splash.get_score_phrases",
