@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.1.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-09 10:29+0800\n"
+"POT-Creation-Date: 2026-12-27 16:40+1100\n"
 "PO-Revision-Date: 2024-08-28 10:09-0400\n"
 "Last-Translator: \n"
 "Language-Team: zh_hant_TW <LL@li.org>\n"
@@ -17,107 +17,151 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.17.0\n"
 
+#: karaoke.py:455
+msgid ""
+"The song library stopped syncing - a drive may be unmounted. Reconnect it "
+"and sync again."
+msgstr "歌曲庫已停止同步，可能有磁碟機被卸載了。請重新連接後再次同步。"
+
+#. Button on the library-unmounted alert; jumps to the Sync Now control.
+#. Button to trigger a background library scan.
+#: karaoke.py:458 templates/settings.html:1029
+msgid "Sync Now"
+msgstr "立即同步"
+
+#: karaoke.py:498
+msgid "Database restored. Syncing against your songs."
+msgstr "資料庫已還原。正在與你的歌曲同步。"
+
+#: karaoke.py:507
+msgid "Database reset. Rebuilding from your songs."
+msgstr "資料庫已重設。正在根據你的歌曲重建。"
+
 #. Message shown after the song is transposed, first is the semitones and then
 #. the song name
-#: karaoke.py:709
+#: karaoke.py:939
 #, python-format
 msgid "Transposing by %s semitones: %s"
 msgstr "升降 %s Key：%s"
 
 #. Message shown after the volume is changed, will be followed by the volume
 #. level
-#: karaoke.py:722
+#: karaoke.py:952
 #, python-format
 msgid "Volume: %s"
 msgstr "音量：%s"
 
 #. Message shown after the song is skipped, will be followed by song name
-#: karaoke.py:754 lib/playback_controller.py:310
+#: karaoke.py:984 lib/playback_controller.py:344
 #, python-format
 msgid "Skip: %s"
 msgstr "切歌：%s"
 
+#. Error when a chosen password is shorter than the minimum length.
+#: lib/auth.py:47
+#, python-format
+msgid "Password must be at least %(min)d characters"
+msgstr "密碼至少需要 %(min)d 個字元"
+
+#. Error when a chosen password is longer than the maximum length.
+#: lib/auth.py:50
+#, python-format
+msgid "Password must be %(max)d characters or fewer"
+msgstr "密碼不能超過 %(max)d 個字元"
+
 #. Message shown when someone who is not the host tries a host-only action.
-#: lib/auth.py:123
+#: lib/auth.py:179
 msgid "You don't have permission to do that"
 msgstr "你沒有權限執行這個動作"
 
-#: lib/download_manager.py:268
+#. Admin alert counting failed downloads. %(num)d is the number.
+#: lib/download_manager.py:245
+#, python-format
+msgid "%(num)d download failed"
+msgid_plural "%(num)d downloads failed"
+msgstr[0] "%(num)d 個下載失敗"
+
+#. Button on the failed-downloads alert; opens the Queue page.
+#: lib/download_manager.py:255
+msgid "View queue"
+msgstr "查看待唱清單"
+
+#: lib/download_manager.py:295
 #, python-format
 msgid "Download queued (#%d): %s"
 msgstr "已排入下載（第 %d 首）：%s"
 
 #. Message shown when download is added and will start immediately
-#: lib/download_manager.py:272
+#: lib/download_manager.py:299
 #, python-format
 msgid "Download starting: %s"
 msgstr "開始下載：%s"
 
 #. Message shown when download actually starts (after waiting in queue)
-#: lib/download_manager.py:466
+#: lib/download_manager.py:493
 #, python-format
 msgid "Downloading video: %s"
 msgstr "正在下載：%s"
 
-#: lib/download_manager.py:492
+#: lib/download_manager.py:519
 msgid "Error downloading song: "
 msgstr "下載失敗："
 
-#: lib/download_manager.py:512
+#: lib/download_manager.py:540
 #, python-format
 msgid "Downloaded and queued: %s"
 msgstr "下載完成並已點歌：%s"
 
 #. Message shown after the download is completed but not queued
-#: lib/download_manager.py:516
+#: lib/download_manager.py:544
 #, python-format
 msgid "Downloaded: %s"
 msgstr "下載完成：%s"
 
-#: lib/download_manager.py:544
+#: lib/download_manager.py:580
 msgid "Error queueing song: "
 msgstr "點歌失敗："
 
-#: lib/playback_controller.py:117
+#: lib/playback_controller.py:136
 #, python-format
 msgid "Song file not found: %s"
 msgstr "找不到歌曲檔案：%s"
 
-#: lib/playback_controller.py:146
+#: lib/playback_controller.py:166
 msgid "Stream was not playable! Skipping track"
 msgstr "這首歌無法播放，自動切到下一首"
 
 #. Message shown when the song ends abnormally
-#: lib/playback_controller.py:283
+#: lib/playback_controller.py:308
 #, python-format
 msgid "Song ended abnormally: %s"
 msgstr "歌曲播放異常結束：%s"
 
 #. Message shown after the song is resumed, will be followed by song name
-#: lib/playback_controller.py:326
+#: lib/playback_controller.py:360
 #, python-format
 msgid "Resume: %s"
 msgstr "繼續播放：%s"
 
 #. Message shown after the song is paused, will be followed by song name
-#: lib/playback_controller.py:329
+#: lib/playback_controller.py:363
 #, python-format
 msgid "Pause: %s"
 msgstr "暫停：%s"
 
-#: lib/preference_manager.py:147
+#: lib/preference_manager.py:157
 msgid "Your preferences were changed successfully"
 msgstr "設定已儲存"
 
-#: lib/preference_manager.py:150 templates/settings.html:19
+#: lib/preference_manager.py:160 templates/settings.html:19
 msgid "Something went wrong! Your preferences were not changed"
 msgstr "發生錯誤，設定沒有儲存"
 
-#: lib/preference_manager.py:167
+#: lib/preference_manager.py:177
 msgid "Your preferences were cleared successfully"
 msgstr "設定已重設"
 
-#: lib/preference_manager.py:170
+#: lib/preference_manager.py:180
 msgid "Something went wrong! Your preferences were not cleared"
 msgstr "發生錯誤，設定沒有重設"
 
@@ -147,100 +191,180 @@ msgid "Song added to the queue: %s"
 msgstr "已點歌：%s"
 
 #. Message shown after the queue is cleared
-#: lib/queue_manager.py:253
+#. Title of the dialog confirming a clear of the whole song queue.
+#. Button label confirming a clear of the whole song queue.
+#: lib/queue_manager.py:253 templates/base.html:79 templates/base.html:83
 msgid "Clear queue"
 msgstr "清空待唱清單"
 
-#: lib/stream_manager.py:144
+#: lib/stream_manager.py:166
 #, python-format
 msgid "Error resolving file: %s"
 msgstr "讀取檔案時發生錯誤：%s"
 
-#: lib/stream_manager.py:181
+#: lib/stream_manager.py:235
 msgid "Failed to prepare stream"
 msgstr "影片準備失敗"
 
+#. Button on the update alert that opens the PiKaraoke download page.
+#: lib/version_check.py:69
+msgid "Download the update"
+msgstr "下載更新"
+
+#. Admin alert announcing a newer PiKaraoke release. %(version)s is the
+#. release
+#. number.
+#: lib/version_check.py:84
+#, python-brace-format, python-format
+msgid "PiKaraoke %(version)s is available"
+msgstr "PiKaraoke %(version)s 已可用"
+
+#. Admin alert when searches fail and yt-dlp can self-update here.
+#: lib/ytdl_health.py:27
+msgid "Searches are failing. Try updating yt-dlp."
+msgstr "搜尋失敗。請嘗試更新 yt-dlp。"
+
+#. Button on the yt-dlp-broken alert; jumps to the Update yt-dlp control.
+#. Title of the dialog confirming an immediate update of yt-dlp.
+#. Text for the link which will try and update yt-dlp on the machine running
+#. Pikaraoke.
+#: lib/ytdl_health.py:29 templates/settings.html:144
+#: templates/settings.html:1124
+msgid "Update yt-dlp"
+msgstr "更新 yt-dlp"
+
+#. Admin alert when searches fail and yt-dlp cannot self-update here.
+#: lib/ytdl_health.py:34
+msgid "Searches are failing. yt-dlp cannot update itself on this platform."
+msgstr "搜尋失敗。yt-dlp 無法在此平台上自行更新。"
+
+#. Button on the yt-dlp-broken alert linking to the PiKaraoke releases.
+#: lib/ytdl_health.py:36
+msgid "How to update PiKaraoke"
+msgstr "如何更新 PiKaraoke"
+
+#: lib/ytdl_health.py:49
+msgid ""
+"Searches are failing, but yt-dlp is already up to date. This is likely a "
+"YouTube change yt-dlp has not fixed yet; try again later."
+msgstr "搜尋失敗，但 yt-dlp 已是最新版本。這很可能是 YouTube 的改動，yt-dlp 尚未修復；請稍後再試。"
+
 #. Message shown after starting the yt-dlp update.
-#: routes/admin.py:105
+#: routes/admin.py:111
 msgid "Updating yt-dlp! Should take a minute or two... "
 msgstr "正在更新 yt-dlp，大約需要一兩分鐘..."
 
 #. Message shown after quitting pikaraoke.
-#: routes/admin.py:126
+#: routes/admin.py:132
 msgid "Exiting pikaraoke now!"
 msgstr "正在關閉 PiKaraoke！"
 
 #. Message shown after shutting down the system.
-#: routes/admin.py:134
+#: routes/admin.py:140
 msgid "Shutting down system now!"
 msgstr "正在關機！"
 
 #. Message shown when the system refuses to let pikaraoke shut it down.
-#: routes/admin.py:137
+#: routes/admin.py:143
 msgid ""
 "Shutdown failed: pikaraoke does not have permission to power off this "
 "system."
 msgstr "關機失敗：PiKaraoke 沒有權限關閉這台電腦。"
 
 #. Message shown after rebooting the system.
-#: routes/admin.py:146
+#: routes/admin.py:152
 msgid "Rebooting system now!"
 msgstr "正在重新開機！"
 
 #. Message shown when the system refuses to let pikaraoke reboot it.
-#: routes/admin.py:149
+#: routes/admin.py:155
 msgid ""
 "Reboot failed: pikaraoke does not have permission to restart this system."
 msgstr "重新開機失敗：PiKaraoke 沒有權限重新啟動這台電腦。"
 
 #. Message shown after expanding the filesystem.
-#: routes/admin.py:159
+#: routes/admin.py:165
 msgid "Expanding filesystem and rebooting system now!"
 msgstr "正在擴充儲存空間並重新開機！"
 
 #. Message shown when the system refuses to let pikaraoke expand the
 #. filesystem.
-#: routes/admin.py:161
+#: routes/admin.py:167
 msgid ""
 "Expand failed: pikaraoke does not have permission to resize the filesystem."
 msgstr "擴充失敗：PiKaraoke 沒有權限調整檔案系統大小。"
 
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
 #. device.
-#: routes/admin.py:165
+#: routes/admin.py:171
 msgid "Cannot expand fs on non-raspberry pi devices!"
 msgstr "只有樹莓派才能擴充儲存空間！"
 
 #. Message shown after logging in as admin successfully
-#: routes/admin.py:177
+#: routes/admin.py:183
 msgid "Admin mode granted!"
 msgstr "已切換為管理員模式！"
 
 #. Message shown after too many failed admin login attempts.
-#: routes/admin.py:182
+#: routes/admin.py:188
 #, python-format
 msgid "Too many attempts. Try again in %(seconds)d seconds."
 msgstr "嘗試次數太多，請 %(seconds)d 秒後再試。"
 
 #. Message shown after failing to login as admin
-#: routes/admin.py:189
+#: routes/admin.py:195
 msgid "Incorrect admin password!"
 msgstr "管理員密碼錯誤！"
 
 #. Message shown after setting a new admin password.
-#: routes/admin.py:206
+#: routes/admin.py:212
 msgid "Admin password set. Other devices will need to log in again."
 msgstr "管理員密碼已設定，其他裝置需要重新登入。"
 
 #. Message shown after clearing the admin password, making everyone an admin.
-#: routes/admin.py:209
+#: routes/admin.py:215
 msgid "Admin password cleared. Everyone is an admin again."
 msgstr "管理員密碼已清除，現在每個人都是管理員。"
 
 #. Message shown after logging out as admin successfully
-#: routes/admin.py:221
+#: routes/admin.py:227
 msgid "Logged out of admin mode!"
 msgstr "已登出管理員模式！"
+
+#: routes/backup_api.py:46
+msgid "Could not back up the current database. Nothing changed."
+msgstr "無法備份目前的資料庫。未做任何變更。"
+
+#. Notification when writing a backup failed.
+#: routes/backup_api.py:80 templates/settings.html:426
+#: templates/settings.html:429
+msgid "Backup failed"
+msgstr "備份失敗"
+
+#: routes/backup_api.py:93 routes/backup_api.py:107 routes/backup_api.py:125
+msgid "Invalid backup name"
+msgstr "無效的備份名稱"
+
+#: routes/backup_api.py:95 routes/backup_api.py:109
+msgid "Backup not found"
+msgstr "找不到備份"
+
+#: routes/backup_api.py:114 templates/settings.html:502
+#: templates/settings.html:505
+msgid "Could not delete the backup"
+msgstr "無法刪除備份"
+
+#: routes/backup_api.py:129
+msgid "Backup not found or unreadable"
+msgstr "找不到備份或無法讀取"
+
+#: routes/backup_api.py:139
+msgid "No backup file was uploaded"
+msgstr "未上傳備份檔案"
+
+#: routes/backup_api.py:143 routes/backup_api.py:167
+msgid "That file is not a PiKaraoke backup"
+msgstr "該檔案不是 PiKaraoke 備份"
 
 #. Title of the button to accept the suggested name
 #: routes/batch_song_renamer.py:136
@@ -276,7 +400,7 @@ msgstr "改名失敗：%s"
 
 #. Title of the page listing the songs already on this machine.
 #. Navigation link for the page listing songs already on this machine.
-#: routes/files.py:217 templates/base.html:686 templates/base.html:689
+#: routes/files.py:217 templates/base.html:908 templates/base.html:911
 msgid "Songs"
 msgstr "歌曲"
 
@@ -330,25 +454,25 @@ msgid "Renamed file: %s to %s"
 msgstr "已改名：%s 改成 %s"
 
 #. Title of the home page, which shows the song playing now.
-#: routes/home.py:26 templates/home.html:89
+#: routes/home.py:26 templates/home.html:127
 msgid "Now Playing"
 msgstr "正在唱"
 
 #. Title of the page with the QR code to join and the system information.
 #. Menu link to the page with the QR code to join and the system information.
-#: routes/info.py:28 templates/base.html:753
+#: routes/info.py:28 templates/base.html:995
 msgid "Info"
 msgstr "資訊"
 
-#: routes/info.py:53
+#: routes/info.py:57
 msgid "CPU usage query unsupported"
 msgstr "不支援查詢 CPU 使用率"
 
 #. Title of the queue page.
 #. Navigation link for the queue page.
 #. Header of the settings section for the rules of the song queue.
-#: routes/queue.py:28 templates/base.html:677 templates/base.html:679
-#: templates/settings.html:530
+#: routes/queue.py:28 templates/base.html:899 templates/base.html:901
+#: templates/settings.html:852
 msgid "Queue"
 msgstr "待唱清單"
 
@@ -358,47 +482,76 @@ msgstr "待唱清單"
 #. Error when renaming a session without supplying a name
 #. Error when a song is favourited without a name.
 #. Error when a rename is submitted without a new name.
-#: routes/queue_api.py:42 routes/search_api.py:54 routes/sessions_api.py:86
-#: routes/sessions_api.py:141 routes/singers_api.py:30
-#: routes/singers_api.py:73
+#: routes/queue_api.py:47 routes/search_api.py:54 routes/sessions_api.py:86
+#: routes/sessions_api.py:141 routes/singers_api.py:51
+#: routes/singers_api.py:97
 msgid "A name is required"
 msgstr "請輸入名字"
 
 #. Error when a queued name is longer than the limit.
 #. Error when a favouriting name is longer than the limit.
 #. Error when a renaming name is longer than the limit.
-#: routes/queue_api.py:46 routes/singers_api.py:34 routes/singers_api.py:77
+#: routes/queue_api.py:51 routes/singers_api.py:55 routes/singers_api.py:101
 #, python-format
 msgid "Name must be %(max)d characters or fewer"
 msgstr "名字最多 %(max)d 個字"
 
 #. Error when a singer name contains disallowed HTML angle brackets
-#: routes/queue_api.py:51 routes/search_api.py:57 routes/singers_api.py:39
-#: routes/singers_api.py:81
+#: routes/queue_api.py:56 routes/search_api.py:57 routes/singers_api.py:60
+#: routes/singers_api.py:105
 msgid "Invalid singer name"
 msgstr "名字格式不正確"
 
 #. Message shown after running out songs to add during random track addition
-#: routes/queue_api.py:89
+#: routes/queue_api.py:94
 msgid "Ran out of songs!"
 msgstr "沒有更多歌可以加了！"
 
 #. Error when trying to queue a song that is not in the library
-#: routes/queue_api.py:153
+#: routes/queue_api.py:168
 msgid "Song is not in the library"
 msgstr "這首歌不在歌曲庫中"
 
 #. Error when queueing under a name the host merged into another. %(name)s is
 #. the surviving name.
 #. Error when starring under a name the host merged into another. %(name)s is
-#: routes/queue_api.py:163 routes/singers_api.py:59
+#. Error when setting a language under a name the host merged into another.
+#. %(name)s is the surviving name.
+#: routes/queue_api.py:178 routes/singers_api.py:80 routes/singers_api.py:181
 #, python-format
 msgid "This name was merged into %(name)s. Set your name to continue."
 msgstr "這個名字已合併到「%(name)s」，請改用這個名字再繼續。"
 
+#. Error when queueing under a password-protected name without being logged in
+#. to it.
+#. Error when acting under a password-protected name without being logged in
+#. to
+#. it.
+#: routes/queue_api.py:183 routes/singers_api.py:31
+msgid "This name is protected. Enter its password to continue."
+msgstr "此名稱受保護。請輸入其密碼以繼續。"
+
+#. Error when queueing under a name that needs a password set first
+#. (enforcement on).
+#. Error when a name needs a password set before it can be used (enforcement
+#. on).
+#: routes/queue_api.py:187 routes/singers_api.py:34
+#, python-format
+msgid "This name needs a password. Set one to continue."
+msgstr "此名稱需要設定密碼。請設定一組以繼續。"
+
+#: routes/search.py:48
+msgid "Search is currently unavailable. Ask the host to update yt-dlp."
+msgstr "目前無法搜尋。請主持人更新 yt-dlp。"
+
+#. Flash on the search page when the box has no internet connection.
+#: routes/search.py:54
+msgid "No internet connection, so new songs can't be searched."
+msgstr "沒有網路連線，無法搜尋新歌曲。"
+
 #. Title of the page used to get new songs into the library.
 #. Navigation link for the page used to get new songs into the library.
-#: routes/search.py:47 templates/base.html:692 templates/base.html:695
+#: routes/search.py:68 templates/base.html:914 templates/base.html:917
 msgid "Add New"
 msgstr "找新歌"
 
@@ -409,19 +562,19 @@ msgstr "YouTube 網址不正確"
 
 #. Title of the session management page.
 #. Menu link to the karaoke session management page, only shown to the host.
-#: routes/sessions.py:64 templates/base.html:736
+#: routes/sessions.py:64 templates/base.html:971
 msgid "Sessions"
 msgstr "歡唱場次"
 
 #. Title of the page logging everything that has been sung.
 #. Menu link to the log of everything that has been sung.
-#: routes/sessions.py:81 templates/base.html:730
+#: routes/sessions.py:82 templates/base.html:965
 msgid "Play History"
 msgstr "演唱紀錄"
 
 #. Title of the most-played songs and most active singers page.
 #. Menu link to the most-played songs and most active singers.
-#: routes/sessions.py:104 templates/base.html:725
+#: routes/sessions.py:105 templates/base.html:960
 msgid "Rankings"
 msgstr "排行榜"
 
@@ -451,8 +604,8 @@ msgstr "演唱者"
 #. Label before the name of the song the play log is filtered to.
 #. Play log column header for the song that was sung.
 #. Ranking table column header for the song that was sung.
-#: routes/sessions_api.py:293 templates/history.html:418
-#: templates/history.html:459 templates/rankings.html:96
+#: routes/sessions_api.py:293 templates/history.html:426
+#: templates/history.html:467 templates/rankings.html:96
 msgid "Song"
 msgstr "歌曲"
 
@@ -462,197 +615,374 @@ msgstr "PiKaraoke - 演唱紀錄"
 
 #. Title of the settings page.
 #. Menu link to the settings and host controls page.
-#: routes/settings.py:33 templates/base.html:747
+#: routes/settings.py:33 templates/base.html:989
 msgid "Settings"
 msgstr "設定"
 
 #. Title of the admin page listing every singer, where they are merged and
 #. deleted.
 #. Menu link to the admin page listing singers, where they are merged and
-#: routes/singers.py:30 templates/base.html:741
+#. Header of the settings section for singer names and the password policy.
+#: routes/singers.py:30 templates/base.html:976 templates/settings.html:886
 msgid "Singers"
 msgstr "演唱者"
 
 #. Error when a device tries to rename a name it is not holding.
-#: routes/singers_api.py:114
+#: routes/singers_api.py:138
 msgid "You can only change your own name"
 msgstr "只能修改自己的名字"
 
 #. Error when renaming onto a name that already belongs to someone else.
-#: routes/singers_api.py:120
+#: routes/singers_api.py:147
 msgid "That name is already taken"
 msgstr "這個名字已經有人用了"
 
 #. Error when renaming to or from a reserved system name.
 #. Error when merging a reserved system name.
-#: routes/singers_api.py:123 routes/singers_api.py:161
+#: routes/singers_api.py:150 routes/singers_api.py:332
 msgid "That name is reserved"
 msgstr "這個名字是系統保留的，不能使用"
 
+#. Error when an unknown interface-language code is submitted.
+#: routes/singers_api.py:176
+msgid "Unknown language"
+msgstr "未知語言"
+
+#. Error when changing a protected name's password without being logged in to
+#. it.
+#: routes/singers_api.py:230
+msgid "Log in to change this password"
+msgstr "請登入以更改此密碼"
+
+#: routes/singers_api.py:263
+msgid "Too many attempts"
+msgstr "嘗試次數過多"
+
+#. Error shown when a singer's password is wrong.
+#: routes/singers_api.py:268
+msgid "Incorrect password"
+msgstr "密碼錯誤"
+
 #. Error when a singer named for a merge or delete no longer exists.
-#: routes/singers_api.py:164
+#: routes/singers_api.py:335
 msgid "Singer not found"
 msgstr "找不到這位演唱者"
 
-#: routes/splash.py:26
+#: routes/splash.py:22
 msgid "Never sing again... ever."
 msgstr "拜託...以後別再唱了。"
 
-#: routes/splash.py:27
+#: routes/splash.py:23
 msgid "That was a really good impression of a dying cat!"
 msgstr "這模仿貓叫也太像了吧！"
 
-#: routes/splash.py:28
+#: routes/splash.py:24
 msgid "Thank God it's over."
 msgstr "謝天謝地，終於唱完了。"
 
-#: routes/splash.py:29
+#: routes/splash.py:25
 msgid "Pass the mic, please!"
 msgstr "麥克風請交給下一位！"
 
-#: routes/splash.py:30
+#: routes/splash.py:26
 msgid "Well, I'm sure you're very good at your day job."
 msgstr "嗯...你的本業一定很厲害。"
 
-#: routes/splash.py:33
+#: routes/splash.py:29
 msgid "I've seen better."
 msgstr "我聽過更好的。"
 
-#: routes/splash.py:34
+#: routes/splash.py:30
 msgid "Ok... just ok."
 msgstr "還行...就還行。"
 
-#: routes/splash.py:35
+#: routes/splash.py:31
 msgid "Not bad for an amateur."
 msgstr "以業餘來說還不錯。"
 
-#: routes/splash.py:36
+#: routes/splash.py:32
 msgid "You put on a decent show."
 msgstr "唱得挺不錯的喔！"
 
-#: routes/splash.py:37
+#: routes/splash.py:33
 msgid "That was... something."
 msgstr "這個嘛...很有特色。"
 
-#: routes/splash.py:40
+#: routes/splash.py:36
 msgid "Congratulations! That was unbelievable!"
 msgstr "恭喜！太不可思議了！"
 
-#: routes/splash.py:41
+#: routes/splash.py:37
 msgid "Wow, have you tried auditioning for The Voice?"
 msgstr "哇，要不要去報名《聲林之王》？"
 
-#: routes/splash.py:42
+#: routes/splash.py:38
 msgid "Please, sing another one!"
 msgstr "安可！再來一首！"
 
-#: routes/splash.py:43
+#: routes/splash.py:39
 msgid "You rock! You know that?!"
 msgstr "你超強的，你知道嗎？！"
 
-#: routes/splash.py:44
+#: routes/splash.py:40
 msgid "Woah, who let Freddie Mercury in here?"
 msgstr "哇，誰把佛萊迪・墨裘瑞請來了？"
 
-#: routes/stream.py:280
+#: routes/stream.py:275
 msgid "Failed to stream subtitle: "
 msgstr "字幕載入失敗："
 
+#. Error on an uploaded zip that is not a readable archive.
+#: routes/upload.py:61
+msgid "Not a valid zip file"
+msgstr "不是有效的 ZIP 檔案"
+
+#. Error on an uploaded zip whose contents would be too large once unpacked.
+#: routes/upload.py:67
+msgid "Zip contents are too large"
+msgstr "ZIP 內容過大"
+
+#. Error on an uploaded zip that is not a matching CDG+MP3 karaoke package.
+#: routes/upload.py:77
+msgid "Zip must contain a matching CDG and MP3"
+msgstr "ZIP 必須包含互相搭配的 CDG 和 MP3"
+
+#. Error on an uploaded file whose type the library does not accept.
+#: routes/upload.py:103 templates/upload.html:123
+msgid "Unsupported file type"
+msgstr "不支援的檔案類型"
+
+#. Error on an uploaded .cdg with no .mp3 of the same name beside it.
+#: routes/upload.py:108
+msgid "A CDG needs its matching MP3"
+msgstr "CDG 需要搭配的 MP3"
+
+#. Error on an uploaded .ass subtitle with no video of the same name beside
+#. it.
+#: routes/upload.py:110
+msgid "A subtitle needs its matching video"
+msgstr "字幕需要搭配的影片"
+
+#. Error when two playable files share one name, so neither is clearly the
+#. song.
+#: routes/upload.py:113
+msgid "Only one song per file name"
+msgstr "每個檔名只能對應一首歌"
+
+#. Error on a .cdg uploaded next to something other than an .mp3.
+#: routes/upload.py:119
+msgid "A CDG goes with an MP3"
+msgstr "CDG 要和 MP3 搭配"
+
+#. Error on an .ass subtitle uploaded next to something other than a video.
+#: routes/upload.py:122
+msgid "A subtitle goes with a video"
+msgstr "字幕要和影片搭配"
+
+#. Error on a lone .mp3, which cannot play without its .cdg graphics.
+#: routes/upload.py:125
+msgid "An MP3 needs its matching CDG"
+msgstr "MP3 需要搭配的 CDG"
+
+#. Error on an uploaded file whose name is empty once illegal characters go.
+#: routes/upload.py:140
+msgid "Invalid file name"
+msgstr "無效的檔名"
+
+#. Error shown when an uploaded file could not be written to disk.
+#: routes/upload.py:159
+msgid "Could not save file"
+msgstr "無法儲存檔案"
+
+#. Title of the page for uploading karaoke files from this device.
+#: routes/upload.py:175
+msgid "Upload Files"
+msgstr "上傳檔案"
+
+#. Title of the Wi-Fi setup page.
+#. Menu link to the Wi-Fi setup page, only shown on a Raspberry Pi.
+#: routes/wifi.py:27 templates/base.html:982
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#. Header of the section listing conditions that need the host's attention.
+#. Accessible label for the navbar bell linking to the admin alerts.
+#: templates/alerts_section.html:7 templates/base.html:935
+#: templates/base.html:937
+msgid "Alerts"
+msgstr "提醒"
+
 #. Title of the identity dialog when a nameless device is joining in.
-#: templates/base.html:42 templates/base.html:700 templates/base.html:703
+#: templates/base.html:51 templates/base.html:922 templates/base.html:925
 msgid "Join in"
 msgstr "加入"
 
 #. Title of the identity dialog when an existing singer edits their profile.
-#: templates/base.html:44
+#: templates/base.html:53
 msgid "Profile"
 msgstr "個人資料"
 
 #. Primary button in the identity dialog while joining.
-#: templates/base.html:46
+#: templates/base.html:55
 msgid "Join"
 msgstr "加入"
 
 #. Primary button in the identity dialog when saving profile changes.
 #. Label on button which saves the changes.
-#: templates/base.html:48 templates/base.html:821 templates/edit.html:167
+#. Button that saves a changed hotspot password.
+#: templates/base.html:57 templates/base.html:1087 templates/edit.html:167
+#: templates/wifi.html:37
 msgid "Save"
 msgstr "儲存"
 
 #. Help under the name field when editing a profile, warning that saving
 #. renames the singer everywhere - queue, play history and favourites all
 #. move.
-#: templates/base.html:50
+#: templates/base.html:59
 msgid "Editing your name renames you everywhere."
 msgstr "修改名字後，點的歌、演唱紀錄和最愛都會改成新名字。"
 
 #. Toast confirming a singer renamed themselves. {name} is the new name.
-#: templates/base.html:52
+#: templates/base.html:61
 #, python-brace-format
 msgid "You are now {name}"
 msgstr "你現在的名字是 {name}"
 
 #. Quiet button in the profile dialog that clears the name on this device.
 #. Button which logs the user out of admin mode.
-#: templates/base.html:54 templates/settings.html:796
+#: templates/base.html:63 templates/settings.html:1181
 msgid "Log out"
 msgstr "登出"
+
+#. Label on the interface-language picker in the profile dialog.
+#. Label for language selection dropdown
+#: templates/base.html:65 templates/settings.html:1091
+msgid "Language"
+msgstr "語言"
+
+#. The picker's first option, keeping the interface in the host's chosen
+#. language.
+#: templates/base.html:67
+msgid "Host default"
+msgstr "主持人語言"
 
 #. Label on the name field in the identity dialog.
 #. Button which sorts the songs by name.
 #. Singer list column header for the singer's name.
-#: templates/base.html:56 templates/files.html:517 templates/singers.html:500
+#: templates/base.html:69 templates/files.html:517 templates/singers.html:541
 msgid "Name"
 msgstr "名稱"
 
 #. Hint under the name field noting the name is public.
-#: templates/base.html:58
+#: templates/base.html:71
 msgid "This name is visible to everyone."
 msgstr "大家都會看到這個名字。"
 
 #. Placeholder shown in the empty name field of the identity dialog.
-#: templates/base.html:60
+#: templates/base.html:73
 msgid "Your name"
 msgstr "你的名字"
 
-#. Confirmation prompt to clear entire queue. User must type ok to confirm
-#: templates/base.html:62
-msgid "Are you sure you want to clear the ENTIRE queue? Type ok to continue"
-msgstr "確定要清空整個待唱清單嗎？請輸入 ok 繼續"
+#. Irreversibility line shown set apart in a confirmation dialog, warning the
+#. action cannot be reversed.
+#. Irreversibility line shown on its own beneath a destructive confirmation.
+#: templates/base.html:75 templates/singers.html:52 templates/singers.html:568
+msgid "This cannot be undone."
+msgstr "刪除後無法復原。"
 
-#. Confirmation dialog when permanently deleting a song file from the library
-#: templates/base.html:64
-msgid "Are you sure you want to delete this song from the library?"
-msgstr "確定要從歌曲庫刪除這首歌嗎？"
+#. Button label confirming a deletion in a confirmation dialog.
+#. Button label confirming deletion of a session.
+#. Confirm button label in the delete-backup dialog.
+#. Button confirming the delete in the delete dialog.
+#. Button which deletes the selected singers.
+#: templates/base.html:77 templates/sessions.html:49
+#: templates/settings.html:493 templates/settings.html:1050
+#: templates/singers.html:54 templates/singers.html:515
+#: templates/singers.html:517
+msgid "Delete"
+msgstr "刪除"
+
+#. Body of the dialog confirming a clear of the whole song queue.
+#: templates/base.html:81
+msgid "Remove every song from the queue?"
+msgstr "從待唱清單中移除所有歌曲？"
+
+#. Title of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:85
+msgid "Delete song"
+msgstr "刪除歌曲"
+
+#. Body of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:87
+msgid "Delete this song from the library?"
+msgstr "從歌曲庫中刪除這首歌？"
 
 #. Label showing the number of semitones for pitch shift. {value} is replaced
 #. with a number like +3 or -2.
-#: templates/base.html:66
+#: templates/base.html:89
 #, python-brace-format
 msgid "{value} semitones"
 msgstr "{value} Key"
 
 #. Confirmation dialog when changing the key/pitch of a song. {label} is
 #. replaced with a label like "+3 semitones".
-#: templates/base.html:68
+#: templates/base.html:91
 #, python-brace-format
 msgid "Transpose this song: {label}?"
 msgstr "要把這首歌調成 {label} 嗎？"
 
+#. Title of the dialog confirming a change to the playing song's key, which
+#. restarts it.
+#: templates/base.html:93
+#, python-brace-format
+msgid "Transpose song"
+msgstr "為歌曲變調"
+
+#. Button label confirming a change to the playing song's key.
+#: templates/base.html:95
+msgid "Transpose"
+msgstr "變調"
+
 #. Toast confirming the key/pitch change was applied. {label} is replaced with
 #. a label like "+3 semitones".
-#: templates/base.html:70
+#: templates/base.html:97
 #, python-brace-format
 msgid "Key changed: {label}"
 msgstr "已調整：{label}"
 
 #. Confirmation dialog when restarting the currently playing track.
-#: templates/base.html:72
+#: templates/base.html:99
 msgid "Are you sure you want to restart this track?"
 msgstr "確定要從頭重唱這首歌嗎？"
 
+#. Title of the dialog confirming a restart of the playing track.
+#: templates/base.html:101
+msgid "Restart track"
+msgstr "重新播放"
+
+#. Button label confirming a restart of the playing track.
+#: templates/base.html:103 templates/queue.html:686
+msgid "Restart"
+msgstr "重唱"
+
+#. Title of the dialog confirming a skip of the playing track.
+#: templates/base.html:105
+msgid "Skip track"
+msgstr "切歌"
+
+#. Body of the dialog confirming a skip of the playing track.
+#: templates/base.html:107
+msgid "Skip this track? If you didn't add this song, ask permission first."
+msgstr "切掉這首歌？如果不是你點的，請先徵得同意。"
+
+#. Button label confirming a skip of the playing track.
+#. Button that drops the waiting song without playing it.
+#: templates/base.html:109 templates/home.html:892 templates/queue.html:694
+msgid "Skip"
+msgstr "切歌"
+
 #. Informational tooltip explaining what a semitone is.
-#: templates/base.html:74
+#: templates/base.html:111
 msgid ""
 "A semitone is also known as a half-step. It is the smallest interval used in"
 " classical Western music, equal to a twelfth of an octave or half a tone."
@@ -660,43 +990,103 @@ msgstr "Key 就是半音，是西洋音樂中最小的音程，等於一個八�
 
 #. Confirmation dialog when expanding the filesystem on Raspberry Pi, which
 #. triggers a reboot.
-#: templates/base.html:76
+#: templates/base.html:113
 msgid ""
 "Are you sure you want to expand the filesystem? This will reboot your "
 "raspberry pi."
 msgstr "確定要擴充儲存空間嗎？樹莓派會重新開機。"
 
+#. Title of the dialog confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:115
+msgid "Expand filesystem"
+msgstr "擴充檔案系統"
+
+#. Button label confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:117
+msgid "Expand"
+msgstr "擴充"
+
 #. Generic error prefix shown before an error message.
-#: templates/base.html:78
+#: templates/base.html:119
 msgid "Error"
 msgstr "錯誤"
 
 #. Row-options menu item which marks a song as one of the singer's favourites.
-#: templates/base.html:80
+#: templates/base.html:121
 msgid "Add to favourites"
 msgstr "加入最愛"
 
 #. Row-options menu item which removes a song from the singer's favourites.
-#: templates/base.html:82
+#: templates/base.html:123
 msgid "Remove from favourites"
 msgstr "從最愛移除"
 
 #. Toast confirming a song was added to favourites. {title} is the song name.
-#: templates/base.html:84
+#: templates/base.html:125
 #, python-brace-format
 msgid "Added to favourites: {title}"
 msgstr "已加入最愛：{title}"
 
 #. Toast confirming a song was removed from favourites. {title} is the song
 #. name.
-#: templates/base.html:86
+#: templates/base.html:127
 #, python-brace-format
 msgid "Removed from favourites: {title}"
 msgstr "已從最愛移除：{title}"
 
+#. Label on the password field in the identity dialog.
+#. Placeholder in the password field.
+#. Label of the network password field.
+#: templates/base.html:129 templates/base.html:135 templates/wifi.html:89
+msgid "Password"
+msgstr "密碼"
+
+#. Password field hint while a name is unprotected and a password is optional.
+#: templates/base.html:131
+msgid "Optional. Protect your name."
+msgstr "選填。保護你的名稱。"
+
+#. Password field hint when logging in to a protected name.
+#: templates/base.html:133
+msgid "This name is protected. Enter its password."
+msgstr "此名稱受保護。請輸入其密碼。"
+
+#. Toast confirming a singer protected their name with a password.
+#: templates/base.html:137
+msgid "Your name is now password protected."
+msgstr "你的名稱現在已受密碼保護。"
+
+#. Toast confirming a singer logged in to their protected name.
+#: templates/base.html:139
+#, python-brace-format
+msgid "Logged in as {name}"
+msgstr "已登入為 {name}"
+
+#. Error shown in the dialog when a required password was left blank.
+#: templates/base.html:141
+msgid "Password required."
+msgstr "需要密碼。"
+
+#. Label on the password field when a logged-in singer changes their existing
+#. password.
+#: templates/base.html:143
+msgid "Change password"
+msgstr "更改密碼"
+
+#. Password field hint when a logged-in singer may change their password;
+#. leaving it blank keeps the current one.
+#: templates/base.html:145
+msgid "Blank keeps your current one. Changing it signs out other devices."
+msgstr "留空則保留目前的密碼。更改會讓其他裝置登出。"
+
+#. Toast confirming a singer changed their password.
+#: templates/base.html:147
+msgid "Password changed."
+msgstr "密碼已更改。"
+
 #. Accessible label for the banner naming the karaoke session in progress.
 #. {name} is replaced with the session's name.
-#: templates/base.html:315 templates/base.html:766
+#: templates/base.html:463 templates/base.html:1008
 #, python-brace-format
 msgid "Current session: {name}"
 msgstr "目前場次：{name}"
@@ -704,13 +1094,22 @@ msgstr "目前場次：{name}"
 #. Notification shown after trying to add a song to the queue. The song name
 #. comes after this string.
 #. Navigation link for the home page.
-#: templates/base.html:671 templates/base.html:673
+#: templates/base.html:893 templates/base.html:895
 msgid "Home"
 msgstr "首頁"
 
+#. Tooltip for the icon that shows or hides the typed password.
+#: templates/base.html:1062 templates/wifi.html:93
+msgid "Show or hide the password"
+msgstr "顯示或隱藏密碼"
+
+#: templates/base.html:1079
+msgid "Required"
+msgstr "必填"
+
 #. Button cancelling the merge dialog.
-#: templates/base.html:820 templates/base.html:847 templates/edit.html:172
-#: templates/singers.html:533
+#: templates/base.html:1086 templates/base.html:1112 templates/edit.html:172
+#: templates/singers.html:574
 msgid "Cancel"
 msgstr "取消"
 
@@ -776,7 +1175,7 @@ msgid "Suggest from iTunes"
 msgstr "從 iTunes 找建議"
 
 #. Label for iTunes search country dropdown
-#: templates/edit.html:153 templates/settings.html:673
+#: templates/edit.html:153 templates/settings.html:989
 msgid "iTunes search country"
 msgstr "iTunes 搜尋地區"
 
@@ -808,7 +1207,7 @@ msgstr "搜尋歌名、歌手..."
 
 #. Button which empties the filter box and shows every song again.
 #. Link which clears the text from the search box.
-#: templates/files.html:461 templates/search.html:525
+#: templates/files.html:461 templates/search.html:534
 msgid "Clear"
 msgstr "清除"
 
@@ -827,72 +1226,78 @@ msgstr "資料夾"
 msgid "Date"
 msgstr "日期"
 
+#. Title of the dialog confirming deletion of one play-log entry.
+#. Menu item which removes this entry from the play log.
+#: templates/history.html:41 templates/history.html:506
+msgid "Delete entry"
+msgstr "刪除紀錄"
+
 #. Confirmation before deleting one entry from the play log.
-#: templates/history.html:41
+#: templates/history.html:43
 msgid "Delete this entry from the play log?"
 msgstr "要刪除這筆演唱紀錄嗎？"
 
 #. Shown when the play log has no entries yet.
 #. Shown on the rankings page when no songs have been played yet.
-#: templates/history.html:43 templates/rankings.html:136
+#: templates/history.html:45 templates/rankings.html:136
 msgid "Nothing has been played yet."
 msgstr "還沒有唱過任何歌。"
 
 #. Status of a song that was sung all the way through.
 #. Play log column header for when the song was played.
-#: templates/history.html:45 templates/history.html:451
+#: templates/history.html:47 templates/history.html:459
 msgid "Played"
 msgstr "已唱"
 
 #. Status of a song that was skipped before it finished.
-#: templates/history.html:47
+#: templates/history.html:49
 msgid "Skipped"
 msgstr "已切歌"
 
 #. Status of the song that is playing right now, which has not finished yet.
-#: templates/history.html:49
+#: templates/history.html:51
 msgid "Playing"
 msgstr "正在唱"
 
 #. Status of the in-progress song while playback is paused or waiting to
 #. start.
-#: templates/history.html:51
+#: templates/history.html:53
 msgid "Paused"
 msgstr "已暫停"
 
-#: templates/history.html:184 templates/partials/browse_results.html:58
-#: templates/partials/browse_results.html:59 templates/queue.html:166
-#: templates/queue.html:388 templates/rankings.html:119
-#: templates/rankings.html:120 templates/sessions.html:153
+#: templates/history.html:186 templates/partials/browse_results.html:58
+#: templates/partials/browse_results.html:59 templates/queue.html:172
+#: templates/queue.html:396 templates/rankings.html:119
+#: templates/rankings.html:120 templates/sessions.html:165
 msgid "Options"
 msgstr "選項"
 
 #. Label before the name of the singer the play log is filtered to.
 #. Play log column header for who sang the song.
 #. Ranking table column header for the person who sang.
-#: templates/history.html:398 templates/history.html:455
+#: templates/history.html:406 templates/history.html:463
 #: templates/rankings.html:149
 msgid "Singer"
 msgstr "演唱者"
 
 #. Button which stops filtering the play log to one singer.
-#: templates/history.html:407
+#: templates/history.html:415
 msgid "Show all singers"
 msgstr "顯示所有演唱者"
 
 #. Button which stops filtering the play log to one song.
-#: templates/history.html:424
+#: templates/history.html:432
 msgid "Show all songs"
 msgstr "顯示所有歌曲"
 
 #. Checkbox which hides songs that were skipped before they finished.
-#: templates/history.html:433
+#: templates/history.html:441
 msgid "Hide skipped"
 msgstr "隱藏已切的歌"
 
 #. Play log column header for whether the song was played through, skipped, or
 #. is still playing.
-#: templates/history.html:463
+#: templates/history.html:471
 msgid "Status"
 msgstr "狀態"
 
@@ -900,123 +1305,138 @@ msgstr "狀態"
 #. Button which adds an already-downloaded song to the queue.
 #. Button which downloads a song and puts it straight in the queue.
 #. Row-options menu item which adds the song to the queue.
-#: templates/history.html:483 templates/partials/browse_results.html:27
-#: templates/partials/song_options_modal.html:16 templates/search.html:348
-#: templates/search.html:550 templates/search.html:618
-#: templates/search.html:628
+#: templates/history.html:491 templates/partials/browse_results.html:27
+#: templates/partials/song_options_modal.html:16 templates/search.html:356
+#: templates/search.html:559 templates/search.html:640
+#: templates/search.html:650
 msgid "Add to queue"
 msgstr "點歌"
 
 #. Shown in place of "add to queue" when the song has since been removed from
 #. the library.
-#: templates/history.html:493
+#: templates/history.html:501
 msgid "This song is no longer in the library"
 msgstr "這首歌已不在歌曲庫中"
 
-#. Menu item which removes this entry from the play log.
-#: templates/history.html:498
-msgid "Delete entry"
-msgstr "刪除紀錄"
-
-#: templates/home.html:24
+#: templates/home.html:35
 #, python-format
 msgid "Welcome to %(name)s"
 msgstr "歡迎來到 %(name)s"
 
-#: templates/home.html:90
+#: templates/home.html:128
 msgid "Now playing"
 msgstr "正在唱"
 
-#: templates/home.html:92
+#: templates/home.html:130 templates/splash.html:26
+msgid "Starting…"
+msgstr "正在開始…"
+
+#: templates/home.html:131
+msgid "The song is starting…"
+msgstr "歌曲即將開始…"
+
+#: templates/home.html:133
 msgid "Ready to Start"
 msgstr "準備開始"
 
-#: templates/home.html:93
+#: templates/home.html:134
 msgid "Ready to start"
 msgstr "準備開始"
 
-#: templates/home.html:95
+#: templates/home.html:136
 msgid "Nothing Playing"
 msgstr "目前沒有播放"
 
-#: templates/home.html:96
+#: templates/home.html:137
 msgid "Nothing is playing"
 msgstr "目前沒有正在播放的歌"
 
-#. Title text for the icon marking the next person to sing.
-#: templates/home.html:119 templates/home.html:149
-msgid "Next singer"
-msgstr "下一位演唱者"
-
-#. Confirmation message when clicking a button to skip a track.
-#: templates/home.html:293
-msgid ""
-"Are you sure you want to skip this track? If you didn't add this song, ask "
-"permission first!"
-msgstr "確定要切歌嗎？如果不是你點的歌，請先問過點歌的人！"
-
 #. Title text on the icon that reveals the key and microphone controls.
-#: templates/home.html:402
+#: templates/home.html:719
 msgid "Audio settings"
 msgstr "聲音設定"
 
 #. Title of a control to change the key/pitch of the playing song.
-#: templates/home.html:418
+#: templates/home.html:735
 msgid "Change key"
 msgstr "升降 Key"
 
 #. Label on the button to confirm the change in key/pitch of the playing song.
-#: templates/home.html:427
+#: templates/home.html:744
 msgid "Change"
 msgstr "套用"
 
-#: templates/home.html:437 templates/settings.html:484
+#: templates/home.html:753 templates/settings.html:806
 msgid "Microphones"
 msgstr "麥克風"
 
 #. Button a guest taps to give their name and join in.
-#: templates/home.html:458
+#: templates/home.html:774
 msgid "Join in to sing"
 msgstr "加入一起唱"
 
+#. Button on the home screen that plays the current song's video on this
+#. device, synced to the TV.
+#: templates/home.html:806
+msgid "Watch the video"
+msgstr "觀看影片"
+
+#. Note on the home screen when the playing song can only be watched on the
+#. main TV screen, not mirrored to this device.
+#: templates/home.html:811
+msgid "This song can only be watched on the main screen."
+msgstr "這首歌只能在主畫面上觀看。"
+
+#. Note on the home screen when too many phones are already watching the
+#. video,
+#. so this one must use the main screen.
+#: templates/home.html:816
+msgid "Too many phones are watching - use the main screen."
+msgstr "正在觀看的手機過多，請使用主畫面。"
+
+#. Button that expands the watch-along video to fullscreen on this device.
+#: templates/home.html:825
+msgid "Fullscreen"
+msgstr "全螢幕"
+
+#. Button that puts the watch-along video away again.
+#: templates/home.html:830
+msgid "Hide"
+msgstr "隱藏"
+
 #. Title attribute on the button to restart the current song.
-#: templates/home.html:492
+#: templates/home.html:847
 msgid "Restart song"
 msgstr "從頭重唱"
 
 #. Title attribute on the button to play or pause the current song.
-#: templates/home.html:494
+#: templates/home.html:849
 msgid "Play/Pause"
 msgstr "播放/暫停"
 
 #. Title attribute on the button to skip to the next song.
-#: templates/home.html:496
+#: templates/home.html:852
 msgid "Stop current song"
 msgstr "停止播放"
 
 #. Button that starts the song waiting to play.
-#: templates/home.html:532
+#: templates/home.html:887
 msgid "Start"
 msgstr "開始"
 
-#. Button that drops the waiting song without playing it.
-#: templates/home.html:538 templates/queue.html:686
-msgid "Skip"
-msgstr "切歌"
-
 #. Idle-screen link to browse the library; the song count invites a choice.
-#: templates/home.html:558
+#: templates/home.html:911
 #, python-format
 msgid "Choose from %(count)s songs"
 msgstr "從 %(count)s 首歌中挑選"
 
 #. Idle-screen link to the page used to get new songs into the library.
-#: templates/home.html:563
+#: templates/home.html:916
 msgid "Add a song"
 msgstr "找新歌"
 
 #. Title for the section displaying the next song to be played.
-#: templates/home.html:571
+#: templates/home.html:924
 msgid "Next song"
 msgstr "下一首"
 
@@ -1025,98 +1445,120 @@ msgstr "下一首"
 msgid "Copied"
 msgstr "已複製"
 
+#. Short label before the hotspot's network name (SSID).
+#: templates/info.html:59 templates/splash.html:78
+msgid "SSID"
+msgstr "SSID"
+
+#. Short label before the hotspot's password.
+#: templates/info.html:61 templates/splash.html:80
+msgid "Pass"
+msgstr "密碼"
+
 #. Explains the QR code and web address beside it, which let another person
 #. open Pikaraoke on their own phone.
-#: templates/info.html:54
+#: templates/info.html:66
 msgid "Scan the code or open this address to join in."
 msgstr "用手機掃描 QR 碼，或打開這個網址，就能一起點歌。"
 
 #. Header of the About section, which names the software and links to it.
-#: templates/info.html:65
+#: templates/info.html:77
 msgid "About"
 msgstr "關於"
 
 #. Version line on the About card. {version} is the release number, e.g.
 #. 1.23.0.
-#: templates/info.html:70
+#: templates/info.html:82
 #, python-brace-format
 msgid "PiKaraoke version {version}"
 msgstr "PiKaraoke 版本 {version}"
 
 #. Link to the PiKaraoke project on GitHub, where anyone can find and install
 #. it.
-#: templates/info.html:72
+#: templates/info.html:84
 msgid "Find PiKaraoke on GitHub"
 msgstr "在 GitHub 上查看 PiKaraoke"
 
 #. Header of the information section about the computer running Pikaraoke.
-#: templates/info.html:81
+#: templates/info.html:93
 msgid "System Info"
 msgstr "系統資訊"
 
+#. The room this server opens its karaoke sessions in, when several servers
+#. share one database.
+#. Subtitle under the Sessions title naming the room whose nights the page
+#. shows, when several servers share one database.
+#: templates/info.html:103 templates/sessions.html:601
+msgid "Room:"
+msgstr "包廂："
+
 #. The hardware platform
-#: templates/info.html:87
+#: templates/info.html:106
 msgid "Platform:"
 msgstr "平台："
 
 #. The os version
-#: templates/info.html:89
+#: templates/info.html:108
 msgid "OS Version:"
 msgstr "作業系統版本："
 
 #. The version of the program "yt-dlp".
-#: templates/info.html:91
+#: templates/info.html:110
 msgid "yt-dlp version:"
 msgstr "yt-dlp 版本："
 
 #. The JavaScript runtime yt-dlp uses. Value is a program name, or the
 #. missing-runtime note.
-#: templates/info.html:93
+#: templates/info.html:112
 msgid "JavaScript runtime:"
 msgstr "JavaScript 執行環境："
 
-#: templates/info.html:93
+#: templates/info.html:112
 msgid ""
 "none installed, some downloads will fail. Install Deno, Node.js, Bun or "
 "QuickJS"
 msgstr "未安裝，部分歌曲會下載失敗。請安裝 Deno、Node.js、Bun 或 QuickJS"
 
 #. The version of the program "ffmpeg".
-#: templates/info.html:95
+#: templates/info.html:114
 msgid "FFmpeg version:"
 msgstr "FFmpeg 版本："
 
 #. The version of Pikaraoke running right now.
-#: templates/info.html:97
+#: templates/info.html:116
 msgid "Pikaraoke version:"
 msgstr "PiKaraoke 版本："
 
+#: templates/info.html:119
+msgid "New version available"
+msgstr "有新版本可用"
+
 #. Button that copies the system info above it, for pasting into a bug report.
-#: templates/info.html:100
+#: templates/info.html:124
 msgid "Copy"
 msgstr "複製"
 
 #. Header of the information section about the System stats.
-#: templates/info.html:104
+#: templates/info.html:128
 msgid "System stats"
 msgstr "系統狀態"
 
 #. The CPU usage of the computer running Pikaraoke.
-#: templates/info.html:107
+#: templates/info.html:131
 msgid "CPU:"
 msgstr "CPU："
 
-#: templates/info.html:107 templates/info.html:109 templates/info.html:111
+#: templates/info.html:131 templates/info.html:133 templates/info.html:135
 msgid "Loading..."
 msgstr "載入中..."
 
 #. The disk usage of the computer running Pikaraoke. Used by downloaded songs.
-#: templates/info.html:109
+#: templates/info.html:133
 msgid "Disk Usage:"
 msgstr "磁碟用量："
 
 #. The memory (RAM) usage of the computer running Pikaraoke.
-#: templates/info.html:111
+#: templates/info.html:135
 msgid "Memory:"
 msgstr "記憶體："
 
@@ -1179,86 +1621,86 @@ msgstr "先開始一個歡唱場次，才能幫別人點歌"
 #. arrive.
 #. Download phase shown while a failed download waits to start again. The
 #. attempt tag says it is a retry.
-#: templates/queue.html:180 templates/queue.html:182
+#: templates/queue.html:188 templates/queue.html:190
 msgid "Preparing"
 msgstr "準備中"
 
 #. Download phase shown while the video stream is transferring.
-#: templates/queue.html:184
+#: templates/queue.html:192
 msgid "Downloading video"
 msgstr "下載影片中"
 
 #. Download phase shown while the separate audio stream is transferring.
-#: templates/queue.html:186
+#: templates/queue.html:194
 msgid "Downloading audio"
 msgstr "下載音訊中"
 
 #. Download phase shown while ffmpeg combines the downloaded video and audio.
-#: templates/queue.html:188
+#: templates/queue.html:196
 msgid "Merging"
 msgstr "合併中"
 
 #. Download phase shown once the download has finished.
-#: templates/queue.html:190
+#: templates/queue.html:198
 msgid "Complete"
 msgstr "已完成"
 
 #. Tag on the active download showing which attempt is running, e.g. "Retrying
 #. 2/5".
-#: templates/queue.html:193 templates/queue.html:276
+#: templates/queue.html:201 templates/queue.html:284
 msgid "Retrying"
 msgstr "重試中"
 
-#: templates/queue.html:220
+#: templates/queue.html:228
 msgid "ETA"
 msgstr "剩餘時間"
 
-#: templates/queue.html:272
+#: templates/queue.html:280
 msgid "Pending downloads"
 msgstr "等待下載"
 
-#: templates/queue.html:277
+#: templates/queue.html:285
 msgid "Queued"
 msgstr "排隊中"
 
-#: templates/queue.html:289
+#: templates/queue.html:297
 msgid "Download Errors"
 msgstr "下載失敗"
 
-#: templates/queue.html:301
+#: templates/queue.html:309
 msgid "Failed"
 msgstr "失敗"
 
-#: templates/queue.html:302
+#: templates/queue.html:310
 msgid "Retry"
 msgstr "重試"
 
-#: templates/queue.html:303
+#: templates/queue.html:311
 msgid "Dismiss"
 msgstr "關閉"
 
-#: templates/queue.html:373
+#: templates/queue.html:381
 msgid "Drag to reorder"
 msgstr "拖曳調整順序"
 
-#: templates/queue.html:421
+#: templates/queue.html:429
 msgid "The queue is empty"
 msgstr "待唱清單是空的"
 
-#: templates/queue.html:523
+#: templates/queue.html:531
 msgid "Play"
 msgstr "播放"
 
-#: templates/queue.html:525 templates/queue.html:682
+#: templates/queue.html:533 templates/queue.html:690
 msgid "Pause"
 msgstr "暫停"
 
 #. Checkbox label for playing the next queued song automatically
-#: templates/queue.html:606 templates/settings.html:538
+#: templates/queue.html:614 templates/settings.html:860
 msgid "Autoplay"
 msgstr "自動播下一首"
 
-#: templates/queue.html:620
+#: templates/queue.html:628
 msgid ""
 "Add <input id=\"randomNumberInput\" class=\"input mx-2 p-2\" "
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
@@ -1268,51 +1710,47 @@ msgstr ""
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
 "style=\"width: 42px\" /> 首歌"
 
-#: templates/queue.html:624
+#: templates/queue.html:632
 msgid "Clear all"
 msgstr "全部清空"
 
-#: templates/queue.html:638
+#: templates/queue.html:646
 msgid "Play now"
 msgstr "立即播放"
 
-#: templates/queue.html:642
+#: templates/queue.html:650
 msgid "Play Next"
 msgstr "插播"
 
-#: templates/queue.html:642
+#: templates/queue.html:650
 msgid "Move to Top"
 msgstr "移到最前面"
 
-#: templates/queue.html:646
+#: templates/queue.html:654
 msgid "Move Up"
 msgstr "往上移"
 
-#: templates/queue.html:650
+#: templates/queue.html:658
 msgid "Move Down"
 msgstr "往下移"
 
-#: templates/queue.html:654
+#: templates/queue.html:662
 msgid "Move to Bottom"
 msgstr "移到最後面"
 
 #. Menu item which changes the name of a session that already has one.
 #. Button which changes the name of the session that is currently running.
 #. Row-options menu item, admin only, which opens the rename page.
-#: templates/partials/song_options_modal.html:26 templates/queue.html:658
-#: templates/sessions.html:43 templates/sessions.html:598
+#: templates/partials/song_options_modal.html:26 templates/queue.html:666
+#: templates/sessions.html:43 templates/sessions.html:634
 msgid "Rename"
 msgstr "改名"
 
-#: templates/queue.html:662
+#: templates/queue.html:670
 msgid "Remove from Queue"
 msgstr "從待唱清單移除"
 
-#: templates/queue.html:678
-msgid "Restart"
-msgstr "重唱"
-
-#: templates/queue.html:694
+#: templates/queue.html:702
 msgid "Download queue"
 msgstr "下載清單"
 
@@ -1329,8 +1767,8 @@ msgstr "名次"
 #. Ranking table column header for how many times something was played.
 #. Session list column header for how many songs were played.
 #. Singer list column header for how many songs the singer has sung.
-#: templates/rankings.html:48 templates/sessions.html:636
-#: templates/singers.html:502
+#: templates/rankings.html:48 templates/sessions.html:672
+#: templates/singers.html:543
 msgid "Plays"
 msgstr "次數"
 
@@ -1351,58 +1789,68 @@ msgstr "還沒有人唱過歌。"
 
 #. Status shown on a search result that has been requested but has not arrived
 #. yet.
-#: templates/search.html:328
+#: templates/search.html:336
 msgid "Adding..."
 msgstr "加入中..."
 
 #. Badge on a YouTube search result marking a song that is already downloaded.
-#: templates/search.html:354 templates/search.html:597
+#: templates/search.html:362 templates/search.html:619
 msgid "In library"
 msgstr "已下載"
 
 #. Subtitle under the Add New heading, explaining that this page gets songs
 #. the
 #. machine does not have.
-#: templates/search.html:491
+#: templates/search.html:499
 msgid "Add new songs from YouTube"
 msgstr "從 YouTube 找新歌"
 
 #. Placeholder in the box used to search YouTube for a song to download.
-#: templates/search.html:505
+#: templates/search.html:513
 msgid "Search YouTube by title, artist..."
 msgstr "在 YouTube 搜尋歌名、歌手..."
 
 #. Submit button on the search form for searching YouTube.
-#: templates/search.html:511
+#: templates/search.html:519
 msgid "Search"
 msgstr "搜尋"
 
 #. Checkbox label which enables matching songs which are not karaoke versions
 #. (i.e. the songs still                                 have a singer and are
 #. not just instrumentals.)
-#: templates/search.html:521
+#: templates/search.html:530
 msgid "Include non-karaoke matches"
 msgstr "包含非伴唱版本"
 
 #. Link which reveals the direct-URL download form.
-#: templates/search.html:527
+#: templates/search.html:536
 msgid "Advanced"
 msgstr "進階"
 
 #. Label for an input which takes a YouTube url directly instead of searching
 #. titles.
-#: templates/search.html:535
+#: templates/search.html:544
 msgid "Paste a YouTube url:"
 msgstr "貼上 YouTube 網址："
 
 #. Button which downloads a song into the library without queuing it.
-#: templates/search.html:555 templates/search.html:633
+#: templates/search.html:564 templates/search.html:655
 msgid "Save for later"
 msgstr "只下載不點歌"
 
+#. Label for the admin-only link to upload karaoke files from this device.
+#: templates/search.html:573
+msgid "Upload from this device:"
+msgstr "從此裝置上傳："
+
+#. Link to the page for uploading karaoke files from this device.
+#: templates/search.html:578
+msgid "Upload files"
+msgstr "上傳檔案"
+
 #. Html text which displays what was searched for, in quotes while the page is
 #. loading.
-#: templates/search.html:574
+#: templates/search.html:596
 #, python-format
 msgid ""
 "Searching YouTube for\n"
@@ -1412,7 +1860,7 @@ msgstr ""
 "\t\t<small><i>「%(search_term)s」</i></small>"
 
 #. Html text which displays what was searched for, in quotes.
-#: templates/search.html:581
+#: templates/search.html:603
 #, python-format
 msgid ""
 "Search results for\n"
@@ -1421,7 +1869,7 @@ msgstr ""
 "搜尋結果：\n"
 "\t\t\t<small><i>「%(search_string)s」</i></small>"
 
-#: templates/search.html:647
+#: templates/search.html:669
 msgid ""
 "Preview unavailable for this video. Use the YouTube link on the result to "
 "watch it."
@@ -1451,656 +1899,948 @@ msgstr "幫這個場次取名："
 msgid "Name to make active"
 msgstr "取名並設為目前場次"
 
+#. Title of the dialog confirming deletion of a session and all its plays.
+#. Menu item which deletes the session and every play recorded in it.
+#: templates/sessions.html:45 templates/sessions.html:723
+msgid "Delete session"
+msgstr "刪除場次"
+
 #. Confirmation before deleting a session and every play recorded in it.
 #. {session} is replaced with its name.
-#: templates/sessions.html:45
+#: templates/sessions.html:47
 #, python-brace-format
-msgid "Delete {session} and all of its plays? This cannot be undone."
-msgstr "要刪除「{session}」和其中所有演唱紀錄嗎？刪除後無法復原。"
+msgid "Delete {session} and all of its plays?"
+msgstr "刪除 {session} 及其所有播放紀錄？"
+
+#. Title of the dialog confirming deletion of every play in a session.
+#. Button label confirming the clearing of a session's plays.
+#. Menu item which deletes every play in the session but keeps the session
+#. itself.
+#: templates/sessions.html:51 templates/sessions.html:55
+#: templates/sessions.html:718
+msgid "Clear plays"
+msgstr "清除演唱紀錄"
 
 #. Confirmation before deleting every play in a session while keeping the
 #. session. {session} is replaced with its name.
-#: templates/sessions.html:47
+#: templates/sessions.html:53
 #, python-brace-format
-msgid ""
-"Delete every play recorded in {session}? The session itself is kept. This "
-"cannot be undone."
-msgstr "要刪除「{session}」裡的所有演唱紀錄嗎？場次本身會保留。刪除後無法復原。"
+msgid "Delete every play recorded in {session}? The session itself is kept."
+msgstr "刪除 {session} 中記錄的所有播放？場次本身會保留。"
 
 #. Shown when no sessions have been recorded yet.
-#: templates/sessions.html:49
+#: templates/sessions.html:57
 msgid "No sessions yet."
 msgstr "還沒有任何場次。"
 
 #. Shown when a session has no plays, so nobody has sung in it.
-#: templates/sessions.html:51
+#: templates/sessions.html:59
 msgid "Nobody has sung in this session."
 msgstr "這個場次還沒有人唱歌。"
 
+#. Title of the dialog confirming that an old session is made the active one.
+#: templates/sessions.html:61
+msgid "Activate session"
+msgstr "啟用場次"
+
 #. Confirmation before making an old session the one new songs are recorded
 #. against.
-#: templates/sessions.html:53
+#: templates/sessions.html:63
 #, python-brace-format
 msgid ""
 "Make {session} the active session? New songs will be recorded against it."
 msgstr "要把「{session}」設為目前場次嗎？之後唱的歌都會記在這個場次。"
 
+#. Button label confirming that an old session is made the active one.
+#: templates/sessions.html:65
+msgid "Activate"
+msgstr "啟用"
+
 #. Tooltip on the arrow which expands a session to list who sang in it.
-#: templates/sessions.html:144
+#: templates/sessions.html:156
 msgid "Show who sang"
 msgstr "顯示誰唱過"
 
 #. Link inside an expanded session which opens the play log filtered to it.
-#: templates/sessions.html:163
+#: templates/sessions.html:175
 msgid "Show these plays"
 msgstr "查看這些演唱紀錄"
 
 #. Heading for the section showing the session currently being recorded.
-#: templates/sessions.html:572
+#: templates/sessions.html:608
 msgid "Current Session"
 msgstr "目前場次"
 
 #. Placeholder inside the box naming a session as it is started.
-#: templates/sessions.html:589
+#: templates/sessions.html:625
 msgid "Name this session..."
 msgstr "幫這個場次取名..."
 
 #. Button which starts a new play history session.
-#: templates/sessions.html:595
+#: templates/sessions.html:631
 msgid "Start session"
 msgstr "開始新場次"
 
 #. Button which closes the session that is currently running.
 #. Menu item which closes the session that is currently running.
-#: templates/sessions.html:601 templates/sessions.html:661
+#: templates/sessions.html:637 templates/sessions.html:697
 msgid "End session"
 msgstr "結束場次"
 
 #. Heading for the list of past karaoke sessions.
-#: templates/sessions.html:607
+#: templates/sessions.html:643
 msgid "Session History"
 msgstr "歷史場次"
 
 #. Checkbox which hides the sessions PiKaraoke started on its own, which the
 #. host never named.
-#: templates/sessions.html:616
+#: templates/sessions.html:652
 msgid "Hide auto-started"
 msgstr "隱藏自動建立的場次"
 
 #. Session list column header for the session name.
 #. Label before the dropdown choosing which karaoke session a page reports on.
-#: templates/partials/session_filter.html:14 templates/sessions.html:632
+#: templates/partials/session_filter.html:14 templates/sessions.html:668
 msgid "Session"
 msgstr "場次"
 
 #. Session list column header for when the session started.
-#: templates/sessions.html:634
+#: templates/sessions.html:670
 msgid "Started"
 msgstr "開始時間"
 
 #. Menu item which makes an old session the one new songs are recorded
 #. against.
-#: templates/sessions.html:656
+#: templates/sessions.html:692
 msgid "Make active"
 msgstr "設為目前場次"
 
 #. Menu item which downloads the session's play log as a CSV file for
 #. spreadsheets.
-#: templates/sessions.html:666
+#: templates/sessions.html:702
 msgid "Export CSV"
 msgstr "匯出 CSV"
 
 #. Menu item which downloads the session's play log as a plain-text,
 #. human-readable set list.
-#: templates/sessions.html:671
+#: templates/sessions.html:707
 msgid "Export list (text)"
 msgstr "匯出歌單（純文字）"
 
-#. Menu item which deletes every play in the session but keeps the session
-#. itself.
-#: templates/sessions.html:682
-msgid "Clear plays"
-msgstr "清除演唱紀錄"
-
-#. Menu item which deletes the session and every play recorded in it.
-#: templates/sessions.html:687
-msgid "Delete session"
-msgstr "刪除場次"
+#. Title of the dialog confirming the user wants to quit Pikaraoke.
+#: templates/settings.html:74
+msgid "Quit PiKaraoke"
+msgstr "結束 PiKaraoke"
 
 #. Confirmation text whe the user selects quit.
-#: templates/settings.html:72
+#: templates/settings.html:76
 msgid "Are you sure you want to quit?"
 msgstr "確定要關閉 PiKaraoke 嗎？"
 
+#. Button label confirming quit.
+#: templates/settings.html:78
+msgid "Quit"
+msgstr "結束"
+
+#. Title of the dialog confirming the user wants to shut the machine down.
+#. Button label confirming shutdown.
+#: templates/settings.html:89 templates/settings.html:93
+msgid "Shut down"
+msgstr "關機"
+
 #. Confirmation text whe the user starts to turn off the machine running
 #. Pikaraoke.
-#: templates/settings.html:80
+#: templates/settings.html:91
 msgid "Are you sure you want to shut down?"
 msgstr "確定要關機嗎？"
 
+#. Title of the dialog confirming a reset of all settings to their defaults.
+#. Button which returns every preference to its default.
+#: templates/settings.html:104 templates/settings.html:1199
+msgid "Reset settings"
+msgstr "重設所有設定"
+
 #. Confirmation text when the user resets all settings to their defaults.
-#: templates/settings.html:88
+#: templates/settings.html:106
 msgid "Are you sure you want to reset all settings to their defaults?"
 msgstr "確定要把所有設定恢復成預設值嗎？"
 
+#. Button label confirming the reset of all settings.
+#. Title of the card holding the two destructive reset actions, set apart at
+#. the foot of the page.
+#: templates/settings.html:109 templates/settings.html:1192
+msgid "Reset"
+msgstr "重設"
+
+#. Title of the dialog confirming a reboot of the machine running Pikaraoke.
+#. Button label confirming the reboot.
+#: templates/settings.html:129 templates/settings.html:133
+msgid "Reboot"
+msgstr "重新開機"
+
 #. Confirmation text whe the user starts to reboot the machine running
 #. Pikaraoke.
-#: templates/settings.html:103
+#: templates/settings.html:131
 msgid "Are you sure you want to reboot?"
 msgstr "確定要重新開機嗎？"
 
 #. Confirmation text whe the user asks to update yt-dlp.
-#: templates/settings.html:113
+#: templates/settings.html:146
 msgid ""
 "Are you sure you want to update yt-dlp right now? Current and pending "
 "downloads may fail."
 msgstr "確定要現在更新 yt-dlp 嗎？正在進行和等待中的下載可能會失敗。"
 
-#. Confirmation text when the user wants to expand the filesystem to take the
-#. entire SD card.
-#: templates/settings.html:178 templates/settings.html:489
+#. Button label confirming the yt-dlp update.
+#: templates/settings.html:148
+msgid "Update"
+msgstr "更新"
+
+#. Title of the dialog confirming removal of the administrator password.
+#. Button label confirming removal of the administrator password.
+#. Button which removes the administrator password, making everyone an admin.
+#: templates/settings.html:158 templates/settings.html:164
+#: templates/settings.html:1177
+msgid "Clear password"
+msgstr "清除密碼"
+
+#. Body of the dialog confirming removal of the administrator password.
+#: templates/settings.html:160
+msgid "Remove the administrator password?"
+msgstr "刪除管理員密碼？"
+
+#. Warning shown set apart in the dialog, explaining that clearing the
+#. password
+#. opens admin features to everyone on the network.
+#: templates/settings.html:162
+msgid ""
+"Everyone on the network becomes an admin, with full access to player "
+"controls, song editing and shutdown."
+msgstr "網路上的每個人都會成為管理員，可完全使用播放控制、歌曲編輯和關機功能。"
+
+#: templates/settings.html:239 templates/settings.html:811
 msgid ""
 "No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
 msgstr "沒有偵測到麥克風。請接上 USB 或藍牙麥克風，再按「重新整理」。"
 
-#: templates/settings.html:244
+#: templates/settings.html:305
 msgid "Scanning..."
 msgstr "掃描中..."
 
-#: templates/settings.html:246 templates/settings.html:510
+#: templates/settings.html:307 templates/settings.html:832
 msgid "Refresh"
 msgstr "重新整理"
 
-#. Confirmation before deleting the entire play history. The host must type ok
-#. to proceed.
-#: templates/settings.html:283
-msgid ""
-"Delete ALL play history - every session and every play, for good? Type "
-"\"ok\" to continue."
-msgstr "確定要永久刪除「所有」演唱紀錄（每個場次、每一首）嗎？請輸入 ok 繼續。"
+#. Title of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:343
+msgid "Delete all history"
+msgstr "刪除所有紀錄"
+
+#. Body of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:345
+msgid "Delete ALL play history - every session and every play, for good?"
+msgstr "永久刪除所有播放紀錄，包括每個場次和每次播放？"
+
+#. Button label confirming deletion of the entire play history.
+#: templates/settings.html:348
+msgid "Delete all"
+msgstr "全部刪除"
 
 #. Notification shown once the play history has been erased.
-#: templates/settings.html:290
+#: templates/settings.html:357
 msgid "Play history erased"
 msgstr "演唱紀錄已清除"
 
-#: templates/settings.html:303
+#. Placeholder in the backups dropdown when there are none yet.
+#: templates/settings.html:401
+msgid "No backups yet"
+msgstr "還沒有備份"
+
+#. Count of songs appended to a backup's label, e.g. "42 songs".
+#: templates/settings.html:406
+msgid "songs"
+msgstr "首歌"
+
+#. Notification when Back up now writes nothing because the database is
+#. unchanged.
+#: templates/settings.html:419
+msgid "No backup needed: nothing has changed since the last one"
+msgstr "不需要備份：自上次以來沒有任何變更"
+
+#. Notification after a backup is written.
+#: templates/settings.html:422
+msgid "Backup saved"
+msgstr "備份已儲存"
+
+#. Notification when downloading an earlier backup failed.
+#: templates/settings.html:443
+msgid "Could not download the backup"
+msgstr "無法下載備份"
+
+#. Notification after the database is restored from a backup.
+#: templates/settings.html:455
+msgid "Database restored"
+msgstr "資料庫已還原"
+
+#. Notification when a restore failed.
+#: templates/settings.html:459 templates/settings.html:462
+msgid "Restore failed"
+msgstr "還原失敗"
+
+#. Title of the confirm dialog before restoring a backup.
+#: templates/settings.html:471
+msgid "Restore this backup?"
+msgstr "還原此備份？"
+
+#. Body of the restore confirm dialog.
+#: templates/settings.html:473
+msgid ""
+"The database is replaced from this backup, then synced against your song "
+"files."
+msgstr "資料庫將由此備份取代，然後與你的歌曲檔案同步。"
+
+#. Irreversibility line in the restore confirm dialog.
+#: templates/settings.html:475 templates/settings.html:521
+msgid "The current database is backed up first, then overwritten."
+msgstr "會先備份目前的資料庫，然後將其覆寫。"
+
+#. Confirm button label in the restore dialog.
+#: templates/settings.html:477 templates/settings.html:522
+#: templates/settings.html:1048
+msgid "Restore"
+msgstr "還原"
+
+#. Title of the confirm dialog before deleting one saved backup.
+#: templates/settings.html:487
+msgid "Delete this backup?"
+msgstr "刪除此備份？"
+
+#. Body of the delete-backup confirm dialog.
+#: templates/settings.html:489
+msgid ""
+"This saved backup is removed. Your other backups and the current database "
+"are untouched."
+msgstr "此已儲存的備份將被移除。你的其他備份和目前的資料庫不受影響。"
+
+#. Irreversibility line in the delete-backup confirm dialog.
+#: templates/settings.html:491
+msgid "The backup file is permanently deleted."
+msgstr "備份檔案將被永久刪除。"
+
+#. Notification after a saved backup is deleted.
+#: templates/settings.html:499
+#, python-brace-format
+msgid "Backup deleted"
+msgstr "備份已刪除"
+
+#. Title of the confirm dialog before restoring an uploaded backup.
+#: templates/settings.html:518
+msgid "Restore from this file?"
+msgstr "從此檔案還原？"
+
+#. Body of the upload-restore confirm dialog.
+#: templates/settings.html:520
+msgid ""
+"The database is replaced from the uploaded backup, then synced against your "
+"song files."
+msgstr "資料庫將由上傳的備份取代，然後與你的歌曲檔案同步。"
+
+#. Title of the confirm dialog before erasing the whole database.
+#: templates/settings.html:534
+msgid "Reset the whole database?"
+msgstr "重設整個資料庫？"
+
+#. Body of the reset-database confirm dialog.
+#: templates/settings.html:536
+msgid ""
+"Erases the song metadata, singers and play history. The song index rebuilds "
+"from your files."
+msgstr "清除歌曲中繼資料、演唱者和播放紀錄。歌曲索引將根據你的檔案重建。"
+
+#. Irreversibility line in the reset-database confirm dialog.
+#: templates/settings.html:538
+msgid ""
+"The current database is backed up first, then erased. This cannot be undone."
+msgstr "會先備份目前的資料庫，然後將其清除。此動作無法復原。"
+
+#. Confirm button label in the reset-database dialog.
+#. Button which erases the entire database.
+#: templates/settings.html:540 templates/settings.html:1211
+msgid "Reset database"
+msgstr "重設資料庫"
+
+#. Notification after the database is reset.
+#: templates/settings.html:546
+msgid "Database reset"
+msgstr "資料庫已重設"
+
+#: templates/settings.html:549 templates/settings.html:552
+msgid "Reset failed"
+msgstr "重設失敗"
+
+#: templates/settings.html:568
 msgid "Library sync complete"
 msgstr "歌曲庫同步完成"
 
 #. Title of the admin section.
-#: templates/settings.html:316 templates/settings.html:765
+#: templates/settings.html:604 templates/settings.html:1150
 msgid "Admin"
 msgstr "管理員"
 
 #. Title fo the form to enter the administrator password.
-#: templates/settings.html:321
+#: templates/settings.html:609
 msgid "Enter the administrator password"
 msgstr "輸入管理員密碼"
 
 #. Text on submit button for the admin login form.
-#: templates/settings.html:329
+#: templates/settings.html:617
 msgid "Login"
 msgstr "登入"
 
 #. Tells a locked-out host how to reset a forgotten admin password.
-#: templates/settings.html:334
+#: templates/settings.html:622
 msgid ""
 "Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
 msgstr "忘記密碼了？請用 --admin-password 重新啟動 PiKaraoke 來設定新密碼。"
 
 #. Header of the settings section for the screen the videos play on, usually a
 #. TV, and what it shows between songs.
-#: templates/settings.html:346
+#: templates/settings.html:637
 msgid "Splash screen"
 msgstr "電視畫面"
 
 #. One-line summary under the Splash screen heading, naming the controls
 #. inside
 #. it.
-#: templates/settings.html:348
+#: templates/settings.html:639
 msgid "Logo, clock, screensaver and overlays"
 msgstr "標誌、時鐘、螢幕保護和畫面資訊"
 
 #. Checkbox label which enable/disables the URL display
-#: templates/settings.html:353
+#: templates/settings.html:644
 msgid "Hide the URL"
 msgstr "隱藏網址"
 
 #. Checkbox label which enable/disables the QR code display
-#: templates/settings.html:357
+#: templates/settings.html:648
 msgid "Hide the QR code"
 msgstr "隱藏 QR 碼"
 
 #. Checkbox label which enables/disables the karaoke session name shown under
 #. the logo on the splash screen
-#: templates/settings.html:361
+#: templates/settings.html:652
 msgid "Hide the session name"
 msgstr "隱藏場次名稱"
 
 #. Checkbox label which enables/disables the logo in the middle of the splash
 #. screen
-#: templates/settings.html:365
+#: templates/settings.html:656
 msgid "Hide the logo"
 msgstr "隱藏標誌"
 
 #. Checkbox label which enable/disables showing overlay data on the splash
 #. screen
-#: templates/settings.html:370
+#: templates/settings.html:661
 msgid "Hide all overlays"
 msgstr "隱藏所有畫面資訊"
 
-#: templates/settings.html:371
+#: templates/settings.html:662
 msgid "Now playing, up next and the QR code."
 msgstr "正在唱、下一首和 QR 碼。"
 
 #. Checkbox label which enable/disables notifications on the splash screen
-#: templates/settings.html:376
+#: templates/settings.html:667
 msgid "Hide notifications"
 msgstr "隱藏通知"
 
 #. Checkbox label which enable/disables the digital clock on the splash screen
-#: templates/settings.html:380
+#: templates/settings.html:671
 msgid "Show the clock"
 msgstr "顯示時鐘"
 
 #. Numberbox label for setting the inactive delay before showing the
 #. screensaver
-#: templates/settings.html:385
+#: templates/settings.html:676
 msgid "Screensaver after (seconds)"
 msgstr "螢幕保護啟動時間（秒）"
 
-#: templates/settings.html:386
+#: templates/settings.html:677
 msgid "0 turns it off."
 msgstr "設為 0 就是關閉。"
 
 #. Numberbox label for setting how large the text and overlays on the splash
 #. screen are drawn
-#: templates/settings.html:392
+#: templates/settings.html:683
 msgid "Size of the overlays"
 msgstr "畫面資訊大小"
 
-#: templates/settings.html:393
+#: templates/settings.html:684
 msgid "1 is normal size, 1.5 suits a large TV."
 msgstr "1 是正常大小，大電視建議 1.5。"
 
 #. Header of the settings section for the music and video the splash screen
 #. plays between songs.
-#: templates/settings.html:404
+#: templates/settings.html:695
 msgid "Background music and video"
 msgstr "背景音樂與影片"
 
 #. One-line summary under the Background music and video heading, naming the
 #. controls inside it.
-#: templates/settings.html:406
+#: templates/settings.html:697
 msgid "Idle-time music, video and volume"
 msgstr "沒唱歌時的音樂、影片和音量"
 
 #. Checkbox label which enable/disables background music on the Splash Screen
-#: templates/settings.html:411
+#: templates/settings.html:702
 msgid "Disable background music"
 msgstr "關閉背景音樂"
 
 #. Checkbox label which enable/disables background video on the Splash Screen
-#: templates/settings.html:415
+#: templates/settings.html:706
 msgid "Disable background video"
 msgstr "關閉背景影片"
 
 #. Numberbox label for setting the background music volume
-#: templates/settings.html:420
+#: templates/settings.html:711
 msgid "Background music volume"
 msgstr "背景音樂音量"
 
-#: templates/settings.html:421 templates/settings.html:441
+#: templates/settings.html:712 templates/settings.html:732
 msgid "0 to 100."
 msgstr "0 到 100。"
 
 #. Header of the settings section for how a song is played: volume,
 #. transcoding
 #. and microphones.
-#: templates/settings.html:432
+#: templates/settings.html:723
 msgid "Playback and audio"
 msgstr "播放與聲音"
 
 #. One-line summary under the Playback and audio heading, naming the controls
 #. inside it.
-#: templates/settings.html:434
+#: templates/settings.html:725
 msgid "Volume, next-song delay, transcoding and mics"
 msgstr "音量、換歌間隔、轉檔和麥克風"
 
 #. Numberbox label for setting the default video volume
-#: templates/settings.html:440
+#: templates/settings.html:731
 msgid "Default volume"
 msgstr "預設音量"
 
 #. Numberbox label for setting the delay before playing the next song
-#: templates/settings.html:446
+#: templates/settings.html:737
 msgid "Delay before the next song (seconds)"
 msgstr "換下一首前等待（秒）"
 
 #. Checkbox label which enable/disables audio volume normalization
-#: templates/settings.html:450
+#: templates/settings.html:741
 msgid "Normalize audio volume"
 msgstr "音量自動平衡"
 
 #. Checkbox label which enable/disables full transcode before playback
-#: templates/settings.html:455
+#: templates/settings.html:746
 msgid "Transcode fully before playing"
 msgstr "播放前先完整轉檔"
 
-#: templates/settings.html:456
+#: templates/settings.html:747
 msgid "Better browser compatibility, slower starts. Ignores the buffer size."
 msgstr "相容性較好，但開始播放較慢。會忽略緩衝大小設定。"
 
 #. Numberbox label for setting the buffer size in kilobytes
-#: templates/settings.html:462
+#: templates/settings.html:753
 msgid "Buffer size (kilobytes)"
 msgstr "緩衝大小（KB）"
 
-#: templates/settings.html:463
+#: templates/settings.html:754
 msgid "How much of a video is transcoded before it is sent to the screen."
 msgstr "影片要先轉檔多少，才送到電視播放。"
 
 #. Numberbox label for audio video synchronization
-#: templates/settings.html:469
+#: templates/settings.html:760
 msgid "Audio delay (seconds)"
 msgstr "聲音延遲（秒）"
 
-#: templates/settings.html:470
+#: templates/settings.html:761
 msgid "Negative plays the audio earlier, positive later."
 msgstr "負數讓聲音提早，正數讓聲音延後。"
 
-#. Checkbox label which enable/disables CDG pixel scaling
-#: templates/settings.html:476
-msgid "Enable CDG pixel scaling"
-msgstr "開啟 CDG 像素縮放"
+#. Checkbox label: render CDG server-side (pixel scaling) instead of on the
+#. player.
+#: templates/settings.html:767
+msgid "Render CDG server-side"
+msgstr "在伺服器端算繪 CDG"
 
-#: templates/settings.html:477
-msgid "Crisper visuals for CDG files, may increase CPU usage."
-msgstr "CDG 檔畫面更清晰，但可能比較耗 CPU。"
+#. Help under the server-side CDG rendering setting: what it renders and its
+#. cost.
+#: templates/settings.html:769
+msgid ""
+"Renders CDG and its background on the server, for players that can't do it "
+"themselves (some TVs). Off renders them on the player. Uses more CPU."
+msgstr "為無法自行算繪的播放器（部分電視）在伺服器端算繪 CDG 及其背景。關閉時在播放器端算繪。會占用更多 CPU。"
 
-#: templates/settings.html:486
+#. Checkbox label enabling an image or video background behind CDG/MP3+G
+#. graphics.
+#: templates/settings.html:775
+msgid "Background behind CDG lyrics"
+msgstr "CDG 歌詞後的背景"
+
+#. Help under the CDG background setting when a media folder is configured.
+#: templates/settings.html:778
+msgid "Shows images and videos from your folder behind the lyrics."
+msgstr "在歌詞後顯示你資料夾中的圖片和影片。"
+
+#. Terse help under the greyed-out CDG background setting; names the
+#. command-line option that enables it.
+#: templates/settings.html:782
+msgid "Set --cdg-bg-media-path to enable."
+msgstr "設定 --cdg-bg-media-path 以啟用。"
+
+#. Checkbox label for letting singers watch the playing song on their phone,
+#. synced to the TV.
+#: templates/settings.html:789
+msgid "Let singers watch on their phones"
+msgstr "允許演唱者在自己的手機上觀看"
+
+#. Help under the phone-video setting: what it does and its bandwidth cost.
+#: templates/settings.html:791
+msgid ""
+"Shows the playing video on the home screen, synced to the TV. Each phone "
+"adds to Wi-Fi use."
+msgstr "在首頁顯示正在播放的影片，與電視同步。手機越多，占用的 Wi-Fi 越多。"
+
+#. Numberbox label capping how many phones can watch the video at once.
+#: templates/settings.html:797
+msgid "Phones watching at once"
+msgstr "同時觀看的手機數"
+
+#. Help under the phone-watchers cap: why it is limited.
+#: templates/settings.html:799
+msgid "Each phone adds to Wi-Fi use, so keep this low."
+msgstr "手機越多占用的 Wi-Fi 越多，請保持較低數值。"
+
+#: templates/settings.html:808
 msgid ""
 "Microphones detected on the server. Audio is routed directly to speakers."
 msgstr "伺服器已偵測到麥克風，聲音會直接送到喇叭。"
 
-#: templates/settings.html:494
+#: templates/settings.html:816
 msgid "Latency"
 msgstr "延遲"
 
-#: templates/settings.html:502
+#: templates/settings.html:824
 msgid "Echo cancellation"
 msgstr "回音消除"
 
-#: templates/settings.html:504
+#: templates/settings.html:826
 msgid "Experimental"
 msgstr "實驗性功能"
 
-#: templates/settings.html:505
+#: templates/settings.html:827
 msgid "(reduces feedback, adds latency)"
 msgstr "（減少回授雜音，但會增加延遲）"
 
-#: templates/settings.html:513
+#: templates/settings.html:835
 msgid ""
 "Microphone support is unavailable. Required audio tools are not installed."
 msgstr "無法使用麥克風功能，缺少必要的音訊工具。"
 
-#: templates/settings.html:516
+#: templates/settings.html:838
 msgid "On Linux / Raspberry Pi, install it with:"
 msgstr "在 Linux / 樹莓派上，請用這個指令安裝："
 
-#: templates/settings.html:518
+#: templates/settings.html:840
 msgid "and restart PiKaraoke."
 msgstr "然後重新啟動 PiKaraoke。"
 
 #. One-line summary under the Queue heading, naming the controls inside it.
-#: templates/settings.html:532
+#: templates/settings.html:854
 msgid "Autoplay, songs per singer and fair queue"
 msgstr "自動播放、每人點歌數和輪流點歌"
 
-#: templates/settings.html:539
+#: templates/settings.html:861
 msgid "Play the next song automatically."
 msgstr "唱完自動播放下一首。"
 
 #. Numberbox label for limitting the number of songs for each player
-#: templates/settings.html:545
+#: templates/settings.html:867
 msgid "Songs per singer"
 msgstr "每人可點歌數"
 
-#: templates/settings.html:546
+#: templates/settings.html:868
 msgid "0 for no limit."
 msgstr "設為 0 就是不限制。"
 
 #. Checkbox label which enable/disables fair queue (round-robin) mode
-#: templates/settings.html:552
+#: templates/settings.html:874
 msgid "Enable fair queue"
 msgstr "開啟輪流點歌"
 
-#: templates/settings.html:553
+#: templates/settings.html:875
 msgid "Round-robin: singers take turns."
 msgstr "大家輪流唱，不會被同一個人包場。"
 
+#. One-line summary under the Singers heading, naming the controls inside it.
+#: templates/settings.html:888
+msgid "Password protection for singer names"
+msgstr "演唱者名稱的密碼保護"
+
+#. Checkbox label for making a singer password mandatory before queueing.
+#: templates/settings.html:894
+msgid "Require a singer password"
+msgstr "要求演唱者密碼"
+
+#: templates/settings.html:895
+msgid ""
+"Everyone must lock their name with a password before queueing a song or "
+"saving a favourite."
+msgstr "每個人在點歌或儲存最愛之前，都必須用密碼鎖定自己的名稱。"
+
 #. Header of the settings section for the score screen shown after each song.
-#: templates/settings.html:564
+#: templates/settings.html:906
 msgid "Scoring"
 msgstr "評分"
 
 #. One-line summary under the Scoring heading, naming the controls inside it.
-#: templates/settings.html:566
+#: templates/settings.html:908
 msgid "The score screen and its phrases"
 msgstr "分數畫面和評語"
 
 #. Checkbox label which enable/disables the Score Screen
-#: templates/settings.html:571
+#: templates/settings.html:913
 msgid "Disable the score screen after each song"
 msgstr "每首歌唱完後不顯示分數"
 
 #. Help text explaining how to add phrases
-#: templates/settings.html:576
+#: templates/settings.html:918
 msgid "Add one phrase per line in each box and hit save."
 msgstr "每個框框一行寫一句評語，寫完按儲存。"
 
 #. Title for LOW Score Phrases
-#: templates/settings.html:578
+#: templates/settings.html:920
 msgid "LOW Score Phrases (score < 30)"
 msgstr "低分評語（分數 < 30）"
 
 #. Placeholder for the low score phrases textarea
-#: templates/settings.html:580
+#: templates/settings.html:922
 msgid "Could be better..."
 msgstr "還可以更好..."
 
 #. Title for MID Score Phrases
-#: templates/settings.html:582
+#: templates/settings.html:924
 msgid "MID Score Phrases (30 <= score < 60)"
 msgstr "中等評語（30 <= 分數 < 60）"
 
 #. Placeholder for the MID score phrases textarea
-#: templates/settings.html:584
+#: templates/settings.html:926
 msgid "That was ok..."
 msgstr "還不錯..."
 
 #. Title for HIGH Score Phrases
-#: templates/settings.html:586
+#: templates/settings.html:928
 msgid "HIGH Score Phrases (60 <= score)"
 msgstr "高分評語（60 <= 分數）"
 
 #. Placeholder for the HIGH score phrases textarea
-#: templates/settings.html:588
+#: templates/settings.html:930
 msgid "Wonderful..."
 msgstr "太精彩了..."
 
 #. Button which saves the score phrases entered in the three boxes above it.
-#: templates/settings.html:590
+#: templates/settings.html:932
 msgid "Save phrases"
 msgstr "儲存評語"
 
 #. Header of the settings section for how songs download and how the Songs
 #. page
 #. shows them.
-#: templates/settings.html:599
+#: templates/settings.html:941
 msgid "Song display and downloading"
 msgstr "歌曲顯示與下載"
 
 #. One-line summary under the Song display and downloading heading, naming the
 #. controls inside it.
-#: templates/settings.html:601
+#: templates/settings.html:943
 msgid "Download quality, title cleanup and the Songs page"
 msgstr "下載畫質、歌名整理和歌曲頁"
 
 #. Checkbox label which enable/disables high quality video downloads
-#: templates/settings.html:606
+#: templates/settings.html:948
 msgid "Download high quality videos"
 msgstr "下載高畫質影片"
 
 #. Checkbox label which enables browsing the song library by folder
-#: templates/settings.html:611
+#: templates/settings.html:953
 msgid "Enable folder browsing"
 msgstr "開啟資料夾瀏覽"
 
-#: templates/settings.html:612
+#: templates/settings.html:954
 msgid "Adds a Folders view to the Songs page when the library has subfolders."
 msgstr "歌曲庫有子資料夾時，在歌曲頁加上資料夾檢視。"
 
 #. Label for the dropdown choosing how many songs are shown per page on the
 #. Songs page.
-#: templates/settings.html:617
+#: templates/settings.html:959
 msgid "Songs per page"
 msgstr "每頁歌曲數"
 
 #. Checkbox label which enables automatic cleanup of YouTube song titles
-#: templates/settings.html:628
+#: templates/settings.html:970
 msgid "Enable automatic YouTube title cleanup"
 msgstr "自動整理 YouTube 歌名"
 
-#: templates/settings.html:629
+#: templates/settings.html:971
 msgid "Strips noise words like \"Karaoke Version HD\"."
 msgstr "移除像「Karaoke Version HD」這類多餘字眼。"
 
-#. Header of the settings section for operations on the song database.
-#: templates/settings.html:644
-msgid "Database"
-msgstr "資料庫"
-
-#. One-line summary under the Database heading. Kept general on purpose,
-#. so it still fits as backup, restore and metadata tools join the section.
-#: templates/settings.html:647
-msgid "The song database and its upkeep"
-msgstr "歌曲資料庫與維護"
-
-#. Song count display in the database section.
-#: templates/settings.html:654
-msgid "Songs in database:"
-msgstr "資料庫中的歌曲："
-
-#. Help text explaining what Sync Now does.
-#: templates/settings.html:656
-msgid "Reconciles the library with the song directory in the background."
-msgstr "在背景比對歌曲庫和歌曲資料夾，讓兩邊一致。"
-
-#. Button to trigger a background library scan.
-#: templates/settings.html:659
-msgid "Sync Now"
-msgstr "立即同步"
-
 #. Label for the suggestion name order dropdown
-#: templates/settings.html:662
+#: templates/settings.html:978
 msgid "Order of iTunes suggested song names"
 msgstr "iTunes 建議歌名的順序"
 
 #. Option for naming songs artist first, e.g. "Abba - Waterloo".
-#: templates/settings.html:666
+#: templates/settings.html:982
 msgid "Artist - Title"
 msgstr "歌手 - 歌名"
 
 #. Option for naming songs title first, e.g. "Waterloo - Abba".
-#: templates/settings.html:668
+#: templates/settings.html:984
 msgid "Title - Artist"
 msgstr "歌名 - 歌手"
 
+#. Checkbox label for renaming a new download to its iTunes match
+#. automatically.
+#: templates/settings.html:1000
+msgid "Auto-rename new downloads on a confident match"
+msgstr "在確信相符時自動重新命名新下載"
+
+#: templates/settings.html:1001
+msgid ""
+"Only on an exact iTunes match of both artist and title, which the country "
+"above may name in its own language."
+msgstr "僅當演唱者和標題在 iTunes 上完全相符時，上方所選國家可能以其本國語言命名。"
+
+#. Header of the settings section for operations on the song database.
+#: templates/settings.html:1015
+msgid "Database"
+msgstr "資料庫"
+
+#. One-line summary under the Database heading.
+#: templates/settings.html:1017
+msgid "Song count, syncing, backup and restore"
+msgstr "歌曲數量、同步、備份與還原"
+
+#. Song count display in the database section.
+#: templates/settings.html:1024
+msgid "Songs in database:"
+msgstr "資料庫中的歌曲："
+
+#. Help text explaining what Sync Now does.
+#: templates/settings.html:1026
+msgid "Reconciles the library with the song directory in the background."
+msgstr "在背景比對歌曲庫和歌曲資料夾，讓兩邊一致。"
+
+#. Title beside the Back up now button.
+#: templates/settings.html:1034
+msgid "Backup"
+msgstr "備份"
+
+#. Help text explaining what a backup saves.
+#: templates/settings.html:1036
+msgid ""
+"Saves the metadata, singers and play history the song files cannot rebuild."
+msgstr "儲存歌曲檔案無法重建的中繼資料、演唱者和播放紀錄。"
+
+#. Button that writes a database backup.
+#: templates/settings.html:1039
+msgid "Back up now"
+msgstr "立即備份"
+
+#: templates/settings.html:1049
+#, python-format
+msgid "Download"
+msgstr "下載"
+
+#. Help text beside the Upload a backup button.
+#: templates/settings.html:1056
+msgid "Restore from a backup kept on another device."
+msgstr "從存放在其他裝置上的備份還原。"
+
+#. Button that opens a file picker to restore from an uploaded backup.
+#: templates/settings.html:1060
+msgid "Upload a backup"
+msgstr "上傳備份"
+
+#. Switch label to write a backup each time the server starts.
+#: templates/settings.html:1063
+msgid "Back up when the server starts"
+msgstr "伺服器啟動時備份"
+
+#. Label for the number of backups to keep before the oldest are pruned.
+#: templates/settings.html:1067
+msgid "Backups to keep"
+msgstr "保留的備份數"
+
+#. Label for the read-only backup directory path, set at launch with
+#. --backup-path.
+#: templates/settings.html:1073
+msgid "Backup location"
+msgstr "備份位置"
+
 #. Header of the settings section for the interface language and the computer
 #. running Pikaraoke.
-#: templates/settings.html:689
+#: templates/settings.html:1084
 msgid "System"
 msgstr "系統"
 
 #. One-line summary under the System heading, naming the controls inside it.
-#: templates/settings.html:691
+#: templates/settings.html:1086
 msgid "Language, keep-awake and yt-dlp updates"
 msgstr "語言、防止休眠和 yt-dlp 更新"
 
-#. Label for language selection dropdown
-#: templates/settings.html:696
-msgid "Language"
-msgstr "語言"
-
 #. Shown instead of the keep-awake checkbox when running in a container.
-#: templates/settings.html:708
+#: templates/settings.html:1103
 msgid ""
 "Keep the server awake: unavailable in a container. Disable sleep on the "
 "host."
 msgstr "防止伺服器休眠：在容器中無法使用，請在主機上關閉休眠。"
 
 #. Shown instead of the keep-awake checkbox when the required tool is missing.
-#: templates/settings.html:710
+#: templates/settings.html:1105
 msgid ""
 "Keep the server awake: needs systemd-inhibit (Linux) or caffeinate (macOS)."
 msgstr "防止伺服器休眠：需要 systemd-inhibit（Linux）或 caffeinate（macOS）。"
 
 #. Shown instead of the keep-awake checkbox on platforms without a wake lock.
-#: templates/settings.html:712
+#: templates/settings.html:1107
 msgid "Keep the server awake: not supported on this platform."
 msgstr "防止伺服器休眠：這個平台不支援。"
 
 #. Checkbox label which stops the server machine from sleeping
-#: templates/settings.html:717
+#: templates/settings.html:1112
 msgid "Keep the server awake while PiKaraoke is running"
 msgstr "PiKaraoke 執行時防止伺服器休眠"
 
 #. Label for the YT-DLP update on the updates section
-#: templates/settings.html:726
+#: templates/settings.html:1119
 msgid "YT-DLP update"
 msgstr "yt-dlp 更新"
 
-#. Text explaining why you might want to update yt-dlp.
-#: templates/settings.html:728
-#, python-format
+#. Help text beside the yt-dlp update button.
+#: templates/settings.html:1121
 msgid ""
-"\n"
-"\t\t\t\t\t\tIf downloads or searches stopped working, updating yt-dlp will probably fix it.<br/>\n"
-"\t\t\t\t\t\tThe current installed version is: \"%(youtubedl_version)s\".\n"
-"\t\t\t\t\t"
-msgstr ""
-"\n"
-"\t\t\t\t\t\t如果下載或搜尋失效，更新 yt-dlp 通常就能解決。<br/>\n"
-"\t\t\t\t\t\t目前安裝的版本是：「%(youtubedl_version)s」。\n"
-"\t\t\t\t\t"
-
-#. Help text which explains why updating yt-dlp can fail. The log is a file on
-#. the machine running Pikaraoke.
-#: templates/settings.html:733
-msgid ""
-"* This update link above may fail if you don't have proper file permissions.\n"
-"\t\t\t\t\t\t\tCheck the pikaraoke log for errors."
-msgstr ""
-"* 如果檔案權限不足，上面的更新可能會失敗。\n"
-"\t\t\t\t\t\t\t請查看 PiKaraoke 的記錄檔找出錯誤。"
-
-#. Text for the link which will try and update yt-dlp on the machine running
-#. Pikaraoke.
-#: templates/settings.html:739
-msgid "Update yt-dlp"
-msgstr "更新 yt-dlp"
+"Updates yt-dlp to the latest version, which may fix broken downloads and "
+"searches."
+msgstr "將 yt-dlp 更新到最新版本，可能修復無法使用的下載和搜尋。"
 
 #. Title for section containing a few other options on the Info page.
 #. Text for button
-#: templates/settings.html:746 templates/settings.html:755
+#: templates/settings.html:1131 templates/settings.html:1140
 msgid "Expand Raspberry Pi filesystem"
 msgstr "擴充樹莓派儲存空間"
 
 #. Explainitory text which explains why you might want to expand the
 #. filesystem.
-#: templates/settings.html:748
+#: templates/settings.html:1133
 msgid ""
 "If you just installed the pre-built pikaraoke pi image and your SD card is larger than 4GB,\n"
 "\t\t\t\t\t\t\tyou may want to expand the filesystem to utilize the remaining space. You only need to do this once.\n"
@@ -2111,63 +2851,54 @@ msgstr ""
 "\t\t\t\t\t\t\t系統會重新開機。"
 
 #. Explains the admin password field when a password is already set.
-#: templates/settings.html:771
+#: templates/settings.html:1156
 msgid ""
 "Change the administrator password. Every other device will need to log in "
 "again."
 msgstr "變更管理員密碼，其他裝置都需要重新登入。"
 
 #. Explains the admin password field when no password has been set.
-#: templates/settings.html:774
+#: templates/settings.html:1159
 msgid ""
 "Everyone on the network is an admin. Set a password to keep the player "
 "controls, song editing and shutdown to yourself."
 msgstr "目前同一個網路裡的每個人都是管理員。設定密碼後，只有你能控制播放、編輯歌曲和關機。"
 
 #. Button which saves a new administrator password.
-#: templates/settings.html:783
+#: templates/settings.html:1168
 msgid "Save password"
 msgstr "儲存密碼"
 
-#. Button which removes the administrator password, making everyone an admin.
-#: templates/settings.html:792
-msgid "Clear password"
-msgstr "清除密碼"
-
-#. Title of the card holding the two destructive reset actions, set apart at
-#. the foot of the page.
-#: templates/settings.html:807
-msgid "Reset"
-msgstr "重設"
-
 #. Help text explaining what Reset settings does.
-#: templates/settings.html:812
+#: templates/settings.html:1197
 msgid "Returns every setting to its default."
 msgstr "把所有設定恢復成預設值。"
 
-#. Button which returns every preference to its default.
-#: templates/settings.html:814
-msgid "Reset settings"
-msgstr "重設所有設定"
-
 #. Help text explaining what Reset all history does.
-#: templates/settings.html:818
+#: templates/settings.html:1203
 msgid "Deletes every session and every play on record. This cannot be undone."
 msgstr "刪除所有場次和演唱紀錄，刪除後無法復原。"
 
 #. Button which deletes the entire play history, every session and every play.
-#: templates/settings.html:820
+#: templates/settings.html:1205
 msgid "Reset all history"
 msgstr "清除所有演唱紀錄"
 
+#. Help text explaining what Reset database does.
+#: templates/settings.html:1209
+msgid ""
+"Erases the whole database: the song metadata, singers and play history "
+"together. The song index rebuilds from the files. This cannot be undone."
+msgstr "清除整個資料庫：歌曲中繼資料、演唱者和播放紀錄一併清除。歌曲索引將根據檔案重建。此動作無法復原。"
+
 #. Title of the section on shutting down / turning off the machine running
 #. Pikaraoke.
-#: templates/settings.html:828
+#: templates/settings.html:1219
 msgid "Shutdown"
 msgstr "關機"
 
 #. Explainitory text which explains why to use the shutdown link.
-#: templates/settings.html:834
+#: templates/settings.html:1225
 msgid ""
 "Don't just pull the plug! Always shut down your server properly to avoid "
 "data corruption."
@@ -2175,130 +2906,149 @@ msgstr "不要直接拔電源！請用正常方式關機，以免資料損壞。
 
 #. Text for button which turns off Pikaraoke for everyone using it at your
 #. house.
-#: templates/settings.html:841
+#: templates/settings.html:1232
 msgid "Quit Pikaraoke"
 msgstr "關閉 PiKaraoke"
 
 #. Text for button which reboots the machine running Pikaraoke.
-#: templates/settings.html:845
+#: templates/settings.html:1236
 msgid "Reboot System"
 msgstr "重新開機"
 
 #. Text for button which turn soff the machine running Pikaraoke.
-#: templates/settings.html:848
+#: templates/settings.html:1239
 msgid "Shutdown System"
 msgstr "關閉電腦"
 
 #. Shown on the Singers page before anyone has sung or starred a song.
-#: templates/singers.html:35
+#: templates/singers.html:36
 msgid "No singers yet."
 msgstr "還沒有任何演唱者。"
 
 #. Count of singers ticked for a bulk action. {count} is replaced with a
 #. number.
-#: templates/singers.html:37
+#: templates/singers.html:38
 #, python-brace-format
 msgid "{count} selected"
 msgstr "已選 {count} 位"
 
 #. Tag shown against a singer merged into another. {name} is the surviving
 #. name.
-#: templates/singers.html:39
+#: templates/singers.html:40
 #, python-brace-format
 msgid "merged into {name}"
 msgstr "已合併到 {name}"
 
 #. A singer's play total in the merge dialog, singular. {count} is 1.
-#: templates/singers.html:41
+#: templates/singers.html:42
 #, python-brace-format
 msgid "{count} play"
 msgstr "唱過 {count} 首"
 
 #. A singer's play total in the merge dialog, plural. {count} is replaced with
 #. a number.
-#: templates/singers.html:43
+#: templates/singers.html:44
 #, python-brace-format
 msgid "{count} plays"
 msgstr "唱過 {count} 首"
 
 #. Title of the dialog confirming a delete of singers.
-#: templates/singers.html:45
+#: templates/singers.html:46
 msgid "Delete singers"
 msgstr "刪除演唱者"
 
 #. Confirmation before deleting singers who have no plays. {count} is replaced
 #. with a number.
-#: templates/singers.html:47
+#: templates/singers.html:48
 #, python-brace-format
 msgid "Delete {count} singer(s)?"
 msgstr "要刪除 {count} 位演唱者嗎？"
 
 #. Confirmation before deleting singers, naming the plays destroyed with them.
 #. {count} and {plays} are numbers.
-#: templates/singers.html:49
+#: templates/singers.html:50
 #, python-brace-format
 msgid "Delete {count} singer(s) and their {plays} play(s)?"
 msgstr "要刪除 {count} 位演唱者，以及這些人的 {plays} 筆演唱紀錄嗎？"
 
-#. Irreversibility line shown on its own beneath a destructive confirmation.
-#: templates/singers.html:51 templates/singers.html:527
-msgid "This cannot be undone."
-msgstr "刪除後無法復原。"
-
-#. Button confirming the delete in the delete dialog.
-#. Button which deletes the selected singers.
-#: templates/singers.html:53 templates/singers.html:474
-#: templates/singers.html:476
-msgid "Delete"
-msgstr "刪除"
-
 #. Shown after a delete when none of the selected singers could be found
 #. (already removed elsewhere).
-#: templates/singers.html:55
+#: templates/singers.html:56
 msgid "Nothing deleted: those singers were no longer there."
 msgstr "沒有刪除任何人：這些演唱者已經不在了。"
 
 #. Shown after a delete that removed some; the rest were already gone.
 #. {deleted} and {requested} are numbers.
-#: templates/singers.html:57
+#: templates/singers.html:58
 #, python-brace-format
 msgid "Deleted {deleted} of {requested}; the rest were no longer there."
 msgstr "已刪除 {deleted} 位（共選 {requested} 位），其餘的已經不在了。"
 
 #. Summary in the merge dialog of which name is folded into which. {loser} and
 #. {survivor} are names.
-#: templates/singers.html:59
+#: templates/singers.html:60
 #, python-brace-format
 msgid "{loser} will be merged into {survivor}"
 msgstr "「{loser}」會合併到「{survivor}」"
 
+#. Tooltip on the lock icon beside a password-protected singer.
+#: templates/singers.html:62
+msgid "Password protected"
+msgstr "受密碼保護"
+
+#. Title of the dialog confirming clearing singer password locks.
+#: templates/singers.html:64
+msgid "Clear password lock"
+msgstr "清除密碼鎖"
+
+#. Confirmation before clearing password locks. {count} is replaced with a
+#. number.
+#: templates/singers.html:66
+#, python-brace-format
+msgid ""
+"Clear the password on {count} singer(s)? They keep their data and can set a "
+"new one."
+msgstr "清除 {count} 位演唱者的密碼？他們會保留資料，並可設定新密碼。"
+
+#. Button confirming the clear-lock in its dialog.
+#. Button which clears the password lock on the selected singers.
+#: templates/singers.html:68 templates/singers.html:510
+#: templates/singers.html:512
+msgid "Clear lock"
+msgstr "清除鎖定"
+
+#. Shown after clearing locks when none of the selected singers had one.
+#: templates/singers.html:70
+msgid "Nothing to clear: none of those singers had a password."
+msgstr "沒有可清除的內容：這些演唱者都沒有設定密碼。"
+
 #. Checkbox which hides singers that were merged into another.
-#: templates/singers.html:463
+#: templates/singers.html:499
 msgid "Hide merged"
 msgstr "隱藏已合併的"
 
 #. Button which merges two selected singers into one.
 #. Button confirming a merge of two singers in the merge dialog.
-#: templates/singers.html:469 templates/singers.html:471
-#: templates/singers.html:537
+#: templates/singers.html:505 templates/singers.html:507
+#: templates/singers.html:579
 msgid "Merge"
 msgstr "合併"
 
 #. Tooltip on the select-column header icon above the row checkboxes.
-#: templates/singers.html:494
+#: templates/singers.html:535
 msgid "Select singers to merge or delete"
 msgstr "選擇要合併或刪除的演唱者"
 
 #. Singer list column header for the date the singer first sang.
-#: templates/singers.html:504
+#: templates/singers.html:545
 msgid "Added"
 msgstr "加入日期"
 
-#: templates/singers.html:516
+#: templates/singers.html:557
 msgid "Merge singers"
 msgstr "合併演唱者"
 
-#: templates/singers.html:520
+#: templates/singers.html:561
 msgid "Everything moves onto the name you keep."
 msgstr "所有紀錄都會移到保留的名字底下。"
 
@@ -2313,22 +3063,22 @@ msgid ""
 msgstr "這個瀏覽器支援不完整，播放可能會有問題。建議使用 Chrome、Safari、Firefox 或 Edge。"
 
 #. Label for the next song to be played in the queue.
-#: templates/splash.html:94
+#: templates/splash.html:103
 msgid "Up next:"
 msgstr "下一首："
 
 #. Label for the next singer in the queue.
-#: templates/splash.html:101
+#: templates/splash.html:110
 msgid "Next singer:"
 msgstr "下一位："
 
 #. The title of the score screen, telling the user their singing score
-#: templates/splash.html:121
+#: templates/splash.html:155
 msgid "Your Score"
 msgstr "你的分數"
 
 #. Prompt for interaction in order to enable video autoplay.
-#: templates/splash.html:135
+#: templates/splash.html:169
 msgid ""
 "Due to limitations with browser permissions, you must interact\n"
 "      with the page once before it allows autoplay of videos. Pikaraoke will not\n"
@@ -2340,6 +3090,181 @@ msgstr ""
 "      <a onClick=\"handleConfirmation()\">確認</a>。"
 
 #. Button to confirm to enable video autoplay.
-#: templates/splash.html:148
+#: templates/splash.html:182
 msgid "Confirm"
 msgstr "確認"
+
+#. Generic error on an upload row when no specific reason came back.
+#: templates/upload.html:73
+msgid "Upload failed"
+msgstr "上傳失敗"
+
+#. Error when an uploaded file is larger than the server accepts.
+#: templates/upload.html:100
+msgid "File is too large"
+msgstr "檔案過大"
+
+#: templates/upload.html:169
+msgid "Back to Add New"
+msgstr "返回「找新歌」"
+
+#. Link on the upload page back to the Add New search page.
+#: templates/upload.html:170
+msgid "Back"
+msgstr "返回"
+
+#. Subtitle under the Upload Files heading.
+#: templates/upload.html:176
+msgid "Add karaoke files from this device"
+msgstr "從此裝置加入卡拉OK檔案"
+
+#. Primary instruction in the drag-and-drop upload area.
+#: templates/upload.html:185
+msgid "Drag files here, or click to choose"
+msgstr "將檔案拖曳到此處，或點選以選擇"
+
+#. Help text listing what can be uploaded. Drop each song with its companion
+#. file together.
+#: templates/upload.html:187
+msgid ""
+"Video files, zipped CDG, or a song with its .cdg or .ass (drop them "
+"together)"
+msgstr "影片檔案、打包成 ZIP 的 CDG，或附帶 .cdg 或 .ass 的歌曲（一起拖入）"
+
+#. Heading of the panel showing which network the box is on now.
+#: templates/wifi.html:12
+msgid "Current network"
+msgstr "目前的網路"
+
+#. Placeholder while the current network is being looked up.
+#: templates/wifi.html:18
+msgid "Checking…"
+msgstr "正在檢查…"
+
+#. Intro line above the hotspot name and password guests use to join.
+#: templates/wifi.html:22
+msgid "Guests join this network to sing:"
+msgstr "來賓連接此網路即可一起唱："
+
+#. Label before the hotspot's network name.
+#: templates/wifi.html:25
+msgid "Network"
+msgstr "網路"
+
+#. Label of the editable field holding the password guests type to join the
+#. hotspot.
+#: templates/wifi.html:30
+msgid "Password guests type"
+msgstr "來賓輸入的密碼"
+
+#. Hint under the hotspot password field.
+#: templates/wifi.html:41
+msgid "8 to 63 characters. Takes effect the next time the hotspot starts."
+msgstr "8 到 63 個字元。將在熱點下次啟動時生效。"
+
+#. Heading of the list of nearby Wi-Fi networks to join.
+#: templates/wifi.html:51
+msgid "Choose a network"
+msgstr "選擇網路"
+
+#. Button that scans again for nearby networks.
+#: templates/wifi.html:55
+msgid "Rescan"
+msgstr "重新掃描"
+
+#. Heading of the list of remembered networks that rejoin without a password.
+#: templates/wifi.html:65
+msgid "Saved networks"
+msgstr "已儲存的網路"
+
+#. Heading of the form that joins the chosen or typed network.
+#. Button that starts joining the chosen network.
+#: templates/wifi.html:75 templates/wifi.html:106
+msgid "Connect"
+msgstr "連線"
+
+#. Label of the field holding the network name to join.
+#: templates/wifi.html:80
+msgid "Network name"
+msgstr "網路名稱"
+
+#. Hint under the network-name field, for networks that do not appear in a
+#. scan.
+#: templates/wifi.html:85
+msgid "For a hidden network, or a phone's hotspot you are about to switch on."
+msgstr "用於隱藏網路，或你即將開啟的手機熱點。"
+
+#. Warning shown before connecting, explaining the hotspot drops when the box
+#. switches networks.
+#: templates/wifi.html:101
+msgid ""
+"Connecting moves PiKaraoke onto this network. Every phone on the hotspot, "
+"including this one, will disconnect. Watch the TV to see what happens."
+msgstr "連線後 PiKaraoke 會切換到此網路。熱點上的所有手機（包括這一台）都會斷線。請看電視了解狀況。"
+
+#: templates/wifi.html:127
+msgid "Connected to"
+msgstr "已連線到"
+
+#: templates/wifi.html:128
+msgid "Connected by Ethernet"
+msgstr "已透過乙太網路連線"
+
+#: templates/wifi.html:129
+msgid "Connected by Ethernet, Wi-Fi also on:"
+msgstr "已透過乙太網路連線，Wi-Fi 也已開啟："
+
+#: templates/wifi.html:130
+msgid "Broadcasting the hotspot"
+msgstr "正在廣播熱點"
+
+#: templates/wifi.html:131
+msgid "Not connected to any network."
+msgstr "未連線到任何網路。"
+
+#: templates/wifi.html:132
+msgid "Scanning for networks…"
+msgstr "正在掃描網路…"
+
+#: templates/wifi.html:133
+msgid "No networks found. Try Rescan."
+msgstr "找不到網路。請嘗試重新掃描。"
+
+#: templates/wifi.html:134
+msgid "Secured"
+msgstr "已加密"
+
+#: templates/wifi.html:135
+msgid "Saved - no password needed"
+msgstr "已儲存 — 不需要密碼"
+
+#: templates/wifi.html:136
+msgid "Switching network. Watch the TV to see what happens."
+msgstr "正在切換網路。請看電視了解狀況。"
+
+#: templates/wifi.html:137
+msgid "Enter or choose a network name first."
+msgstr "請先輸入或選擇一個網路名稱。"
+
+#: templates/wifi.html:138
+msgid "This network is secured. Type its password to join."
+msgstr "此網路已加密。請輸入其密碼以加入。"
+
+#: templates/wifi.html:139
+msgid "Switch network?"
+msgstr "切換網路？"
+
+#: templates/wifi.html:140
+#, python-brace-format
+msgid ""
+"PiKaraoke will join \"{network}\". Every phone on the hotspot, including "
+"this one, will disconnect. Watch the TV to see what happens."
+msgstr "PiKaraoke 將連線到「{network}」。熱點上的所有手機（包括這一台）都會斷線。請看電視了解狀況。"
+
+#: templates/wifi.html:141
+msgid "Switch"
+msgstr "切換"
+
+#: templates/wifi.html:142
+msgid "Could not reach PiKaraoke to switch networks."
+msgstr "無法連接 PiKaraoke 以切換網路。"

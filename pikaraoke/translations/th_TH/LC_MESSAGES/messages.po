@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-28 08:48+1000\n"
+"POT-Creation-Date: 2026-12-27 16:40+1100\n"
 "PO-Revision-Date: 2025-01-14 10:20-0800\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: th_TH <LL@li.org>\n"
@@ -18,10 +18,32 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.17.0\n"
 
+#: karaoke.py:455
+msgid ""
+"The song library stopped syncing - a drive may be unmounted. Reconnect it "
+"and sync again."
+msgstr ""
+"คลังเพลงหยุดซิงค์แล้ว ไดรฟ์อาจถูกถอดออก โปรดเชื่อมต่อใหม่แล้วซิงค์อีกครั้ง"
+
+# auto-translated
+#. Button on the library-unmounted alert; jumps to the Sync Now control.
+#. Button to trigger a background library scan.
+#: karaoke.py:458 templates/settings.html:1029
+msgid "Sync Now"
+msgstr "ซิงค์ทันที"
+
+#: karaoke.py:498
+msgid "Database restored. Syncing against your songs."
+msgstr "กู้คืนฐานข้อมูลแล้ว กำลังซิงค์กับเพลงของคุณ"
+
+#: karaoke.py:507
+msgid "Database reset. Rebuilding from your songs."
+msgstr "รีเซ็ตฐานข้อมูลแล้ว กำลังสร้างใหม่จากเพลงของคุณ"
+
 # auto-translated
 #. Message shown after the song is transposed, first is the semitones and then
 #. the song name
-#: karaoke.py:559
+#: karaoke.py:939
 #, python-format
 msgid "Transposing by %s semitones: %s"
 msgstr "ย้ายตาม %s ครึ่งเสียง: %s"
@@ -29,292 +51,401 @@ msgstr "ย้ายตาม %s ครึ่งเสียง: %s"
 # auto-translated
 #. Message shown after the volume is changed, will be followed by the volume
 #. level
-#: karaoke.py:573
+#: karaoke.py:952
 #, python-format
 msgid "Volume: %s"
 msgstr "ระดับเสียง: %s"
 
 # auto-translated
-#: lib/download_manager.py:264
+#. Message shown after the song is skipped, will be followed by song name
+#: karaoke.py:984 lib/playback_controller.py:344
+#, python-format
+msgid "Skip: %s"
+msgstr "ข้าม: %s"
+
+#. Error when a chosen password is shorter than the minimum length.
+#: lib/auth.py:47
+#, python-format
+msgid "Password must be at least %(min)d characters"
+msgstr "รหัสผ่านต้องมีอย่างน้อย %(min)d ตัวอักษร"
+
+#. Error when a chosen password is longer than the maximum length.
+#: lib/auth.py:50
+#, python-format
+msgid "Password must be %(max)d characters or fewer"
+msgstr "รหัสผ่านต้องมีไม่เกิน %(max)d ตัวอักษร"
+
+# auto-translated
+#. Message shown when someone who is not the host tries a host-only action.
+#: lib/auth.py:179
+msgid "You don't have permission to do that"
+msgstr "คุณไม่มีสิทธิ์ทำสิ่งนั้น"
+
+#. Admin alert counting failed downloads. %(num)d is the number.
+#: lib/download_manager.py:245
+#, python-format
+msgid "%(num)d download failed"
+msgid_plural "%(num)d downloads failed"
+msgstr[0] "ดาวน์โหลดล้มเหลว %(num)d รายการ"
+
+# auto-translated
+#. Button on the failed-downloads alert; opens the Queue page.
+#: lib/download_manager.py:255
+msgid "View queue"
+msgstr "ดูคิว"
+
+# auto-translated
+#: lib/download_manager.py:295
 #, python-format
 msgid "Download queued (#%d): %s"
 msgstr "ดาวน์โหลดอยู่ในคิว (#%d): %s"
 
 # auto-translated
 #. Message shown when download is added and will start immediately
-#: lib/download_manager.py:268
+#: lib/download_manager.py:299
 #, python-format
 msgid "Download starting: %s"
 msgstr "เริ่มดาวน์โหลด: %s"
 
 # auto-translated
 #. Message shown when download actually starts (after waiting in queue)
-#: lib/download_manager.py:457
+#: lib/download_manager.py:493
 #, python-format
 msgid "Downloading video: %s"
 msgstr "กำลังดาวน์โหลดวิดีโอ: %s"
 
 # auto-translated
-#: lib/download_manager.py:483
+#: lib/download_manager.py:519
 msgid "Error downloading song: "
 msgstr "เกิดข้อผิดพลาดในการดาวน์โหลดเพลง:"
 
 # auto-translated
-#: lib/download_manager.py:503
+#: lib/download_manager.py:540
 #, python-format
 msgid "Downloaded and queued: %s"
 msgstr "ดาวน์โหลดและเข้าคิวแล้ว: %s"
 
 # auto-translated
 #. Message shown after the download is completed but not queued
-#: lib/download_manager.py:507
+#: lib/download_manager.py:544
 #, python-format
 msgid "Downloaded: %s"
 msgstr "ดาวน์โหลดแล้ว: %s"
 
 # auto-translated
-#: lib/download_manager.py:531
+#: lib/download_manager.py:580
 msgid "Error queueing song: "
 msgstr "เกิดข้อผิดพลาดในการเข้าคิวเพลง:"
 
 # auto-translated
-#: lib/playback_controller.py:91
+#: lib/playback_controller.py:136
 #, python-format
 msgid "Song file not found: %s"
 msgstr "ไม่พบไฟล์เพลง: %s"
 
 # auto-translated
-#: lib/playback_controller.py:125
+#: lib/playback_controller.py:166
 msgid "Stream was not playable! Skipping track"
 msgstr "ไม่สามารถเล่นสตรีมได้! ข้ามแทร็ก"
 
 # auto-translated
 #. Message shown when the song ends abnormally
-#: lib/playback_controller.py:163
+#: lib/playback_controller.py:308
 #, python-format
 msgid "Song ended abnormally: %s"
 msgstr "เพลงจบลงอย่างผิดปกติ: %s"
 
 # auto-translated
-#. Message shown after the song is skipped, will be followed by song name
-#: lib/playback_controller.py:191
-#, python-format
-msgid "Skip: %s"
-msgstr "ข้าม: %s"
-
-# auto-translated
 #. Message shown after the song is resumed, will be followed by song name
-#: lib/playback_controller.py:207
+#: lib/playback_controller.py:360
 #, python-format
 msgid "Resume: %s"
 msgstr "ดำเนินการต่อ: %s"
 
 # auto-translated
 #. Message shown after the song is paused, will be followed by song name
-#: lib/playback_controller.py:210
+#: lib/playback_controller.py:363
 #, python-format
 msgid "Pause: %s"
 msgstr "หยุดชั่วคราว: %s"
 
 # auto-translated
-#: lib/preference_manager.py:144
+#: lib/preference_manager.py:157
 msgid "Your preferences were changed successfully"
 msgstr "การเปลี่ยนแปลงการตั้งค่าของคุณสำเร็จแล้ว"
 
 # auto-translated
-#: lib/preference_manager.py:147 templates/info.html:19
+#: lib/preference_manager.py:160 templates/settings.html:19
 msgid "Something went wrong! Your preferences were not changed"
 msgstr "มีบางอย่างผิดพลาด! การตั้งค่าของคุณไม่เปลี่ยนแปลง"
 
 # auto-translated
-#: lib/preference_manager.py:164
+#: lib/preference_manager.py:177
 msgid "Your preferences were cleared successfully"
 msgstr "การตั้งค่าของคุณถูกล้างเรียบร้อยแล้ว"
 
 # auto-translated
-#: lib/preference_manager.py:167
+#: lib/preference_manager.py:180
 msgid "Something went wrong! Your preferences were not cleared"
 msgstr "มีบางอย่างผิดพลาด! การตั้งค่าของคุณไม่ได้รับการล้าง"
 
 # auto-translated
-#: lib/queue_manager.py:128
+#: lib/queue_manager.py:129
 #, python-format
 msgid "Song is already in the queue: %s"
 msgstr "เพลงอยู่ในคิวแล้ว: %s"
 
 # auto-translated
-#: lib/queue_manager.py:136
+#: lib/queue_manager.py:137
 #, python-format
 msgid "You reached the limit of %s song(s) from an user in queue!"
 msgstr "คุณถึงขีดจำกัด %s เพลงจากผู้ใช้ในคิวแล้ว!"
 
 # auto-translated
-#: lib/queue_manager.py:149
+#: lib/queue_manager.py:150
 #, python-format
 msgid "%s added to top of queue: %s"
 msgstr "เพิ่ม %s ที่ด้านบนของคิว: %s"
 
 # auto-translated
-#: lib/queue_manager.py:158
+#: lib/queue_manager.py:159
 #, python-format
 msgid "%s added to the queue: %s"
 msgstr "%s ถูกเพิ่มเข้าไปในคิว: %s"
 
 # auto-translated
-#: lib/queue_manager.py:170
+#: lib/queue_manager.py:174
 #, python-format
 msgid "Song added to the queue: %s"
 msgstr "เพิ่มเพลงในคิว: %s"
 
 # auto-translated
 #. Message shown after the queue is cleared
-#: lib/queue_manager.py:227
+#. Title of the dialog confirming a clear of the whole song queue.
+#. Button label confirming a clear of the whole song queue.
+#: lib/queue_manager.py:253 templates/base.html:79 templates/base.html:83
 msgid "Clear queue"
 msgstr "เคลียร์คิว"
 
 # auto-translated
-#: lib/stream_manager.py:124
+#: lib/stream_manager.py:166
 #, python-format
 msgid "Error resolving file: %s"
 msgstr "เกิดข้อผิดพลาดในการแก้ไขไฟล์: %s"
 
 # auto-translated
-#: lib/stream_manager.py:160
+#: lib/stream_manager.py:235
 msgid "Failed to prepare stream"
 msgstr "ไม่สามารถเตรียมสตรีมได้"
 
 # auto-translated
+#. Button on the update alert that opens the PiKaraoke download page.
+#: lib/version_check.py:69
+msgid "Download the update"
+msgstr "ดาวน์โหลดการอัปเดต"
+
+# auto-translated
+#. Admin alert announcing a newer PiKaraoke release. %(version)s is the
+#. release
+#. number.
+#: lib/version_check.py:84
+#, python-format
+msgid "PiKaraoke %(version)s is available"
+msgstr "PiKaraoke %(version)s พร้อมให้ใช้งานแล้ว"
+
+#. Admin alert when searches fail and yt-dlp can self-update here.
+#: lib/ytdl_health.py:27
+msgid "Searches are failing. Try updating yt-dlp."
+msgstr "การค้นหาล้มเหลว ลองอัปเดต yt-dlp"
+
+# auto-translated
+#. Button on the yt-dlp-broken alert; jumps to the Update yt-dlp control.
+#. Title of the dialog confirming an immediate update of yt-dlp.
+#. Text for the link which will try and update yt-dlp on the machine running
+#. Pikaraoke.
+#: lib/ytdl_health.py:29 templates/settings.html:144
+#: templates/settings.html:1124
+msgid "Update yt-dlp"
+msgstr "อัพเดต yt-dlp"
+
+#. Admin alert when searches fail and yt-dlp cannot self-update here.
+#: lib/ytdl_health.py:34
+msgid "Searches are failing. yt-dlp cannot update itself on this platform."
+msgstr "การค้นหาล้มเหลว yt-dlp ไม่สามารถอัปเดตตัวเองบนแพลตฟอร์มนี้ได้"
+
+# auto-translated
+#. Button on the yt-dlp-broken alert linking to the PiKaraoke releases.
+#: lib/ytdl_health.py:36
+msgid "How to update PiKaraoke"
+msgstr "วิธีอัปเดต PiKaraoke"
+
+#: lib/ytdl_health.py:49
+msgid ""
+"Searches are failing, but yt-dlp is already up to date. This is likely a "
+"YouTube change yt-dlp has not fixed yet; try again later."
+msgstr ""
+"การค้นหาล้มเหลว แต่ yt-dlp เป็นเวอร์ชันล่าสุดแล้ว น่าจะเป็นเพราะ YouTube "
+"เปลี่ยนแปลงและ yt-dlp ยังไม่ได้แก้ไข โปรดลองใหม่ภายหลัง"
+
+# auto-translated
 #. Message shown after starting the yt-dlp update.
-#: routes/admin.py:64
+#: routes/admin.py:111
 msgid "Updating yt-dlp! Should take a minute or two... "
 msgstr "กำลังอัปเดต yt-dlp! ควรใช้เวลาหนึ่งหรือสองนาที..."
 
 # auto-translated
-#. Message shown after trying to update yt-dlp without admin permissions.
-#: routes/admin.py:71
-msgid "You don't have permission to update yt-dlp"
-msgstr "คุณไม่ได้รับอนุญาตให้อัปเดต yt-dlp"
-
-# auto-translated
 #. Message shown after quitting pikaraoke.
-#: routes/admin.py:102
+#: routes/admin.py:132
 msgid "Exiting pikaraoke now!"
 msgstr "ออกจากพิคาราโอเกะแล้ว!"
 
 # auto-translated
-#. Message shown after trying to quit pikaraoke without admin permissions.
-#: routes/admin.py:109
-msgid "You don't have permission to quit"
-msgstr "คุณไม่ได้รับอนุญาตให้ออก"
-
-# auto-translated
 #. Message shown after shutting down the system.
-#: routes/admin.py:119
+#: routes/admin.py:140
 msgid "Shutting down system now!"
 msgstr "ขณะนี้กำลังปิดระบบ!"
 
-# auto-translated
-#. Message shown after trying to shut down the system without admin
-#. permissions.
-#: routes/admin.py:126
-msgid "You don't have permission to shut down"
-msgstr "คุณไม่ได้รับอนุญาตให้ปิดระบบ"
+#. Message shown when the system refuses to let pikaraoke shut it down.
+#: routes/admin.py:143
+msgid ""
+"Shutdown failed: pikaraoke does not have permission to power off this "
+"system."
+msgstr "ปิดเครื่องไม่สำเร็จ: PiKaraoke ไม่มีสิทธิ์ปิดระบบนี้"
 
 # auto-translated
 #. Message shown after rebooting the system.
-#: routes/admin.py:136
+#: routes/admin.py:152
 msgid "Rebooting system now!"
 msgstr "กำลังรีบูตระบบทันที!"
 
 # auto-translated
-#. Message shown after trying to reboot the system without admin permissions.
-#: routes/admin.py:143
-msgid "You don't have permission to Reboot"
-msgstr "คุณไม่ได้รับอนุญาตให้รีบูต"
+#. Message shown when the system refuses to let pikaraoke reboot it.
+#: routes/admin.py:155
+msgid ""
+"Reboot failed: pikaraoke does not have permission to restart this system."
+msgstr "รีบูตไม่สำเร็จ: PiKaraoke ไม่มีสิทธิ์รีสตาร์ทระบบนี้"
 
 # auto-translated
 #. Message shown after expanding the filesystem.
-#: routes/admin.py:153
+#: routes/admin.py:165
 msgid "Expanding filesystem and rebooting system now!"
 msgstr "กำลังขยายระบบไฟล์และระบบรีบูตทันที!"
 
 # auto-translated
+#. Message shown when the system refuses to let pikaraoke expand the
+#. filesystem.
+#: routes/admin.py:167
+msgid ""
+"Expand failed: pikaraoke does not have permission to resize the filesystem."
+msgstr "ขยายไม่สำเร็จ: PiKaraoke ไม่มีสิทธิ์ปรับขนาดระบบไฟล์"
+
+# auto-translated
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
 #. device.
-#: routes/admin.py:158
+#: routes/admin.py:171
 msgid "Cannot expand fs on non-raspberry pi devices!"
 msgstr "ไม่สามารถขยาย fs บนอุปกรณ์ที่ไม่ใช่ Raspberry pi ได้!"
 
 # auto-translated
-#. Message shown after trying to expand the filesystem without admin
-#. permissions
-#: routes/admin.py:161
-msgid "You don't have permission to resize the filesystem"
-msgstr "คุณไม่ได้รับอนุญาตให้ปรับขนาดระบบไฟล์"
-
-# auto-translated
 #. Message shown after logging in as admin successfully
-#: routes/admin.py:180
+#: routes/admin.py:183
 msgid "Admin mode granted!"
 msgstr "อนุญาตโหมดผู้ดูแลระบบแล้ว!"
 
+#. Message shown after too many failed admin login attempts.
+#: routes/admin.py:188
+#, python-format
+msgid "Too many attempts. Try again in %(seconds)d seconds."
+msgstr "พยายามมากเกินไป โปรดลองใหม่ในอีก %(seconds)d วินาที"
+
 # auto-translated
 #. Message shown after failing to login as admin
-#: routes/admin.py:183
+#: routes/admin.py:195
 msgid "Incorrect admin password!"
 msgstr "รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง!"
 
 # auto-translated
-#. Message shown after trying to change the admin password without permission.
-#: routes/admin.py:193
-msgid "You don't have permission to change the admin password"
-msgstr "คุณไม่ได้รับอนุญาตให้เปลี่ยนรหัสผ่านของผู้ดูแลระบบ"
-
-# auto-translated
 #. Message shown after setting a new admin password.
-#: routes/admin.py:205
+#: routes/admin.py:212
 msgid "Admin password set. Other devices will need to log in again."
 msgstr "ตั้งรหัสผ่านผู้ดูแลระบบ อุปกรณ์อื่นๆ จะต้องเข้าสู่ระบบอีกครั้ง"
 
 # auto-translated
 #. Message shown after clearing the admin password, making everyone an admin.
-#: routes/admin.py:208
+#: routes/admin.py:215
 msgid "Admin password cleared. Everyone is an admin again."
 msgstr "ล้างรหัสผ่านผู้ดูแลระบบแล้ว ทุกคนเป็นผู้ดูแลระบบอีกครั้ง"
 
 # auto-translated
 #. Message shown after logging out as admin successfully
-#: routes/admin.py:217
+#: routes/admin.py:227
 msgid "Logged out of admin mode!"
 msgstr "ออกจากระบบโหมดผู้ดูแลระบบ!"
 
+#: routes/backup_api.py:46
+msgid "Could not back up the current database. Nothing changed."
+msgstr "ไม่สามารถสำรองข้อมูลฐานข้อมูลปัจจุบันได้ ไม่มีการเปลี่ยนแปลงใด ๆ"
+
+# auto-translated
+#. Notification when writing a backup failed.
+#: routes/backup_api.py:80 templates/settings.html:426
+#: templates/settings.html:429
+msgid "Backup failed"
+msgstr "สำรองข้อมูลไม่สำเร็จ"
+
+#: routes/backup_api.py:93 routes/backup_api.py:107 routes/backup_api.py:125
+msgid "Invalid backup name"
+msgstr "ชื่อข้อมูลสำรองไม่ถูกต้อง"
+
+# auto-translated
+#: routes/backup_api.py:95 routes/backup_api.py:109
+msgid "Backup not found"
+msgstr "ไม่พบข้อมูลสำรอง"
+
+#: routes/backup_api.py:114 templates/settings.html:502
+#: templates/settings.html:505
+msgid "Could not delete the backup"
+msgstr "ไม่สามารถลบข้อมูลสำรองได้"
+
+#: routes/backup_api.py:129
+msgid "Backup not found or unreadable"
+msgstr "ไม่พบข้อมูลสำรองหรืออ่านไม่ได้"
+
+#: routes/backup_api.py:139
+msgid "No backup file was uploaded"
+msgstr "ไม่มีไฟล์สำรองที่อัปโหลด"
+
+#: routes/backup_api.py:143 routes/backup_api.py:167
+msgid "That file is not a PiKaraoke backup"
+msgstr "ไฟล์นั้นไม่ใช่ข้อมูลสำรองของ PiKaraoke"
+
 # auto-translated
 #. Title of the button to accept the suggested name
-#: routes/batch_song_renamer.py:147
+#: routes/batch_song_renamer.py:136
 msgid "Accept suggested name"
 msgstr "ยอมรับชื่อที่แนะนำ"
 
 # auto-translated
 #. Title of the files page.
-#: routes/batch_song_renamer.py:155
+#: routes/batch_song_renamer.py:144
 msgid "Batch Song Renamer"
 msgstr "การเปลี่ยนชื่อเพลงเป็นชุด"
 
 # auto-translated
-#: routes/batch_song_renamer.py:244
+#: routes/batch_song_renamer.py:237
 #, python-format
 msgid "Error: Can't edit this song because it is queued or playing: %s"
 msgstr ""
 "ข้อผิดพลาด: ไม่สามารถแก้ไขเพลงนี้ได้เนื่องจากอยู่ในคิวหรือเล่นอยู่: %s"
 
 # auto-translated
-#: routes/batch_song_renamer.py:251
+#: routes/batch_song_renamer.py:244
 #, python-format
 msgid "Error renaming file: '%s' to '%s', Filename already exists"
 msgstr "เกิดข้อผิดพลาดในการเปลี่ยนชื่อไฟล์: '%s' เป็น '%s' มีชื่อไฟล์อยู่แล้ว"
 
 # auto-translated
-#: routes/batch_song_renamer.py:260 routes/files.py:316
+#: routes/batch_song_renamer.py:253 routes/files.py:342
 msgid ""
 "This song started playing while you were editing it. Rename it when it "
 "finishes."
@@ -322,7 +453,7 @@ msgstr "เพลงนี้เริ่มเล่นในขณะที่
 
 # auto-translated
 #. Message shown after a rename failed. Followed by the system error.
-#: routes/batch_song_renamer.py:265 routes/files.py:322
+#: routes/batch_song_renamer.py:258 routes/files.py:348
 #, python-format
 msgid "Error renaming file: %s"
 msgstr "เกิดข้อผิดพลาดในการเปลี่ยนชื่อไฟล์: %s"
@@ -330,52 +461,49 @@ msgstr "เกิดข้อผิดพลาดในการเปลี่
 # auto-translated
 #. Title of the page listing the songs already on this machine.
 #. Navigation link for the page listing songs already on this machine.
-#: routes/files.py:188 templates/base.html:454 templates/base.html:457
+#: routes/files.py:217 templates/base.html:908 templates/base.html:911
 msgid "Songs"
 msgstr "เพลง"
 
 # auto-translated
-#: routes/files.py:217
-msgid "You don't have permission to delete songs"
-msgstr "คุณไม่ได้รับอนุญาตให้ลบเพลง"
-
-# auto-translated
 #. Message shown after trying to delete a song that is queued or playing.
-#: routes/files.py:222
+#: routes/files.py:248
 msgid "Error: Can't delete this song because it is queued or playing"
 msgstr "ข้อผิดพลาด: ไม่สามารถลบเพลงนี้ได้เนื่องจากอยู่ในคิวหรือเล่นอยู่"
 
 # auto-translated
-#: routes/files.py:229
+#. Message shown after a delete failed. Followed by the system error.
+#: routes/files.py:257
+#, python-format
+msgid "Error deleting file: %s"
+msgstr "เกิดข้อผิดพลาดขณะลบไฟล์: %s"
+
+# auto-translated
+#: routes/files.py:261
 #, python-format
 msgid "Song deleted: %s"
 msgstr "เพลงที่ถูกลบ: %s"
 
 # auto-translated
 #. Title of the page where a song can be renamed.
-#: routes/files.py:241
+#: routes/files.py:273
 msgid "Rename Song"
 msgstr "เปลี่ยนชื่อเพลง"
 
 # auto-translated
-#: routes/files.py:262 routes/files.py:285
-msgid "You don't have permission to rename songs"
-msgstr "คุณไม่ได้รับอนุญาตให้เปลี่ยนชื่อเพลง"
-
-# auto-translated
 #. Message shown after trying to rename the song that is playing.
-#: routes/files.py:266
+#: routes/files.py:295
 msgid "This song is playing. Rename it when it finishes."
 msgstr "เพลงนี้กำลังเล่นอยู่ เปลี่ยนชื่อเมื่อเสร็จสิ้น"
 
 # auto-translated
 #. Message shown after saving the rename page with an empty name.
-#: routes/files.py:290
+#: routes/files.py:316
 msgid "Enter a name for this song."
 msgstr "ป้อนชื่อเพลงนี้"
 
 # auto-translated
-#: routes/files.py:296
+#: routes/files.py:322
 msgid ""
 "This song is no longer in the library. It may have been renamed or deleted "
 "from another device."
@@ -384,206 +512,179 @@ msgstr ""
 
 # auto-translated
 #. Message shown after trying to rename a song to a name already in use.
-#: routes/files.py:308
+#: routes/files.py:334
 #, python-format
 msgid "A song called '%s' already exists."
 msgstr "มีเพลงชื่อ '%s' อยู่แล้ว"
 
 # auto-translated
 #. Message shown after renaming a file.
-#: routes/files.py:327
+#: routes/files.py:353
 #, python-format
 msgid "Renamed file: %s to %s"
 msgstr "เปลี่ยนชื่อไฟล์: %s เป็น %s"
 
 # auto-translated
 #. Title of the home page, which shows the song playing now.
-#: routes/home.py:24
+#: routes/home.py:26 templates/home.html:127
 msgid "Now Playing"
 msgstr "กำลังเล่นอยู่"
 
-# auto-translated
-#. Title of the settings and system information page.
-#. Dropdown link to the settings and system information page.
-#: routes/info.py:43 templates/base.html:509
-msgid "Settings"
-msgstr "การตั้งค่า"
+#. Title of the page with the QR code to join and the system information.
+#. Menu link to the page with the QR code to join and the system information.
+#: routes/info.py:28 templates/base.html:995
+msgid "Info"
+msgstr "ข้อมูล"
 
 # auto-translated
-#: routes/info.py:116
+#: routes/info.py:57
 msgid "CPU usage query unsupported"
 msgstr "ไม่รองรับแบบสอบถามการใช้งาน CPU"
 
 # auto-translated
-#. Message shown after trying to change preferences without admin permissions.
-#: routes/preferences.py:42
-msgid "You don't have permission to change preferences"
-msgstr "คุณไม่ได้รับอนุญาตให้เปลี่ยนการตั้งค่า"
-
-# auto-translated
-#. Message shown after trying to clear preferences without admin permissions.
-#: routes/preferences.py:59
-msgid "You don't have permission to clear preferences"
-msgstr "คุณไม่ได้รับอนุญาตให้ล้างค่ากำหนด"
-
-# auto-translated
 #. Title of the queue page.
 #. Navigation link for the queue page.
-#: routes/queue.py:58 templates/base.html:447
+#. Header of the settings section for the rules of the song queue.
+#: routes/queue.py:28 templates/base.html:899 templates/base.html:901
+#: templates/settings.html:852
 msgid "Queue"
 msgstr "คิว"
 
 # auto-translated
-#: routes/queue.py:74
-msgid "You don't have permission to add random songs"
-msgstr "คุณไม่ได้รับอนุญาตให้เพิ่มเพลงแบบสุ่ม"
+#. Error when a song is queued without a name
+#. Error when a download is requested without a name
+#. Error when starting a session without supplying a name
+#. Error when renaming a session without supplying a name
+#. Error when a song is favourited without a name.
+#. Error when a rename is submitted without a new name.
+#: routes/queue_api.py:47 routes/search_api.py:54 routes/sessions_api.py:86
+#: routes/sessions_api.py:141 routes/singers_api.py:51
+#: routes/singers_api.py:97
+msgid "A name is required"
+msgstr "จำเป็นต้องระบุชื่อ"
 
-# auto-translated
-#. Message shown after adding random tracks
-#: routes/queue.py:80
+#. Error when a queued name is longer than the limit.
+#. Error when a favouriting name is longer than the limit.
+#. Error when a renaming name is longer than the limit.
+#: routes/queue_api.py:51 routes/singers_api.py:55 routes/singers_api.py:101
 #, python-format
-msgid "Added %s random tracks"
-msgstr "เพิ่ม %s แทร็กแบบสุ่ม"
+msgid "Name must be %(max)d characters or fewer"
+msgstr "ชื่อต้องมีไม่เกิน %(max)d ตัวอักษร"
+
+#. Error when a singer name contains disallowed HTML angle brackets
+#: routes/queue_api.py:56 routes/search_api.py:57 routes/singers_api.py:60
+#: routes/singers_api.py:105
+msgid "Invalid singer name"
+msgstr "ชื่อนักร้องไม่ถูกต้อง"
 
 # auto-translated
 #. Message shown after running out songs to add during random track addition
-#: routes/queue.py:83
+#: routes/queue_api.py:94
 msgid "Ran out of songs!"
 msgstr "เพลงหมด!"
 
 # auto-translated
-#. Message shown when non-admin tries to edit queue
-#: routes/queue.py:115
-msgid "Unauthorized"
-msgstr "ไม่ได้รับอนุญาต"
+#. Error when trying to queue a song that is not in the library
+#: routes/queue_api.py:168
+msgid "Song is not in the library"
+msgstr "เพลงไม่อยู่ในคลัง"
 
-# auto-translated
-#: routes/queue.py:125
-msgid "Cleared the queue!"
-msgstr "เคลียร์คิว!"
+#. Error when queueing under a name the host merged into another. %(name)s is
+#. the surviving name.
+#. Error when starring under a name the host merged into another. %(name)s is
+#. Error when setting a language under a name the host merged into another.
+#. %(name)s is the surviving name.
+#: routes/queue_api.py:178 routes/singers_api.py:80 routes/singers_api.py:181
+#, python-format
+msgid "This name was merged into %(name)s. Set your name to continue."
+msgstr ""
+"ชื่อนี้ถูกรวมเข้ากับ %(name)s แล้ว โปรดตั้งชื่อของคุณเพื่อดำเนินการต่อ"
 
-# auto-translated
-#: routes/queue.py:137
-msgid "Moved to top of queue"
-msgstr "ย้ายไปอยู่ด้านบนของคิว"
+#. Error when queueing under a password-protected name without being logged in
+#. to it.
+#. Error when acting under a password-protected name without being logged in
+#. to
+#. it.
+#: routes/queue_api.py:183 routes/singers_api.py:31
+msgid "This name is protected. Enter its password to continue."
+msgstr "ชื่อนี้ได้รับการป้องกัน โปรดใส่รหัสผ่านเพื่อดำเนินการต่อ"
 
-# auto-translated
-#: routes/queue.py:138
-msgid "Moved to bottom of queue"
-msgstr "ย้ายไปอยู่ด้านล่างสุดของคิว"
+#. Error when queueing under a name that needs a password set first
+#. (enforcement on).
+#. Error when a name needs a password set before it can be used (enforcement
+#. on).
+#: routes/queue_api.py:187 routes/singers_api.py:34
+msgid "This name needs a password. Set one to continue."
+msgstr "ชื่อนี้ต้องมีรหัสผ่าน โปรดตั้งรหัสผ่านเพื่อดำเนินการต่อ"
 
-# auto-translated
-#: routes/queue.py:139
-msgid "Moved up in queue"
-msgstr "ขยับขึ้นไปตามคิว."
+#: routes/search.py:48
+msgid "Search is currently unavailable. Ask the host to update yt-dlp."
+msgstr "ขณะนี้ค้นหาไม่ได้ โปรดขอให้โฮสต์อัปเดต yt-dlp"
 
-# auto-translated
-#: routes/queue.py:140
-msgid "Moved down in queue"
-msgstr "เลื่อนลงมาตามคิว."
-
-# auto-translated
-#: routes/queue.py:141
-msgid "Deleted from queue"
-msgstr "ลบออกจากคิวแล้ว"
-
-# auto-translated
-#: routes/queue.py:144
-msgid "Error moving to top of queue"
-msgstr "เกิดข้อผิดพลาดในการย้ายไปอยู่ด้านบนสุดของคิว"
-
-# auto-translated
-#: routes/queue.py:145
-msgid "Error moving to bottom of queue"
-msgstr "เกิดข้อผิดพลาดในการย้ายไปที่ด้านล่างของคิว"
-
-# auto-translated
-#: routes/queue.py:146
-msgid "Error moving up in queue"
-msgstr "เกิดข้อผิดพลาดในการเลื่อนขึ้นในคิว"
-
-# auto-translated
-#: routes/queue.py:147
-msgid "Error moving down in queue"
-msgstr "เกิดข้อผิดพลาดในการย้ายลงในคิว"
-
-# auto-translated
-#: routes/queue.py:148
-msgid "Error deleting from queue"
-msgstr "เกิดข้อผิดพลาดในการลบออกจากคิว"
+#. Flash on the search page when the box has no internet connection.
+#: routes/search.py:54
+msgid "No internet connection, so new songs can't be searched."
+msgstr "ไม่มีการเชื่อมต่ออินเทอร์เน็ต จึงค้นหาเพลงใหม่ไม่ได้"
 
 # auto-translated
 #. Title of the page used to get new songs into the library.
 #. Navigation link for the page used to get new songs into the library.
-#: routes/search.py:61 templates/base.html:460 templates/base.html:463
+#: routes/search.py:68 templates/base.html:914 templates/base.html:917
 msgid "Add New"
 msgstr "เพิ่มใหม่"
 
 # auto-translated
-#. Message shown when a non-admin tries to open a host-only history page
-#: routes/sessions.py:63
-msgid "You don't have permission to view this page"
-msgstr "คุณไม่ได้รับอนุญาตให้ดูหน้านี้"
+#. Error when a download or preview URL is not a valid YouTube video URL or ID
+#: routes/search_api.py:22
+msgid "Invalid YouTube URL"
+msgstr "URL ของ YouTube ไม่ถูกต้อง"
 
 # auto-translated
 #. Title of the session management page.
-#. Dropdown link to the karaoke session management page, only shown to the
-#. host.
-#: routes/sessions.py:79 templates/base.html:503
+#. Menu link to the karaoke session management page, only shown to the host.
+#: routes/sessions.py:64 templates/base.html:971
 msgid "Sessions"
 msgstr "เซสชัน"
 
 # auto-translated
 #. Title of the page logging everything that has been sung.
-#. Dropdown link to the log of everything that has been sung.
-#. Header of the play history management section of the settings page.
-#: routes/sessions.py:95 templates/base.html:496 templates/info.html:425
+#. Menu link to the log of everything that has been sung.
+#: routes/sessions.py:82 templates/base.html:965
 msgid "Play History"
 msgstr "ประวัติการเล่น"
 
 # auto-translated
 #. Title of the most-played songs and most active singers page.
-#. Dropdown link to the most-played songs and most active singers.
-#: routes/sessions.py:117 templates/base.html:491
+#. Menu link to the most-played songs and most active singers.
+#: routes/sessions.py:105 templates/base.html:960
 msgid "Rankings"
 msgstr "อันดับ"
 
 # auto-translated
-#. Error when starting a session without supplying a name
-#. Error when renaming a session without supplying a name
-#: routes/sessions_api.py:105 routes/sessions_api.py:160
-msgid "A name is required"
-msgstr "จำเป็นต้องระบุชื่อ"
-
-# auto-translated
 #. Error when resetting one session's plays without saying which session
-#: routes/sessions_api.py:135
+#: routes/sessions_api.py:116
 msgid "A session is required"
 msgstr "จำเป็นต้องมีเซสชัน"
 
 # auto-translated
-#: routes/sessions_api.py:209
+#: routes/sessions_api.py:199
 msgid "Play not found"
 msgstr "ไม่พบการเล่น"
 
 # auto-translated
-#: routes/sessions_api.py:250 routes/sessions_api.py:254
-#: routes/sessions_api.py:277 routes/sessions_api.py:286
-#: routes/sessions_api.py:343
+#: routes/sessions_api.py:240 routes/sessions_api.py:244
+#: routes/sessions_api.py:258 routes/sessions_api.py:267
+#: routes/sessions_api.py:324
 msgid "Session not found"
 msgstr "ไม่พบเซสชัน"
 
 # auto-translated
-#: routes/sessions_api.py:312
+#: routes/sessions_api.py:293
 msgid "Played At"
 msgstr "เล่นที่"
 
 # auto-translated
-#. Label before the name of the singer the play log is filtered to.
-#. Play log column header for who sang the song.
-#. Ranking table column header for the person who sang.
-#: routes/sessions_api.py:312 templates/history.html:411
-#: templates/history.html:468 templates/rankings.html:175
+#: routes/sessions_api.py:293
 msgid "Performer"
 msgstr "นักแสดง"
 
@@ -591,124 +692,360 @@ msgstr "นักแสดง"
 #. Label before the name of the song the play log is filtered to.
 #. Play log column header for the song that was sung.
 #. Ranking table column header for the song that was sung.
-#: routes/sessions_api.py:312 templates/history.html:431
-#: templates/history.html:472 templates/rankings.html:127
+#: routes/sessions_api.py:293 templates/history.html:426
+#: templates/history.html:467 templates/rankings.html:96
 msgid "Song"
 msgstr "เพลง"
 
 # auto-translated
-#: routes/sessions_api.py:324
+#: routes/sessions_api.py:305
 msgid "PiKaraoke - Play History"
 msgstr "PiKaraoke - เล่นประวัติ"
 
 # auto-translated
-#: routes/splash.py:24
+#. Title of the settings page.
+#. Menu link to the settings and host controls page.
+#: routes/settings.py:33 templates/base.html:989
+msgid "Settings"
+msgstr "การตั้งค่า"
+
+# auto-translated
+#. Title of the admin page listing every singer, where they are merged and
+#. deleted.
+#. Menu link to the admin page listing singers, where they are merged and
+#. Header of the settings section for singer names and the password policy.
+#: routes/singers.py:30 templates/base.html:976 templates/settings.html:886
+msgid "Singers"
+msgstr "นักร้อง"
+
+#. Error when a device tries to rename a name it is not holding.
+#: routes/singers_api.py:138
+msgid "You can only change your own name"
+msgstr "คุณเปลี่ยนได้เฉพาะชื่อของตัวเองเท่านั้น"
+
+#. Error when renaming onto a name that already belongs to someone else.
+#: routes/singers_api.py:147
+msgid "That name is already taken"
+msgstr "ชื่อนี้ถูกใช้แล้ว"
+
+# auto-translated
+#. Error when renaming to or from a reserved system name.
+#. Error when merging a reserved system name.
+#: routes/singers_api.py:150 routes/singers_api.py:332
+msgid "That name is reserved"
+msgstr "ชื่อนั้นถูกสงวนไว้"
+
+#. Error when an unknown interface-language code is submitted.
+#: routes/singers_api.py:176
+msgid "Unknown language"
+msgstr "ภาษาที่ไม่รู้จัก"
+
+# auto-translated
+#. Error when changing a protected name's password without being logged in to
+#. it.
+#: routes/singers_api.py:230
+msgid "Log in to change this password"
+msgstr "เข้าสู่ระบบเพื่อเปลี่ยนรหัสผ่านนี้"
+
+#: routes/singers_api.py:263
+msgid "Too many attempts"
+msgstr "พยายามมากเกินไป"
+
+# auto-translated
+#. Error shown when a singer's password is wrong.
+#: routes/singers_api.py:268
+msgid "Incorrect password"
+msgstr "รหัสผ่านไม่ถูกต้อง"
+
+# auto-translated
+#. Error when a singer named for a merge or delete no longer exists.
+#: routes/singers_api.py:335
+msgid "Singer not found"
+msgstr "ไม่พบนักร้อง"
+
+# auto-translated
+#: routes/splash.py:22
 msgid "Never sing again... ever."
 msgstr "อย่าร้องเพลงอีกเลย...เคย"
 
 # auto-translated
-#: routes/splash.py:25
+#: routes/splash.py:23
 msgid "That was a really good impression of a dying cat!"
 msgstr "นั่นเป็นความประทับใจที่ดีจริงๆ กับแมวที่กำลังจะตาย!"
 
 # auto-translated
-#: routes/splash.py:26
+#: routes/splash.py:24
 msgid "Thank God it's over."
 msgstr "ขอบคุณพระเจ้า มันจบแล้ว"
 
 # auto-translated
-#: routes/splash.py:27
+#: routes/splash.py:25
 msgid "Pass the mic, please!"
 msgstr "กรุณาส่งไมค์หน่อย!"
 
 # auto-translated
-#: routes/splash.py:28
+#: routes/splash.py:26
 msgid "Well, I'm sure you're very good at your day job."
 msgstr "ฉันแน่ใจว่าคุณเก่งในงานประจำวันมาก"
 
 # auto-translated
-#: routes/splash.py:31
+#: routes/splash.py:29
 msgid "I've seen better."
 msgstr "ฉันได้เห็นดีขึ้น"
 
 # auto-translated
-#: routes/splash.py:32
+#: routes/splash.py:30
 msgid "Ok... just ok."
 msgstr "โอเค...ก็แค่โอเค"
 
 # auto-translated
-#: routes/splash.py:33
+#: routes/splash.py:31
 msgid "Not bad for an amateur."
 msgstr "ไม่เลวสำหรับมือสมัครเล่น"
 
 # auto-translated
-#: routes/splash.py:34
+#: routes/splash.py:32
 msgid "You put on a decent show."
 msgstr "คุณแสดงได้เหมาะสม"
 
 # auto-translated
-#: routes/splash.py:35
+#: routes/splash.py:33
 msgid "That was... something."
 msgstr "นั่นคือ... บางสิ่งบางอย่าง"
 
 # auto-translated
-#: routes/splash.py:38
+#: routes/splash.py:36
 msgid "Congratulations! That was unbelievable!"
 msgstr "ยินดีด้วย! นั่นมันเหลือเชื่อมาก!"
 
 # auto-translated
-#: routes/splash.py:39
+#: routes/splash.py:37
 msgid "Wow, have you tried auditioning for The Voice?"
 msgstr "ว้าว ได้ลองออดิชั่นรายการ The Voice แล้วหรือยัง?"
 
 # auto-translated
-#: routes/splash.py:40
+#: routes/splash.py:38
 msgid "Please, sing another one!"
 msgstr "ได้โปรดร้องเพลงอีกอัน!"
 
 # auto-translated
-#: routes/splash.py:41
+#: routes/splash.py:39
 msgid "You rock! You know that?!"
 msgstr "คุณร็อค! คุณรู้ไหม!"
 
 # auto-translated
-#: routes/splash.py:42
+#: routes/splash.py:40
 msgid "Woah, who let Freddie Mercury in here?"
 msgstr "ว้าว ใครปล่อยให้เฟรดดี้ เมอร์คิวรี่มาที่นี่?"
 
 # auto-translated
-#: routes/stream.py:238
+#: routes/stream.py:275
 msgid "Failed to stream subtitle: "
 msgstr "ไม่สามารถสตรีมคำบรรยายได้:"
 
+#. Error on an uploaded zip that is not a readable archive.
+#: routes/upload.py:61
+msgid "Not a valid zip file"
+msgstr "ไม่ใช่ไฟล์ zip ที่ถูกต้อง"
+
+#. Error on an uploaded zip whose contents would be too large once unpacked.
+#: routes/upload.py:67
+msgid "Zip contents are too large"
+msgstr "เนื้อหาในไฟล์ zip ใหญ่เกินไป"
+
+#. Error on an uploaded zip that is not a matching CDG+MP3 karaoke package.
+#: routes/upload.py:77
+msgid "Zip must contain a matching CDG and MP3"
+msgstr "ไฟล์ zip ต้องมี CDG และ MP3 ที่เข้าคู่กัน"
+
+#. Error on an uploaded file whose type the library does not accept.
+#: routes/upload.py:103 templates/upload.html:123
+msgid "Unsupported file type"
+msgstr "ไม่รองรับไฟล์ประเภทนี้"
+
+#. Error on an uploaded .cdg with no .mp3 of the same name beside it.
+#: routes/upload.py:108
+msgid "A CDG needs its matching MP3"
+msgstr "CDG ต้องมี MP3 ที่เข้าคู่กัน"
+
+#. Error on an uploaded .ass subtitle with no video of the same name beside
+#. it.
+#: routes/upload.py:110
+msgid "A subtitle needs its matching video"
+msgstr "คำบรรยายต้องมีวิดีโอที่เข้าคู่กัน"
+
 # auto-translated
-#. Prompt to change the username displayed next to queued songs. {name} is
-#. replaced with the name
-#: templates/base.html:37
+#. Error when two playable files share one name, so neither is clearly the
+#. song.
+#: routes/upload.py:113
+msgid "Only one song per file name"
+msgstr "หนึ่งชื่อไฟล์ต่อหนึ่งเพลงเท่านั้น"
+
+#. Error on a .cdg uploaded next to something other than an .mp3.
+#: routes/upload.py:119
+msgid "A CDG goes with an MP3"
+msgstr "CDG ต้องมาคู่กับ MP3"
+
+#. Error on an .ass subtitle uploaded next to something other than a video.
+#: routes/upload.py:122
+msgid "A subtitle goes with a video"
+msgstr "คำบรรยายต้องมาคู่กับวิดีโอ"
+
+#. Error on a lone .mp3, which cannot play without its .cdg graphics.
+#: routes/upload.py:125
+msgid "An MP3 needs its matching CDG"
+msgstr "MP3 ต้องมี CDG ที่เข้าคู่กัน"
+
+# auto-translated
+#. Error on an uploaded file whose name is empty once illegal characters go.
+#: routes/upload.py:140
+msgid "Invalid file name"
+msgstr "ชื่อไฟล์ไม่ถูกต้อง"
+
+#. Error shown when an uploaded file could not be written to disk.
+#: routes/upload.py:159
+msgid "Could not save file"
+msgstr "ไม่สามารถบันทึกไฟล์ได้"
+
+#. Title of the page for uploading karaoke files from this device.
+#: routes/upload.py:175
+msgid "Upload Files"
+msgstr "อัปโหลดไฟล์"
+
+#. Title of the Wi-Fi setup page.
+#. Menu link to the Wi-Fi setup page, only shown on a Raspberry Pi.
+#: routes/wifi.py:27 templates/base.html:982
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+# auto-translated
+#. Header of the section listing conditions that need the host's attention.
+#. Accessible label for the navbar bell linking to the admin alerts.
+#: templates/alerts_section.html:7 templates/base.html:935
+#: templates/base.html:937
+msgid "Alerts"
+msgstr "การแจ้งเตือน"
+
+#. Title of the identity dialog when a nameless device is joining in.
+#: templates/base.html:51 templates/base.html:922 templates/base.html:925
+msgid "Join in"
+msgstr "เข้าร่วม"
+
+# auto-translated
+#. Title of the identity dialog when an existing singer edits their profile.
+#: templates/base.html:53
+msgid "Profile"
+msgstr "โปรไฟล์"
+
+# auto-translated
+#. Primary button in the identity dialog while joining.
+#: templates/base.html:55
+msgid "Join"
+msgstr "เข้าร่วม"
+
+# auto-translated
+#. Primary button in the identity dialog when saving profile changes.
+#. Label on button which saves the changes.
+#. Button that saves a changed hotspot password.
+#: templates/base.html:57 templates/base.html:1087 templates/edit.html:167
+#: templates/wifi.html:37
+msgid "Save"
+msgstr "บันทึก"
+
+#. Help under the name field when editing a profile, warning that saving
+#. renames the singer everywhere - queue, play history and favourites all
+#. move.
+#: templates/base.html:59
+msgid "Editing your name renames you everywhere."
+msgstr "การแก้ไขชื่อจะเปลี่ยนชื่อของคุณในทุกที่"
+
+#. Toast confirming a singer renamed themselves. {name} is the new name.
+#: templates/base.html:61
 #, python-brace-format
-msgid ""
-"Do you want to change the name of the person using this device? This will "
-"show up on queued songs. Current: {name}"
-msgstr ""
-"คุณต้องการเปลี่ยนชื่อบุคคลที่ใช้อุปกรณ์นี้หรือไม่? "
-"สิ่งนี้จะปรากฏในเพลงที่อยู่ในคิว ปัจจุบัน: {name}"
+msgid "You are now {name}"
+msgstr "ตอนนี้คุณคือ {name}"
 
 # auto-translated
-#. Confirmation prompt to clear entire queue. User must type ok to confirm
-#: templates/base.html:39
-msgid "Are you sure you want to clear the ENTIRE queue? Type ok to continue"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการล้างคิวทั้งหมด พิมพ์ตกลงเพื่อดำเนินการต่อ"
+#. Quiet button in the profile dialog that clears the name on this device.
+#. Button which logs the user out of admin mode.
+#: templates/base.html:63 templates/settings.html:1181
+msgid "Log out"
+msgstr "ออกจากระบบ"
 
 # auto-translated
-#. Confirmation dialog when permanently deleting a song file from the library
-#: templates/base.html:41
-msgid "Are you sure you want to delete this song from the library?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบเพลงนี้ออกจากห้องสมุด"
+#. Label on the interface-language picker in the profile dialog.
+#. Label for language selection dropdown
+#: templates/base.html:65 templates/settings.html:1091
+msgid "Language"
+msgstr "ภาษา"
+
+#. The picker's first option, keeping the interface in the host's chosen
+#. language.
+#: templates/base.html:67
+msgid "Host default"
+msgstr "ภาษาของโฮสต์"
+
+# auto-translated
+#. Label on the name field in the identity dialog.
+#. Button which sorts the songs by name.
+#. Singer list column header for the singer's name.
+#: templates/base.html:69 templates/files.html:517 templates/singers.html:541
+msgid "Name"
+msgstr "ชื่อ"
+
+#. Hint under the name field noting the name is public.
+#: templates/base.html:71
+msgid "This name is visible to everyone."
+msgstr "ชื่อนี้ทุกคนมองเห็นได้"
+
+# auto-translated
+#. Placeholder shown in the empty name field of the identity dialog.
+#: templates/base.html:73
+msgid "Your name"
+msgstr "ชื่อของคุณ"
+
+#. Irreversibility line shown set apart in a confirmation dialog, warning the
+#. action cannot be reversed.
+#. Irreversibility line shown on its own beneath a destructive confirmation.
+#: templates/base.html:75 templates/singers.html:52 templates/singers.html:568
+msgid "This cannot be undone."
+msgstr "การกระทำนี้ไม่สามารถย้อนกลับได้"
+
+# auto-translated
+#. Button label confirming a deletion in a confirmation dialog.
+#. Button label confirming deletion of a session.
+#. Confirm button label in the delete-backup dialog.
+#. Button confirming the delete in the delete dialog.
+#. Button which deletes the selected singers.
+#: templates/base.html:77 templates/sessions.html:49
+#: templates/settings.html:493 templates/settings.html:1050
+#: templates/singers.html:54 templates/singers.html:515
+#: templates/singers.html:517
+msgid "Delete"
+msgstr "ลบ"
+
+# auto-translated
+#. Body of the dialog confirming a clear of the whole song queue.
+#: templates/base.html:81
+msgid "Remove every song from the queue?"
+msgstr "นำเพลงทั้งหมดออกจากคิวหรือไม่"
+
+# auto-translated
+#. Title of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:85
+msgid "Delete song"
+msgstr "ลบเพลง"
+
+# auto-translated
+#. Body of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:87
+msgid "Delete this song from the library?"
+msgstr "ลบเพลงนี้ออกจากคลังหรือไม่"
 
 # auto-translated
 #. Label showing the number of semitones for pitch shift. {value} is replaced
 #. with a number like +3 or -2.
-#: templates/base.html:43
+#: templates/base.html:89
 #, python-brace-format
 msgid "{value} semitones"
 msgstr "{value} ครึ่งเสียง"
@@ -716,20 +1053,70 @@ msgstr "{value} ครึ่งเสียง"
 # auto-translated
 #. Confirmation dialog when changing the key/pitch of a song. {label} is
 #. replaced with a label like "+3 semitones".
-#: templates/base.html:45
+#: templates/base.html:91
 #, python-brace-format
 msgid "Transpose this song: {label}?"
 msgstr "ย้ายเพลงนี้: {label}?"
 
 # auto-translated
+#. Title of the dialog confirming a change to the playing song's key, which
+#. restarts it.
+#: templates/base.html:93
+#, python-brace-format
+msgid "Transpose song"
+msgstr "เปลี่ยนคีย์เพลง"
+
+#. Button label confirming a change to the playing song's key.
+#: templates/base.html:95
+msgid "Transpose"
+msgstr "เปลี่ยนคีย์"
+
+#. Toast confirming the key/pitch change was applied. {label} is replaced with
+#. a label like "+3 semitones".
+#: templates/base.html:97
+#, python-brace-format
+msgid "Key changed: {label}"
+msgstr "เปลี่ยนคีย์แล้ว: {label}"
+
+# auto-translated
 #. Confirmation dialog when restarting the currently playing track.
-#: templates/base.html:47
+#: templates/base.html:99
 msgid "Are you sure you want to restart this track?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีสตาร์ทแทร็กนี้"
 
 # auto-translated
+#. Title of the dialog confirming a restart of the playing track.
+#: templates/base.html:101
+msgid "Restart track"
+msgstr "เริ่มเพลงใหม่"
+
+# auto-translated
+#. Button label confirming a restart of the playing track.
+#: templates/base.html:103 templates/queue.html:686
+msgid "Restart"
+msgstr "รีสตาร์ท"
+
+#. Title of the dialog confirming a skip of the playing track.
+#: templates/base.html:105
+msgid "Skip track"
+msgstr "ข้ามเพลง"
+
+# auto-translated
+#. Body of the dialog confirming a skip of the playing track.
+#: templates/base.html:107
+msgid "Skip this track? If you didn't add this song, ask permission first."
+msgstr "ข้ามเพลงนี้หรือไม่ หากคุณไม่ได้เป็นคนเพิ่มเพลงนี้ โปรดขออนุญาตก่อน"
+
+# auto-translated
+#. Button label confirming a skip of the playing track.
+#. Button that drops the waiting song without playing it.
+#: templates/base.html:109 templates/home.html:892 templates/queue.html:694
+msgid "Skip"
+msgstr "ข้าม"
+
+# auto-translated
 #. Informational tooltip explaining what a semitone is.
-#: templates/base.html:49
+#: templates/base.html:111
 msgid ""
 "A semitone is also known as a half-step. It is the smallest interval used in"
 " classical Western music, equal to a twelfth of an octave or half a tone."
@@ -741,7 +1128,7 @@ msgstr ""
 # auto-translated
 #. Confirmation dialog when expanding the filesystem on Raspberry Pi, which
 #. triggers a reboot.
-#: templates/base.html:51
+#: templates/base.html:113
 msgid ""
 "Are you sure you want to expand the filesystem? This will reboot your "
 "raspberry pi."
@@ -749,262 +1136,354 @@ msgstr ""
 "คุณแน่ใจหรือไม่ว่าต้องการขยายระบบไฟล์ นี่จะเป็นการรีบูตราสเบอร์รี่ pi ของคุณ"
 
 # auto-translated
+#. Title of the dialog confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:115
+msgid "Expand filesystem"
+msgstr "ขยายระบบไฟล์"
+
+#. Button label confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:117
+msgid "Expand"
+msgstr "ขยาย"
+
+# auto-translated
 #. Generic error prefix shown before an error message.
-#: templates/base.html:53
+#: templates/base.html:119
 msgid "Error"
 msgstr "ข้อผิดพลาด"
 
 # auto-translated
-#. Prompt which asks the user their name when they first try to add to the
-#. queue.
-#: templates/base.html:118
-msgid ""
-"Please enter your name. This will show up next to the songs you queue up "
-"from this device."
-msgstr "กรุณากรอกชื่อของคุณ ซึ่งจะแสดงถัดจากเพลงที่คุณจัดคิวจากอุปกรณ์นี้"
+#. Row-options menu item which marks a song as one of the singer's favourites.
+#: templates/base.html:121
+msgid "Add to favourites"
+msgstr "เพิ่มลงรายการโปรด"
+
+# auto-translated
+#. Row-options menu item which removes a song from the singer's favourites.
+#: templates/base.html:123
+msgid "Remove from favourites"
+msgstr "นำออกจากรายการโปรด"
+
+#. Toast confirming a song was added to favourites. {title} is the song name.
+#: templates/base.html:125
+#, python-brace-format
+msgid "Added to favourites: {title}"
+msgstr "เพิ่มลงรายการโปรดแล้ว: {title}"
+
+# auto-translated
+#. Toast confirming a song was removed from favourites. {title} is the song
+#. name.
+#: templates/base.html:127
+#, python-brace-format
+msgid "Removed from favourites: {title}"
+msgstr "นำออกจากรายการโปรดแล้ว: {title}"
+
+# auto-translated
+#. Label on the password field in the identity dialog.
+#. Placeholder in the password field.
+#. Label of the network password field.
+#: templates/base.html:129 templates/base.html:135 templates/wifi.html:89
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+#. Password field hint while a name is unprotected and a password is optional.
+#: templates/base.html:131
+msgid "Optional. Protect your name."
+msgstr "ไม่บังคับ ป้องกันชื่อของคุณ"
+
+#. Password field hint when logging in to a protected name.
+#: templates/base.html:133
+msgid "This name is protected. Enter its password."
+msgstr "ชื่อนี้ได้รับการป้องกัน โปรดใส่รหัสผ่าน"
+
+#. Toast confirming a singer protected their name with a password.
+#: templates/base.html:137
+msgid "Your name is now password protected."
+msgstr "ตอนนี้ชื่อของคุณได้รับการป้องกันด้วยรหัสผ่านแล้ว"
+
+#. Toast confirming a singer logged in to their protected name.
+#: templates/base.html:139
+#, python-brace-format
+msgid "Logged in as {name}"
+msgstr "เข้าสู่ระบบในชื่อ {name}"
+
+# auto-translated
+#. Error shown in the dialog when a required password was left blank.
+#: templates/base.html:141
+msgid "Password required."
+msgstr "ต้องใช้รหัสผ่าน"
+
+# auto-translated
+#. Label on the password field when a logged-in singer changes their existing
+#. password.
+#: templates/base.html:143
+msgid "Change password"
+msgstr "เปลี่ยนรหัสผ่าน"
+
+#. Password field hint when a logged-in singer may change their password;
+#. leaving it blank keeps the current one.
+#: templates/base.html:145
+msgid "Blank keeps your current one. Changing it signs out other devices."
+msgstr "เว้นว่างไว้เพื่อคงรหัสเดิม การเปลี่ยนจะออกจากระบบในอุปกรณ์อื่น"
+
+#. Toast confirming a singer changed their password.
+#: templates/base.html:147
+msgid "Password changed."
+msgstr "เปลี่ยนรหัสผ่านแล้ว"
 
 # auto-translated
 #. Accessible label for the banner naming the karaoke session in progress.
 #. {name} is replaced with the session's name.
-#: templates/base.html:210 templates/base.html:524
+#: templates/base.html:463 templates/base.html:1008
 #, python-brace-format
 msgid "Current session: {name}"
 msgstr "เซสชันปัจจุบัน: {name}"
 
 # auto-translated
+#. Notification shown after trying to add a song to the queue. The song name
+#. comes after this string.
 #. Navigation link for the home page.
-#: templates/base.html:441
+#: templates/base.html:893 templates/base.html:895
 msgid "Home"
 msgstr "บ้าน"
+
+#. Tooltip for the icon that shows or hides the typed password.
+#: templates/base.html:1062 templates/wifi.html:93
+msgid "Show or hide the password"
+msgstr "แสดงหรือซ่อนรหัสผ่าน"
+
+# auto-translated
+#: templates/base.html:1079
+msgid "Required"
+msgstr "จำเป็น"
+
+# auto-translated
+#. Button cancelling the merge dialog.
+#: templates/base.html:1086 templates/base.html:1112 templates/edit.html:172
+#: templates/singers.html:574
+msgid "Cancel"
+msgstr "ยกเลิก"
 
 # auto-translated
 #. Message about the wait for loading the songs
 #: templates/batch-song-renamer.html:134
 msgid ""
-"The loading process may take a few seconds, as the song titles are compared online. Loading time may vary\n"
-"\tbased on your internet connection."
+"The loading process may take a few seconds, as the song titles are compared "
+"online. Loading time may vary based on your internet connection."
 msgstr ""
-"กระบวนการโหลดอาจใช้เวลาสักครู่ เนื่องจากมีการเปรียบเทียบชื่อเพลงทางออนไลน์ เวลาในการโหลดอาจแตกต่างกันไป\n"
-"\tขึ้นอยู่กับการเชื่อมต่ออินเทอร์เน็ตของคุณ"
+"การโหลดอาจใช้เวลาสักครู่ เนื่องจากต้องเทียบชื่อเพลงทางออนไลน์ "
+"เวลาในการโหลดขึ้นอยู่กับการเชื่อมต่ออินเทอร์เน็ตของคุณ"
 
 # auto-translated
-#. Label which displays that all songs are being shown
-#: templates/batch-song-renamer.html:139
-msgid ""
-"Showing all\n"
-"\tsongs"
-msgstr ""
-"แสดงทั้งหมด\n"
-"\tเพลง"
+#. Toggle button showing only the songs whose name differs from the
+#. suggestion.
+#: templates/batch-song-renamer.html:140
+msgid "To rename"
+msgstr "ที่จะเปลี่ยนชื่อ"
 
 # auto-translated
-#. Button which changes to show only the songs to rename
-#: templates/batch-song-renamer.html:142
-msgid "Show only songs to rename"
-msgstr "แสดงเฉพาะเพลงที่จะเปลี่ยนชื่อ"
-
-# auto-translated
-#. Label which displays that only songs to rename are being shown.
-#: templates/batch-song-renamer.html:145
-msgid ""
-"Showing only songs\n"
-"\tto rename"
-msgstr ""
-"แสดงเฉพาะเพลงเท่านั้น\n"
-"\tเพื่อเปลี่ยนชื่อ"
-
-# auto-translated
-#. Button which changes to show all songs
-#. Button which stops filtering the play log to one song.
-#: templates/batch-song-renamer.html:148 templates/history.html:437
-msgid "Show all songs"
-msgstr "แสดงเพลงทั้งหมด"
+#. Toggle button showing every song with its suggested name.
+#. Option in the Songs view menu which lists every song.
+#: templates/batch-song-renamer.html:144 templates/files.html:500
+#: templates/partials/alpha_bar.html:2
+msgid "All songs"
+msgstr "ทุกเพลง"
 
 # auto-translated
 #. Message displaying that the songs are currently being loaded
-#: templates/batch-song-renamer.html:156
+#: templates/batch-song-renamer.html:151
 msgid "Loading songs..."
 msgstr "กำลังโหลดเพลง..."
 
 # auto-translated
 #. Help text explaining that clicking a suggestion copies it to the filename
 #. input.
-#: templates/edit.html:46
+#: templates/edit.html:49
 msgid "Click a suggestion to use it as the new filename."
 msgstr "คลิกคำแนะนำเพื่อใช้เป็นชื่อไฟล์ใหม่"
 
 # auto-translated
 #. Warning when no suggested tracks are found for a search.
-#: templates/edit.html:49
+#: templates/edit.html:52
 msgid "No suggestion!"
 msgstr "ไม่มีข้อเสนอแนะ!"
 
 # auto-translated
 #. Label showing the original filename on disk before editing.
-#: templates/edit.html:103
+#: templates/edit.html:106
 msgid "Current filename"
 msgstr "ชื่อไฟล์ปัจจุบัน"
 
 # auto-translated
 #. Label for the input where the user types the new filename.
-#: templates/edit.html:122
+#: templates/edit.html:125
 msgid "New filename"
 msgstr "ชื่อไฟล์ใหม่"
 
 # auto-translated
 #. Label on button which applies automatic formatting to tidy the filename.
-#: templates/edit.html:133
+#: templates/edit.html:136
 msgid "Auto Format"
 msgstr "จัดรูปแบบอัตโนมัติ"
 
 # auto-translated
 #. Label on button which swaps the artist and title around the dash separator.
-#: templates/edit.html:138
+#: templates/edit.html:141
 msgid "Swap Artist/Title"
 msgstr "สลับศิลปิน/ชื่อเรื่อง"
 
 # auto-translated
 #. Label on button which searches for track name suggestions from iTunes.
-#: templates/edit.html:145
+#: templates/edit.html:148
 msgid "Suggest from iTunes"
 msgstr "แนะนำจาก iTunes"
 
 # auto-translated
 #. Label for iTunes search country dropdown
-#: templates/edit.html:150 templates/info.html:409
+#: templates/edit.html:153 templates/settings.html:989
 msgid "iTunes search country"
 msgstr "ประเทศค้นหา iTunes"
 
 # auto-translated
-#. Label on button which saves the changes.
-#: templates/edit.html:164
-msgid "Save"
-msgstr "บันทึก"
-
-# auto-translated
-#: templates/edit.html:169
-msgid "Cancel"
-msgstr "ยกเลิก"
-
-# auto-translated
 #. Label on button which deletes the current song.
-#: templates/edit.html:178
+#: templates/edit.html:183
 msgid "Delete this song"
 msgstr "ลบเพลงนี้"
 
 # auto-translated
 #. Button to open the batch song renamer page.
-#: templates/files.html:216
+#: templates/files.html:304 templates/files.html:305
 msgid "Bulk rename"
 msgstr "เปลี่ยนชื่อเป็นกลุ่ม"
 
 # auto-translated
 #. Subtitle under the Songs heading, explaining that this page lists songs
 #. already downloaded.
-#: templates/files.html:224
+#: templates/files.html:313
 msgid "Available in the library"
 msgstr "มีจำหน่ายแล้วในห้องสมุด"
 
 # auto-translated
 #. Breadcrumb link back to the top level of the folder view.
-#: templates/files.html:343
+#: templates/files.html:427
 msgid "All folders"
 msgstr "โฟลเดอร์ทั้งหมด"
 
 # auto-translated
 #. Placeholder in the box that filters the songs already on this machine.
-#: templates/files.html:369
+#: templates/files.html:453
 msgid "Search by title, artist..."
 msgstr "ค้นหาตามชื่อศิลปิน..."
 
 # auto-translated
 #. Button which empties the filter box and shows every song again.
 #. Link which clears the text from the search box.
-#: templates/files.html:375 templates/search.html:551
+#: templates/files.html:461 templates/search.html:534
 msgid "Clear"
 msgstr "ชัดเจน"
 
-# auto-translated
-#. Button which lists every song at once, ignoring the folders they are stored
-#. in.
-#: templates/files.html:433
-msgid "All songs"
-msgstr "ทุกเพลง"
+#. Option in the Songs view menu which lists only the singer's starred songs.
+#: templates/files.html:502
+msgid "Your favourites"
+msgstr "รายการโปรดของคุณ"
 
 # auto-translated
-#. Button which groups the songs by the folder they are stored in.
-#: templates/files.html:438
+#. Option in the Songs view menu which groups songs by their folder.
+#: templates/files.html:505
 msgid "Folders"
 msgstr "โฟลเดอร์"
 
 # auto-translated
-#. Button which changes how the songs are sorted so they become sorted by
-#. name.
-#: templates/files.html:449
-msgid "Sort Alphabetically"
-msgstr "จัดเรียงตามตัวอักษร"
+#. Button which sorts the songs by the date they were added.
+#: templates/files.html:524
+msgid "Date"
+msgstr "วันที่"
 
 # auto-translated
-#. Button which changes how the songs are sorted so they become sorted by
-#. date.
-#: templates/files.html:454
-msgid "Sort by Date"
-msgstr "เรียงตามวันที่"
+#. Title of the dialog confirming deletion of one play-log entry.
+#. Menu item which removes this entry from the play log.
+#: templates/history.html:41 templates/history.html:506
+msgid "Delete entry"
+msgstr "ลบรายการ"
 
 # auto-translated
 #. Confirmation before deleting one entry from the play log.
-#: templates/history.html:40
+#: templates/history.html:43
 msgid "Delete this entry from the play log?"
 msgstr "ลบรายการนี้ออกจากบันทึกการเล่นใช่ไหม"
 
 # auto-translated
 #. Shown when the play log has no entries yet.
 #. Shown on the rankings page when no songs have been played yet.
-#: templates/history.html:42 templates/rankings.html:162
+#: templates/history.html:45 templates/rankings.html:136
 msgid "Nothing has been played yet."
 msgstr "ยังไม่ได้เล่นอะไรเลย"
 
 # auto-translated
 #. Status of a song that was sung all the way through.
 #. Play log column header for when the song was played.
-#: templates/history.html:44 templates/history.html:464
+#: templates/history.html:47 templates/history.html:459
 msgid "Played"
 msgstr "เล่นแล้ว"
 
 # auto-translated
 #. Status of a song that was skipped before it finished.
-#: templates/history.html:46
+#: templates/history.html:49
 msgid "Skipped"
 msgstr "ข้ามไป"
 
 # auto-translated
 #. Status of the song that is playing right now, which has not finished yet.
-#: templates/history.html:48
+#: templates/history.html:51
 msgid "Playing"
 msgstr "กำลังเล่น"
 
 # auto-translated
-#: templates/history.html:182 templates/queue.html:164
-#: templates/queue.html:386 templates/sessions.html:153
+#. Status of the in-progress song while playback is paused or waiting to
+#. start.
+#: templates/history.html:53
+msgid "Paused"
+msgstr "หยุดชั่วคราว"
+
+# auto-translated
+#: templates/history.html:186 templates/partials/browse_results.html:58
+#: templates/partials/browse_results.html:59 templates/queue.html:172
+#: templates/queue.html:396 templates/rankings.html:119
+#: templates/rankings.html:120 templates/sessions.html:165
 msgid "Options"
 msgstr "ตัวเลือก"
 
 # auto-translated
+#. Label before the name of the singer the play log is filtered to.
+#. Play log column header for who sang the song.
+#. Ranking table column header for the person who sang.
+#: templates/history.html:406 templates/history.html:463
+#: templates/rankings.html:149
+msgid "Singer"
+msgstr "นักร้อง"
+
+# auto-translated
 #. Button which stops filtering the play log to one singer.
-#: templates/history.html:420
-msgid "Show all performers"
-msgstr "แสดงนักแสดงทั้งหมด"
+#: templates/history.html:415
+msgid "Show all singers"
+msgstr "แสดงนักร้องทั้งหมด"
+
+# auto-translated
+#. Button which stops filtering the play log to one song.
+#: templates/history.html:432
+msgid "Show all songs"
+msgstr "แสดงเพลงทั้งหมด"
 
 # auto-translated
 #. Checkbox which hides songs that were skipped before they finished.
-#: templates/history.html:446
+#: templates/history.html:441
 msgid "Hide skipped"
 msgstr "ซ่อนข้ามไป"
 
 # auto-translated
 #. Play log column header for whether the song was played through, skipped, or
 #. is still playing.
-#: templates/history.html:475
+#: templates/history.html:471
 msgid "Status"
 msgstr "สถานะ"
 
@@ -1012,832 +1491,307 @@ msgstr "สถานะ"
 #. Menu item which adds the song from this play log entry to the queue.
 #. Button which adds an already-downloaded song to the queue.
 #. Button which downloads a song and puts it straight in the queue.
-#: templates/history.html:495 templates/rankings.html:140
-#: templates/search.html:370 templates/search.html:576
-#: templates/search.html:644 templates/search.html:654
+#. Row-options menu item which adds the song to the queue.
+#: templates/history.html:491 templates/partials/browse_results.html:27
+#: templates/partials/song_options_modal.html:16 templates/search.html:356
+#: templates/search.html:559 templates/search.html:640
+#: templates/search.html:650
 msgid "Add to queue"
 msgstr "เพิ่มเข้าคิว"
 
 # auto-translated
 #. Shown in place of "add to queue" when the song has since been removed from
 #. the library.
-#: templates/history.html:500
+#: templates/history.html:501
 msgid "This song is no longer in the library"
 msgstr "เพลงนี้ไม่ได้อยู่ในห้องสมุดอีกต่อไป"
 
-# auto-translated
-#. Menu item which removes this entry from the play log.
-#: templates/history.html:505
-msgid "Delete entry"
-msgstr "ลบรายการ"
-
-# auto-translated
-#. Message which shows in the "Now Playing" section when there is no song
-#. currently playing
 #: templates/home.html:35
-msgid "Nothing is playing right now."
-msgstr "ไม่มีอะไรกำลังเล่นอยู่ในขณะนี้"
+#, python-format
+msgid "Welcome to %(name)s"
+msgstr "ยินดีต้อนรับสู่ %(name)s"
 
 # auto-translated
-#. Title text for the icon marking the next person to sing.
-#: templates/home.html:43
-msgid "Next singer"
-msgstr "นักร้องคนต่อไป"
+#: templates/home.html:128
+msgid "Now playing"
+msgstr "กำลังเล่น"
 
 # auto-translated
-#. Alternative text for the "Up next" section if no more songs are queued up.
-#: templates/home.html:46
-msgid "No song is queued."
-msgstr "ไม่มีเพลงอยู่ในคิว"
+#: templates/home.html:130 templates/splash.html:26
+msgid "Starting…"
+msgstr "กำลังเริ่ม…"
+
+#: templates/home.html:131
+msgid "The song is starting…"
+msgstr "เพลงกำลังจะเริ่ม…"
 
 # auto-translated
-#. Confirmation message when clicking a button to skip a track.
+#: templates/home.html:133
+msgid "Ready to Start"
+msgstr "พร้อมเริ่ม"
+
+# auto-translated
 #: templates/home.html:134
-msgid ""
-"Are you sure you want to skip this track? If you didn't add this song, ask "
-"permission first!"
-msgstr ""
-"คุณแน่ใจหรือไม่ว่าต้องการข้ามแทร็กนี้ ใครไม่ได้แอดเพลงนี้ต้องขออนุญาตก่อน!"
+msgid "Ready to start"
+msgstr "พร้อมเริ่ม"
 
 # auto-translated
-#. Title for the section displaying the next song to be played.
-#: templates/home.html:246
-msgid "Next Song"
-msgstr "เพลงถัดไป"
+#: templates/home.html:136
+msgid "Nothing Playing"
+msgstr "ไม่มีอะไรกำลังเล่น"
 
 # auto-translated
-#. Title of the box with controls such as pause and skip.
-#: templates/home.html:253
-msgid "Player Control"
-msgstr "การควบคุมผู้เล่น"
+#: templates/home.html:137
+msgid "Nothing is playing"
+msgstr "ไม่มีอะไรกำลังเล่น"
 
 # auto-translated
-#. Title attribute on the button to play or pause the current song.
-#: templates/home.html:257
-msgid "Restart Song"
-msgstr "รีสตาร์ทเพลง"
-
-# auto-translated
-#. Title attribute on the button to skip to the next song.
-#: templates/home.html:259
-msgid "Play/Pause"
-msgstr "เล่น/หยุดชั่วคราว"
-
-# auto-translated
-#: templates/home.html:261
-msgid "Stop Current Song"
-msgstr "หยุดเพลงปัจจุบัน"
+#. Title text on the icon that reveals the key and microphone controls.
+#: templates/home.html:719
+msgid "Audio settings"
+msgstr "การตั้งค่าเสียง"
 
 # auto-translated
 #. Title of a control to change the key/pitch of the playing song.
-#: templates/home.html:283
-msgid "Change Key"
+#: templates/home.html:735
+msgid "Change key"
 msgstr "เปลี่ยนคีย์"
 
 # auto-translated
 #. Label on the button to confirm the change in key/pitch of the playing song.
-#: templates/home.html:303
+#: templates/home.html:744
 msgid "Change"
 msgstr "เปลี่ยน"
 
 # auto-translated
-#: templates/home.html:313 templates/info.html:546
+#: templates/home.html:753 templates/settings.html:806
 msgid "Microphones"
 msgstr "ไมโครโฟน"
 
-# auto-translated
-#. Confirmation text whe the user selects quit.
-#: templates/info.html:67
-msgid "Are you sure you want to quit?"
-msgstr "คุณแน่ใจหรือว่าต้องการเลิก?"
+#. Button a guest taps to give their name and join in.
+#: templates/home.html:774
+msgid "Join in to sing"
+msgstr "เข้าร่วมเพื่อร้องเพลง"
+
+#. Button on the home screen that plays the current song's video on this
+#. device, synced to the TV.
+#: templates/home.html:806
+msgid "Watch the video"
+msgstr "ดูวิดีโอ"
+
+#. Note on the home screen when the playing song can only be watched on the
+#. main TV screen, not mirrored to this device.
+#: templates/home.html:811
+msgid "This song can only be watched on the main screen."
+msgstr "เพลงนี้ดูได้เฉพาะบนจอหลักเท่านั้น"
+
+#. Note on the home screen when too many phones are already watching the
+#. video,
+#. so this one must use the main screen.
+#: templates/home.html:816
+msgid "Too many phones are watching - use the main screen."
+msgstr "มีโทรศัพท์กำลังดูมากเกินไป โปรดใช้จอหลัก"
+
+#. Button that expands the watch-along video to fullscreen on this device.
+#: templates/home.html:825
+msgid "Fullscreen"
+msgstr "เต็มจอ"
+
+#. Button that puts the watch-along video away again.
+#: templates/home.html:830
+msgid "Hide"
+msgstr "ซ่อน"
 
 # auto-translated
-#. Confirmation text whe the user starts to turn off the machine running
-#. Pikaraoke.
-#: templates/info.html:75
-msgid "Are you sure you want to shut down?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการปิดระบบ?"
+#. Title attribute on the button to restart the current song.
+#: templates/home.html:847
+msgid "Restart song"
+msgstr "เริ่มเพลงใหม่"
 
 # auto-translated
-#. Confirmation text whe the user clears preferences.
-#: templates/info.html:83
-msgid "Are you sure you want to clear your preferences?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการล้างค่ากำหนดของคุณ?"
+#. Title attribute on the button to play or pause the current song.
+#: templates/home.html:849
+msgid "Play/Pause"
+msgstr "เล่น/หยุดชั่วคราว"
 
 # auto-translated
-#. Confirmation text whe the user starts to reboot the machine running
-#. Pikaraoke.
-#: templates/info.html:91
-msgid "Are you sure you want to reboot?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีบูต?"
+#. Title attribute on the button to skip to the next song.
+#: templates/home.html:852
+msgid "Stop current song"
+msgstr "หยุดเพลงปัจจุบัน"
 
 # auto-translated
-#. Confirmation text whe the user asks to update yt-dlp.
-#: templates/info.html:101
-msgid ""
-"Are you sure you want to update yt-dlp right now? Current and pending "
-"downloads may fail."
-msgstr ""
-"คุณแน่ใจหรือไม่ว่าต้องการอัปเดต yt-dlp ตอนนี้ "
-"การดาวน์โหลดปัจจุบันและรอดำเนินการอาจล้มเหลว"
+#. Button that starts the song waiting to play.
+#: templates/home.html:887
+msgid "Start"
+msgstr "เริ่ม"
 
-# auto-translated
-#. Confirmation text when the user wants to expand the filesystem to take the
-#. entire SD card.
-#: templates/info.html:166 templates/info.html:551
-msgid ""
-"No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
-msgstr "ไม่พบไมโครโฟน เชื่อมต่อไมโครโฟน USB หรือบลูทูธ แล้วคลิกรีเฟรช"
-
-# auto-translated
-#: templates/info.html:232
-msgid "Scanning..."
-msgstr "กำลังสแกน..."
-
-# auto-translated
-#: templates/info.html:234 templates/info.html:572
-msgid "Refresh"
-msgstr "รีเฟรช"
-
-# auto-translated
-#. Confirmation before deleting the entire play history. The host must type ok
-#. to proceed.
-#: templates/info.html:280
-msgid ""
-"Delete ALL play history - every session and every play, for good? Type "
-"\"ok\" to continue."
-msgstr ""
-"ลบประวัติการเล่นทั้งหมด - ทุกเซสชั่นและทุกการเล่น ดีไหม? พิมพ์ \"ตกลง\" "
-"เพื่อดำเนินการต่อ"
-
-# auto-translated
-#. Notification shown once the play history has been erased.
-#: templates/info.html:287
-msgid "Play history erased"
-msgstr "ลบประวัติการเล่นแล้ว"
-
-# auto-translated
-#: templates/info.html:300
-msgid "Library sync complete"
-msgstr "การซิงค์ไลบรารีเสร็จสมบูรณ์"
-
-# auto-translated
-#. Label which appears before a url which links to the current page.
-#: templates/info.html:313
+#. Idle-screen link to browse the library; the song count invites a choice.
+#: templates/home.html:911
 #, python-format
-msgid "URL of %(site_title)s:"
-msgstr "URL ของ %(site_title)s:"
+msgid "Choose from %(count)s songs"
+msgstr "เลือกจาก %(count)s เพลง"
 
 # auto-translated
-#. Label before a QR code which brings a frind (pal) to the main page if
-#. scanned, so they can also add songs. QR code follows this text.
-#: templates/info.html:319
-msgid "Handy URL QR code to share with a pal:"
-msgstr "รหัส QR URL ที่มีประโยชน์เพื่อแบ่งปันกับเพื่อน:"
+#. Idle-screen link to the page used to get new songs into the library.
+#: templates/home.html:916
+msgid "Add a song"
+msgstr "เพิ่มเพลง"
 
 # auto-translated
-#. Title of the admin section.
-#: templates/info.html:327 templates/info.html:852
-msgid "Admin"
-msgstr "ผู้ดูแลระบบ"
+#. Title for the section displaying the next song to be played.
+#: templates/home.html:924
+msgid "Next song"
+msgstr "เพลงถัดไป"
 
-# auto-translated
-#. Title fo the form to enter the administrator password.
-#: templates/info.html:333
-msgid "Enter the administrator password"
-msgstr "ป้อนรหัสผ่านผู้ดูแลระบบ"
-
-# auto-translated
-#. Text on submit button for the admin login form.
-#: templates/info.html:342
-msgid "Login"
-msgstr "เข้าสู่ระบบ"
-
-# auto-translated
-#. Tells a locked-out host how to reset a forgotten admin password.
-#: templates/info.html:347
-msgid ""
-"Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
-msgstr "ลืมมันเหรอ? รีสตาร์ท PiKaraoke ด้วย --admin-password เพื่อตั้งค่าใหม่"
-
-# auto-translated
-#. Title of the song library section.
-#: templates/info.html:356
-msgid "Song Library"
-msgstr "ห้องสมุดเพลง"
-
-# auto-translated
-#. Header of the song library management section.
-#: templates/info.html:361
-msgid "Library"
-msgstr "ห้องสมุด"
-
-# auto-translated
-#. Song count display in the library card.
-#: templates/info.html:367
-msgid "Songs in library:"
-msgstr "เพลงในห้องสมุด:"
-
-# auto-translated
-#. Button to trigger a background library scan.
-#: templates/info.html:371
-msgid "Sync Now"
-msgstr "ซิงค์ทันที"
-
-# auto-translated
-#. Help text explaining what Sync Now does.
-#: templates/info.html:375
-msgid "Reconciles the library with the song directory in the background."
-msgstr "กระทบยอดไลบรารีกับไดเร็กทอรีเพลงในเบื้องหลัง"
-
-# auto-translated
-#. Header of the song renaming settings section.
-#: templates/info.html:384
-msgid "Renaming"
-msgstr "กำลังเปลี่ยนชื่อ"
-
-# auto-translated
-#. Option for naming songs artist first, e.g. "Abba - Waterloo".
-#: templates/info.html:392
-msgid "Artist - Title"
-msgstr "ศิลปิน - ชื่อเรื่อง"
-
-# auto-translated
-#. Option for naming songs title first, e.g. "Waterloo - Abba".
-#: templates/info.html:394
-msgid "Title - Artist"
-msgstr "หัวเรื่อง - ศิลปิน"
-
-# auto-translated
-#. Label for the suggestion name order dropdown
-#: templates/info.html:397
-msgid "Order of iTunes suggested song names"
-msgstr "ลำดับของ iTunes แนะนำชื่อเพลง"
-
-# auto-translated
-#. Button which deletes the entire play history, every session and every play.
-#: templates/info.html:431
-msgid "Reset all history"
-msgstr "รีเซ็ตประวัติทั้งหมด"
-
-# auto-translated
-#. Help text explaining what Reset all history does.
-#: templates/info.html:435
-msgid "Deletes every session and every play on record. This cannot be undone."
-msgstr "ลบทุกเซสชันและทุกการเล่นที่บันทึกไว้ สิ่งนี้ไม่สามารถยกเลิกได้"
-
-# auto-translated
-#. Title of the user preferences section.
-#: templates/info.html:442
-msgid "User Preferences"
-msgstr "การตั้งค่าผู้ใช้"
-
-# auto-translated
-#. Title text for the splash screen settings section of preferences
-#: templates/info.html:448
-msgid "Splash screen settings"
-msgstr "การตั้งค่าหน้าจอสแปลช"
-
-# auto-translated
-#. Checkbox label which enable/disables background video on the Splash Screen
-#: templates/info.html:456
-msgid "Disable background video"
-msgstr "ปิดการใช้งานวิดีโอพื้นหลัง"
-
-# auto-translated
-#. Checkbox label which enable/disables background music on the Splash Screen
-#: templates/info.html:462
-msgid "Disable background music"
-msgstr "ปิดการใช้งานเพลงพื้นหลัง"
-
-# auto-translated
-#. Checkbox label which enable/disables the Score Screen
-#: templates/info.html:468
-msgid "Disable the score screen after each song"
-msgstr "ปิดการใช้งานหน้าจอคะแนนหลังจากแต่ละเพลง"
-
-# auto-translated
-#. Checkbox label which enable/disables notifications on the splash screen
-#: templates/info.html:474
-msgid "Hide notifications"
-msgstr "ซ่อนการแจ้งเตือน"
-
-# auto-translated
-#. Checkbox label which enable/disables the digital clock on the splash screen
-#: templates/info.html:480
-msgid "Show splash clock"
-msgstr "แสดงนาฬิกาสาด"
-
-# auto-translated
-#. Checkbox label which enable/disables the URL display
-#: templates/info.html:485
-msgid "Hide the URL and QR code"
-msgstr "ซ่อน URL และโค้ด QR"
-
-# auto-translated
-#. Checkbox label which enables/disables the logo in the middle of the splash
-#. screen
-#: templates/info.html:491
-msgid "Hide the logo on the splash screen"
-msgstr "ซ่อนโลโก้บนหน้าจอสแปลช"
-
-# auto-translated
-#. Checkbox label which enables/disables the karaoke session name shown under
-#. the logo on the splash screen
-#: templates/info.html:497
-msgid "Hide the session name on the splash screen"
-msgstr "ซ่อนชื่อเซสชันบนหน้าจอเริ่มต้น"
-
-# auto-translated
-#. Checkbox label which enable/disables showing overlay data on the splash
-#. screen
-#: templates/info.html:503
-msgid "Hide all overlays, including now playing, up next, and QR code"
-msgstr "ซ่อนโอเวอร์เลย์ทั้งหมด รวมถึงกำลังเล่น ถัดไป และโค้ด QR"
-
-# auto-translated
-#. Numberbox label for setting the default video volume
-#: templates/info.html:509
-msgid "Default volume of the videos (min 0, max 100)"
-msgstr "ระดับเสียงเริ่มต้นของวิดีโอ (ขั้นต่ำ 0, สูงสุด 100)"
-
-# auto-translated
-#. Numberbox label for setting the background music volume
-#: templates/info.html:515
-msgid "Volume of the background music (min 0, max 100)"
-msgstr "ระดับเสียงเพลงประกอบ (ต่ำสุด 0, สูงสุด 100)"
-
-# auto-translated
-#. Numberbox label for setting the inactive delay before showing the
-#. screensaver
-#: templates/info.html:522
-msgid ""
-"The amount of idle time in seconds before the screen saver activates. Set to"
-" 0 to disable it."
-msgstr ""
-"จำนวนเวลาว่างในหน่วยวินาทีก่อนที่โปรแกรมรักษาหน้าจอจะเปิดใช้งาน ตั้งค่าเป็น "
-"0 เพื่อปิดใช้งาน"
-
-# auto-translated
-#. Numberbox label for setting the delay before playing the next song
-#: templates/info.html:529
-msgid "The delay in seconds before starting the next song"
-msgstr "ดีเลย์เป็นวินาทีก่อนเริ่มเพลงถัดไป"
-
-# auto-translated
-#: templates/info.html:540
-msgid "Audio"
-msgstr "เสียง"
-
-# auto-translated
-#: templates/info.html:548
-msgid ""
-"Microphones detected on the server. Audio is routed directly to speakers."
-msgstr "ตรวจพบไมโครโฟนบนเซิร์ฟเวอร์ เสียงจะถูกส่งไปยังลำโพงโดยตรง"
+#. Shown on the copy button for a moment after the system info is copied.
+#: templates/info.html:23
+msgid "Copied"
+msgstr "คัดลอกแล้ว"
 
-# auto-translated
-#: templates/info.html:556
-msgid "Latency"
-msgstr "เวลาแฝง"
-
-# auto-translated
-#: templates/info.html:564
-msgid "Echo cancellation"
-msgstr "การยกเลิกเสียงสะท้อน"
-
-# auto-translated
-#: templates/info.html:566
-msgid "Experimental"
-msgstr "การทดลอง"
-
-# auto-translated
-#: templates/info.html:567
-msgid "(reduces feedback, adds latency)"
-msgstr "(ลดการตอบสนอง เพิ่มเวลาแฝง)"
-
-# auto-translated
-#: templates/info.html:575
-msgid ""
-"Microphone support is unavailable. Required audio tools are not installed."
-msgstr ""
-"การสนับสนุนไมโครโฟนไม่พร้อมใช้งาน ไม่ได้ติดตั้งเครื่องมือเสียงที่จำเป็น"
-
-# auto-translated
-#: templates/info.html:578
-msgid "On Linux / Raspberry Pi, install it with:"
-msgstr "บน Linux / Raspberry Pi ให้ติดตั้งด้วย:"
-
-# auto-translated
-#: templates/info.html:580
-msgid "and restart PiKaraoke."
-msgstr "และรีสตาร์ท PiKaraoke"
-
-# auto-translated
-#. Title text for the Score Phrases section of preferences
-#: templates/info.html:592
-msgid "Score phrases"
-msgstr "คะแนนวลี"
-
-# auto-translated
-#. Help text explaining how to add phrases
-#: templates/info.html:599
-msgid "Add one phrase per line in each box and hit save."
-msgstr "เพิ่มหนึ่งวลีต่อบรรทัดในแต่ละช่องแล้วกดบันทึก"
-
-# auto-translated
-#. Title for LOW Score Phrases
-#: templates/info.html:601
-msgid "LOW Score Phrases (score < 30)"
-msgstr "วลีคะแนนต่ำ (คะแนน < 30)"
-
-# auto-translated
-#. Placeholder for the low score phrases textarea
-#: templates/info.html:603
-msgid "Could be better..."
-msgstr "อาจจะดีกว่านี้..."
-
-# auto-translated
-#. Title for MID Score Phrases
-#: templates/info.html:606
-msgid "MID Score Phrases (30 > score < 60)"
-msgstr "วลีคะแนน MID (30 > คะแนน < 60)"
-
-# auto-translated
-#. Placeholder for the MID score phrases textarea
-#: templates/info.html:608
-msgid "That was ok..."
-msgstr "นั่นก็โอเค..."
-
-# auto-translated
-#. Title for HIGH Score Phrases
-#: templates/info.html:611
-msgid "HIGH Score Phrases (60 < score)"
-msgstr "วลีคะแนนสูง (60 < คะแนน)"
-
-# auto-translated
-#. Placeholder for the HIGH score phrases textarea
-#: templates/info.html:613
-msgid "Wonderfull..."
-msgstr "มหัศจรรย์..."
-
-# auto-translated
-#. Title text for the language settings section of preferences
-#: templates/info.html:621
-msgid "Language settings"
-msgstr "การตั้งค่าภาษา"
-
-# auto-translated
-#. Label for language selection dropdown
-#: templates/info.html:634
-msgid "Preferred language (requires restart)"
-msgstr "ภาษาที่ต้องการ (ต้องรีสตาร์ท)"
-
-# auto-translated
-#. Title text for the server settings section of preferences
-#: templates/info.html:643
-msgid "Server settings"
-msgstr "การตั้งค่าเซิร์ฟเวอร์"
-
-# auto-translated
-#. Checkbox label which enable/disables audio volume normalization
-#: templates/info.html:650
-msgid "Normalize audio volume"
-msgstr "ปรับระดับเสียงให้เป็นปกติ"
-
-# auto-translated
-#. Checkbox label which enable/disables high quality video downloads
-#: templates/info.html:656
-msgid "Download high quality videos"
-msgstr "ดาวน์โหลดวิดีโอคุณภาพสูง"
-
-# auto-translated
-#. Checkbox label which enable/disables full transcode before playback
-#: templates/info.html:662
-msgid ""
-"Transcode video completely before playing (better browser compatibility, "
-"slower starts). Buffer size will be ignored.*"
-msgstr ""
-"แปลงรหัสวิดีโอให้สมบูรณ์ก่อนที่จะเล่น (ความเข้ากันได้ของเบราว์เซอร์ที่ดีขึ้น"
-" เริ่มช้าลง) ขนาดบัฟเฟอร์จะถูกละเว้น*"
-
-# auto-translated
-#. Checkbox label which enable/disables CDG pixel scaling
-#: templates/info.html:668
-msgid ""
-"Enable CDG pixel scaling (crisper visuals for CDG files, may increase CPU "
-"usage)"
-msgstr ""
-"เปิดใช้งานการปรับขนาดพิกเซลของ CDG (ภาพที่คมชัดยิ่งขึ้นสำหรับไฟล์ CDG "
-"อาจเพิ่มการใช้งาน CPU)"
-
-# auto-translated
-#. Checkbox label which enables automatic cleanup of YouTube song titles
-#: templates/info.html:674
-msgid ""
-"Enable automatic YouTube title cleanup (strips noise words like \"Karaoke "
-"Version HD\")"
-msgstr ""
-"เปิดใช้งานการล้างชื่อ YouTube อัตโนมัติ (ตัดคำที่มีเสียงรบกวนเช่น \"Karaoke "
-"Version HD\")"
+#. Short label before the hotspot's network name (SSID).
+#: templates/info.html:59 templates/splash.html:78
+msgid "SSID"
+msgstr "SSID"
 
 # auto-translated
-#. Checkbox label which enables browsing the song library by folder
-#: templates/info.html:680
-msgid ""
-"Enable folder browsing (adds a Folders view to the Songs page when the "
-"library has subfolders)"
-msgstr ""
-"เปิดใช้งานการเรียกดูโฟลเดอร์ "
-"(เพิ่มมุมมองโฟลเดอร์ไปยังหน้าเพลงเมื่อไลบรารีมีโฟลเดอร์ย่อย)"
+#. Short label before the hotspot's password.
+#: templates/info.html:61 templates/splash.html:80
+msgid "Pass"
+msgstr "รหัส"
 
-# auto-translated
-#. Numberbox label for audio video synchronization
-#: templates/info.html:687
-msgid ""
-"Fix the audio and video synchronization in seconds (negative = advances "
-"audio | positive = delays audio)"
-msgstr ""
-"แก้ไขการซิงโครไนซ์เสียงและวิดีโอในไม่กี่วินาที (ลบ = เสียงก้าวหน้า | บวก = "
-"เสียงล่าช้า)"
-
-# auto-translated
-#. Numberbox label for limitting the number of songs for each player
-#: templates/info.html:694
-msgid "Limit of songs an individual user can add to the queue (0 = unlimited)"
-msgstr "ขีดจำกัดของเพลงที่ผู้ใช้แต่ละรายสามารถเพิ่มลงในคิวได้ (0 = ไม่จำกัด)"
-
-# auto-translated
-#. Checkbox label which enable/disables fair queue (round-robin) mode
-#: templates/info.html:700
-msgid "Enable fair queue (round-robin mode ensures users take turns)"
-msgstr ""
-"เปิดใช้งานคิวที่ยุติธรรม (โหมด Round-Robin ช่วยให้มั่นใจว่าผู้ใช้ผลัดกัน)"
-
-# auto-translated
-#. Numberbox label for setting the buffer size in kilobytes
-#: templates/info.html:707
-msgid ""
-"Buffer size in kilobytes. Transcode this amount of the video before sending "
-"it to the splash screen. "
-msgstr ""
-"ขนาดบัฟเฟอร์เป็นกิโลไบต์ "
-"แปลงรหัสวิดีโอจำนวนเท่านี้ก่อนที่จะส่งไปที่หน้าจอเริ่มต้น"
-
-# auto-translated
-#. Label for the dropdown choosing how many songs are shown per page on the
-#. Songs page.
-#: templates/info.html:720
-msgid "Default songs per page."
-msgstr "เพลงเริ่มต้นต่อหน้า"
-
-# auto-translated
-#. Shown instead of the keep-awake checkbox when running in a container.
-#: templates/info.html:727
-msgid ""
-"Keep the server awake: unavailable in a container. Disable sleep on the "
-"host."
-msgstr ""
-"ทำให้เซิร์ฟเวอร์ตื่นอยู่เสมอ: ไม่พร้อมใช้งานในคอนเทนเนอร์ "
-"ปิดการใช้งานโหมดสลีปบนโฮสต์"
-
-# auto-translated
-#. Shown instead of the keep-awake checkbox when the required tool is missing.
-#: templates/info.html:729
-msgid ""
-"Keep the server awake: needs systemd-inhibit (Linux) or caffeinate (macOS)."
-msgstr ""
-"ทำให้เซิร์ฟเวอร์ตื่นตัว: ต้องการ systemd-inhibit (Linux) หรือคาเฟอีน (macOS)"
-
-# auto-translated
-#. Shown instead of the keep-awake checkbox on platforms without a wake lock.
-#: templates/info.html:731
-msgid "Keep the server awake: not supported on this platform."
-msgstr "ทำให้เซิร์ฟเวอร์ตื่นอยู่เสมอ: ไม่รองรับบนแพลตฟอร์มนี้"
+#. Explains the QR code and web address beside it, which let another person
+#. open Pikaraoke on their own phone.
+#: templates/info.html:66
+msgid "Scan the code or open this address to join in."
+msgstr "สแกนโค้ดหรือเปิดที่อยู่นี้เพื่อเข้าร่วม"
 
-# auto-translated
-#. Checkbox label which stops the server machine from sleeping
-#: templates/info.html:737
-msgid "Keep the server awake while PiKaraoke is running"
-msgstr "ให้เซิร์ฟเวอร์ตื่นตัวในขณะที่ PiKaraoke กำลังทำงานอยู่"
+#. Header of the About section, which names the software and links to it.
+#: templates/info.html:77
+msgid "About"
+msgstr "เกี่ยวกับ"
 
 # auto-translated
-#. Text for the link where the user can clear all user preferences
-#: templates/info.html:744
-msgid "Clear preferences"
-msgstr "ล้างค่ากำหนด"
+#. Version line on the About card. {version} is the release number, e.g.
+#. 1.23.0.
+#: templates/info.html:82
+#, python-brace-format
+msgid "PiKaraoke version {version}"
+msgstr "PiKaraoke เวอร์ชัน {version}"
 
 # auto-translated
-#. Title of the system data section.
-#: templates/info.html:752
-msgid "System Data"
-msgstr "ข้อมูลระบบ"
+#. Link to the PiKaraoke project on GitHub, where anyone can find and install
+#. it.
+#: templates/info.html:84
+msgid "Find PiKaraoke on GitHub"
+msgstr "ค้นหา PiKaraoke บน GitHub"
 
 # auto-translated
 #. Header of the information section about the computer running Pikaraoke.
-#: templates/info.html:757
+#: templates/info.html:93
 msgid "System Info"
 msgstr "ข้อมูลระบบ"
 
+#. The room this server opens its karaoke sessions in, when several servers
+#. share one database.
+#. Subtitle under the Sessions title naming the room whose nights the page
+#. shows, when several servers share one database.
+#: templates/info.html:103 templates/sessions.html:601
+msgid "Room:"
+msgstr "ห้อง:"
+
 # auto-translated
 #. The hardware platform
-#: templates/info.html:763
+#: templates/info.html:106
 msgid "Platform:"
 msgstr "แพลตฟอร์ม:"
 
 # auto-translated
 #. The os version
-#: templates/info.html:765
+#: templates/info.html:108
 msgid "OS Version:"
 msgstr "เวอร์ชันระบบปฏิบัติการ:"
 
 # auto-translated
 #. The version of the program "yt-dlp".
-#: templates/info.html:767
+#: templates/info.html:110
 msgid "yt-dlp version:"
 msgstr "เวอร์ชัน yt-dlp:"
 
+#. The JavaScript runtime yt-dlp uses. Value is a program name, or the
+#. missing-runtime note.
+#: templates/info.html:112
+msgid "JavaScript runtime:"
+msgstr "รันไทม์ JavaScript:"
+
+#: templates/info.html:112
+msgid ""
+"none installed, some downloads will fail. Install Deno, Node.js, Bun or "
+"QuickJS"
+msgstr ""
+"ยังไม่ได้ติดตั้ง การดาวน์โหลดบางรายการจะล้มเหลว โปรดติดตั้ง Deno, Node.js, "
+"Bun หรือ QuickJS"
+
 # auto-translated
 #. The version of the program "ffmpeg".
-#: templates/info.html:769
+#: templates/info.html:114
 msgid "FFmpeg version:"
 msgstr "เวอร์ชัน FFmpeg:"
 
 # auto-translated
 #. The version of Pikaraoke running right now.
-#: templates/info.html:771
+#: templates/info.html:116
 msgid "Pikaraoke version:"
 msgstr "เวอร์ชั่นปิคาราโอเกะ:"
 
+#: templates/info.html:119
+msgid "New version available"
+msgstr "มีเวอร์ชันใหม่"
+
+#. Button that copies the system info above it, for pasting into a bug report.
+#: templates/info.html:124
+msgid "Copy"
+msgstr "คัดลอก"
+
 # auto-translated
 #. Header of the information section about the System stats.
-#: templates/info.html:777
+#: templates/info.html:128
 msgid "System stats"
 msgstr "สถิติของระบบ"
 
 # auto-translated
 #. The CPU usage of the computer running Pikaraoke.
-#: templates/info.html:783
+#: templates/info.html:131
 msgid "CPU:"
 msgstr "ซีพียู:"
 
 # auto-translated
-#: templates/info.html:783 templates/info.html:785 templates/info.html:787
+#: templates/info.html:131 templates/info.html:133 templates/info.html:135
 msgid "Loading..."
 msgstr "กำลังโหลด..."
 
 # auto-translated
 #. The disk usage of the computer running Pikaraoke. Used by downloaded songs.
-#: templates/info.html:785
+#: templates/info.html:133
 msgid "Disk Usage:"
 msgstr "การใช้ดิสก์:"
 
 # auto-translated
 #. The memory (RAM) usage of the computer running Pikaraoke.
-#: templates/info.html:787
+#: templates/info.html:135
 msgid "Memory:"
 msgstr "หน่วยความจำ:"
 
-# auto-translated
-#. Title of the updates section.
-#: templates/info.html:794
-msgid "Updates"
-msgstr "อัพเดท"
+#. Shown in the Favourites view of the song list when the singer has starred
+#. nothing.
+#: templates/partials/browse_results.html:10
+msgid "No favourites yet. Tap the star on a song to add it."
+msgstr "ยังไม่มีรายการโปรด แตะดาวบนเพลงเพื่อเพิ่ม"
 
-# auto-translated
-#. Label for the YT-DLP update on the updates section
-#: templates/info.html:799
-msgid "YT-DLP update"
-msgstr "อัปเดต YT-DLP"
-
-# auto-translated
-#. Text explaining why you might want to update yt-dlp.
-#: templates/info.html:804
-#, python-format
-msgid ""
-"\n"
-"\t\t\t\t\t\tIf downloads or searches stopped working, updating yt-dlp will probably fix it.<br/>\n"
-"\t\t\t\t\t\tThe current installed version is: \"%(youtubedl_version)s\".\n"
-"\t\t\t\t\t"
-msgstr ""
-"หากการดาวน์โหลดหรือการค้นหาหยุดทำงาน การอัปเดต yt-dlp อาจจะช่วยได้<br/>\n"
-"\t\t\t\t\t\tเวอร์ชันที่ติดตั้งปัจจุบันคือ: \"%(youtubedl_version)s\""
-
-# auto-translated
-#. Text for the link which will try and update yt-dlp on the machine running
-#. Pikaraoke.
-#: templates/info.html:810
-msgid "Update yt-dlp"
-msgstr "อัพเดต yt-dlp"
-
-# auto-translated
-#. Help text which explains why updating yt-dlp can fail. The log is a file on
-#. the machine running Pikaraoke.
-#: templates/info.html:814
-msgid ""
-"* This update link above may fail if you don't have proper file permissions.\n"
-"\t\t\t\t\t\t\tCheck the pikaraoke log for errors."
-msgstr ""
-"* ลิงก์อัปเดตด้านบนนี้อาจล้มเหลวหากคุณไม่มีสิทธิ์อนุญาตไฟล์ที่เหมาะสม\n"
-"\t\t\t\t\t\t\tตรวจสอบบันทึก pikaraoke เพื่อดูข้อผิดพลาด"
-
-# auto-translated
-#. Title of the updates section.
-#: templates/info.html:827
-msgid "Other"
-msgstr "อื่น"
-
-# auto-translated
-#. Title for section containing a few other options on the Info page.
-#. Text for button
-#: templates/info.html:832 templates/info.html:844
-msgid "Expand Raspberry Pi filesystem"
-msgstr "ขยายระบบไฟล์ Raspberry Pi"
-
-# auto-translated
-#. Explainitory text which explains why you might want to expand the
-#. filesystem.
-#: templates/info.html:837
-msgid ""
-"If you just installed the pre-built pikaraoke pi image and your SD card is larger than 4GB,\n"
-"\t\t\t\t\t\t\tyou may want to expand the filesystem to utilize the remaining space. You only need to do this once.\n"
-"\t\t\t\t\t\t\tThis will reboot the system."
-msgstr ""
-"หากคุณเพิ่งติดตั้งอิมเมจ pikaraoke pi ที่สร้างไว้ล่วงหน้าและการ์ด SD ของคุณมีขนาดใหญ่กว่า 4GB\n"
-"\t\t\t\t\t\t\tคุณอาจต้องการขยายระบบไฟล์เพื่อใช้พื้นที่ที่เหลืออยู่ คุณต้องทำสิ่งนี้เพียงครั้งเดียว\n"
-"\t\t\t\t\t\t\tนี่จะเป็นการรีบูตระบบ"
-
-# auto-translated
-#. Explains the admin password field when a password is already set.
-#: templates/info.html:859
-msgid ""
-"Change the administrator password. Every other device will need to log in "
-"again."
-msgstr ""
-"เปลี่ยนรหัสผ่านผู้ดูแลระบบ อุปกรณ์อื่นๆ ทุกเครื่องจะต้องเข้าสู่ระบบอีกครั้ง"
-
-# auto-translated
-#. Explains the admin password field when no password has been set.
-#: templates/info.html:862
-msgid ""
-"Everyone on the network is an admin. Set a password to keep the player "
-"controls, song editing and shutdown to yourself."
-msgstr ""
-"ทุกคนในเครือข่ายเป็นผู้ดูแลระบบ ตั้งรหัสผ่านเพื่อควบคุมโปรแกรมเล่น แก้ไขเพลง"
-" และปิดระบบให้กับตัวคุณเอง"
-
-# auto-translated
-#. Button which saves a new administrator password.
-#: templates/info.html:871
-msgid "Save password"
-msgstr "บันทึกรหัสผ่าน"
-
-# auto-translated
-#. Button which removes the administrator password, making everyone an admin.
-#: templates/info.html:880
-msgid "Clear password"
-msgstr "ล้างรหัสผ่าน"
-
-# auto-translated
-#. Button which logs the user out of admin mode.
-#: templates/info.html:884
-msgid "Log out"
-msgstr "ออกจากระบบ"
-
-# auto-translated
-#. Title of the section on shutting down / turning off the machine running
-#. Pikaraoke.
-#: templates/info.html:893
-msgid "Shutdown"
-msgstr "ปิดเครื่อง"
-
-# auto-translated
-#. Explainitory text which explains why to use the shutdown link.
-#: templates/info.html:900
-msgid ""
-"Don't just pull the plug! Always shut down your server properly to avoid "
-"data corruption."
-msgstr ""
-"อย่าเพิ่งดึงปลั๊ก! "
-"ปิดเซิร์ฟเวอร์ของคุณอย่างเหมาะสมเสมอเพื่อหลีกเลี่ยงความเสียหายของข้อมูล"
-
-# auto-translated
-#. Text for button which turns off Pikaraoke for everyone using it at your
-#. house.
-#: templates/info.html:907
-msgid "Quit Pikaraoke"
-msgstr "เลิกปิ๊กคาราโอเกะ"
-
-# auto-translated
-#. Text for button which reboots the machine running Pikaraoke.
-#: templates/info.html:911
-msgid "Reboot System"
-msgstr "รีบูตระบบ"
-
-# auto-translated
-#. Text for button which turn soff the machine running Pikaraoke.
-#: templates/info.html:914
-msgid "Shutdown System"
-msgstr "ระบบปิดเครื่อง"
+#: templates/partials/browse_results.html:42
+#: templates/partials/browse_results.html:43
+msgid "Favourite"
+msgstr "รายการโปรด"
 
 # auto-translated
 #. Tooltip on the button showing the previous page of a table.
@@ -1896,100 +1850,104 @@ msgstr "เริ่มเซสชั่นเพื่อเข้าคิว
 #. arrive.
 #. Download phase shown while a failed download waits to start again. The
 #. attempt tag says it is a retry.
-#: templates/queue.html:178 templates/queue.html:180
+#: templates/queue.html:188 templates/queue.html:190
 msgid "Preparing"
 msgstr "กำลังเตรียมตัว"
 
 # auto-translated
 #. Download phase shown while the video stream is transferring.
-#: templates/queue.html:182
-#, python-format
+#: templates/queue.html:192
 msgid "Downloading video"
 msgstr "กำลังดาวน์โหลดวิดีโอ"
 
 # auto-translated
 #. Download phase shown while the separate audio stream is transferring.
-#: templates/queue.html:184
-#, python-format
+#: templates/queue.html:194
 msgid "Downloading audio"
 msgstr "กำลังดาวน์โหลดเสียง"
 
 # auto-translated
 #. Download phase shown while ffmpeg combines the downloaded video and audio.
-#: templates/queue.html:186
+#: templates/queue.html:196
 msgid "Merging"
 msgstr "การผสาน"
 
 # auto-translated
 #. Download phase shown once the download has finished.
-#: templates/queue.html:188
+#: templates/queue.html:198
 msgid "Complete"
 msgstr "เสร็จสิ้น"
 
 # auto-translated
 #. Tag on the active download showing which attempt is running, e.g. "Retrying
 #. 2/5".
-#: templates/queue.html:191 templates/queue.html:275
+#: templates/queue.html:201 templates/queue.html:284
 msgid "Retrying"
 msgstr "กำลังลองอีกครั้ง"
 
 # auto-translated
-#: templates/queue.html:218
+#: templates/queue.html:228
 msgid "ETA"
 msgstr "ETA"
 
 # auto-translated
-#: templates/queue.html:271
+#: templates/queue.html:280
 msgid "Pending downloads"
 msgstr "รอการดาวน์โหลด"
 
 # auto-translated
-#: templates/queue.html:276
+#: templates/queue.html:285
 msgid "Queued"
 msgstr "เข้าคิว"
 
 # auto-translated
-#: templates/queue.html:288
+#: templates/queue.html:297
 msgid "Download Errors"
 msgstr "ดาวน์โหลดข้อผิดพลาด"
 
 # auto-translated
-#: templates/queue.html:297
+#: templates/queue.html:309
 msgid "Failed"
 msgstr "ล้มเหลว"
 
 # auto-translated
-#: templates/queue.html:298
+#: templates/queue.html:310
 msgid "Retry"
 msgstr "ลองอีกครั้ง"
 
 # auto-translated
-#: templates/queue.html:299
+#: templates/queue.html:311
 msgid "Dismiss"
 msgstr "อนุญาตให้ออกไป"
 
 # auto-translated
-#: templates/queue.html:371
+#: templates/queue.html:381
 msgid "Drag to reorder"
 msgstr "ลากเพื่อเรียงลำดับใหม่"
 
 # auto-translated
-#: templates/queue.html:411
+#: templates/queue.html:429
 msgid "The queue is empty"
 msgstr "คิวว่างแล้ว"
 
 # auto-translated
-#: templates/queue.html:509
+#: templates/queue.html:531
 msgid "Play"
 msgstr "เล่น"
 
 # auto-translated
-#: templates/queue.html:511 templates/queue.html:629
+#: templates/queue.html:533 templates/queue.html:690
 msgid "Pause"
 msgstr "หยุดชั่วคราว"
 
 # auto-translated
-#: templates/queue.html:571
+#. Checkbox label for playing the next queued song automatically
+#: templates/queue.html:614 templates/settings.html:860
+msgid "Autoplay"
+msgstr "เล่นอัตโนมัติ"
+
+# auto-translated
+#: templates/queue.html:628
 msgid ""
 "Add <input id=\"randomNumberInput\" class=\"input mx-2 p-2\" "
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
@@ -2000,60 +1958,56 @@ msgstr ""
 "style=\"width: 42px\" /> เพลงสุ่ม"
 
 # auto-translated
-#: templates/queue.html:575
+#: templates/queue.html:632
 msgid "Clear all"
 msgstr "เคลียร์ทั้งหมด"
 
 # auto-translated
-#: templates/queue.html:589
+#: templates/queue.html:646
+msgid "Play now"
+msgstr "เล่นตอนนี้"
+
+# auto-translated
+#: templates/queue.html:650
 msgid "Play Next"
 msgstr "เล่นถัดไป"
 
 # auto-translated
-#: templates/queue.html:589
+#: templates/queue.html:650
 msgid "Move to Top"
 msgstr "ย้ายไปด้านบน"
 
 # auto-translated
-#: templates/queue.html:593
+#: templates/queue.html:654
 msgid "Move Up"
 msgstr "เลื่อนขึ้น"
 
 # auto-translated
-#: templates/queue.html:597
+#: templates/queue.html:658
 msgid "Move Down"
 msgstr "เลื่อนลง"
 
 # auto-translated
-#: templates/queue.html:601
+#: templates/queue.html:662
 msgid "Move to Bottom"
 msgstr "ย้ายไปด้านล่าง"
 
 # auto-translated
 #. Menu item which changes the name of a session that already has one.
 #. Button which changes the name of the session that is currently running.
-#: templates/queue.html:605 templates/sessions.html:43
-#: templates/sessions.html:650
+#. Row-options menu item, admin only, which opens the rename page.
+#: templates/partials/song_options_modal.html:26 templates/queue.html:666
+#: templates/sessions.html:43 templates/sessions.html:634
 msgid "Rename"
 msgstr "เปลี่ยนชื่อ"
 
 # auto-translated
-#: templates/queue.html:609
+#: templates/queue.html:670
 msgid "Remove from Queue"
 msgstr "ลบออกจากคิว"
 
 # auto-translated
-#: templates/queue.html:625
-msgid "Restart"
-msgstr "รีสตาร์ท"
-
-# auto-translated
-#: templates/queue.html:633
-msgid "Skip"
-msgstr "ข้าม"
-
-# auto-translated
-#: templates/queue.html:641
+#: templates/queue.html:702
 msgid "Download queue"
 msgstr "คิวดาวน์โหลด"
 
@@ -2072,38 +2026,40 @@ msgstr "อันดับ"
 # auto-translated
 #. Ranking table column header for how many times something was played.
 #. Session list column header for how many songs were played.
-#: templates/rankings.html:48 templates/sessions.html:688
+#. Singer list column header for how many songs the singer has sung.
+#: templates/rankings.html:48 templates/sessions.html:672
+#: templates/singers.html:543
 msgid "Plays"
 msgstr "เล่น"
 
 # auto-translated
 #. Heading for the list of songs that have been sung the most times.
-#: templates/rankings.html:118
+#: templates/rankings.html:86
 msgid "Top songs"
 msgstr "เพลงยอดนิยม"
 
 # auto-translated
 #. Heading for the list of people who have sung the most songs.
-#: templates/rankings.html:166
-msgid "Top performers"
-msgstr "นักแสดงชั้นนำ"
+#: templates/rankings.html:140
+msgid "Top singers"
+msgstr "นักร้องยอดนิยม"
 
 # auto-translated
 #. Shown on the rankings page when nobody has sung anything yet.
-#: templates/rankings.html:193
+#: templates/rankings.html:167
 msgid "Nobody has sung yet."
 msgstr "ยังไม่มีใครร้องเลย"
 
 # auto-translated
 #. Status shown on a search result that has been requested but has not arrived
 #. yet.
-#: templates/search.html:350
+#: templates/search.html:336
 msgid "Adding..."
 msgstr "กำลังเพิ่ม..."
 
 # auto-translated
 #. Badge on a YouTube search result marking a song that is already downloaded.
-#: templates/search.html:376 templates/search.html:623
+#: templates/search.html:362 templates/search.html:619
 msgid "In library"
 msgstr "ในห้องสมุด"
 
@@ -2111,19 +2067,19 @@ msgstr "ในห้องสมุด"
 #. Subtitle under the Add New heading, explaining that this page gets songs
 #. the
 #. machine does not have.
-#: templates/search.html:517
+#: templates/search.html:499
 msgid "Add new songs from YouTube"
 msgstr "เพิ่มเพลงใหม่จาก YouTube"
 
 # auto-translated
 #. Placeholder in the box used to search YouTube for a song to download.
-#: templates/search.html:531
+#: templates/search.html:513
 msgid "Search YouTube by title, artist..."
 msgstr "ค้นหา YouTube ตามชื่อศิลปิน..."
 
 # auto-translated
 #. Submit button on the search form for searching YouTube.
-#: templates/search.html:537
+#: templates/search.html:519
 msgid "Search"
 msgstr "ค้นหา"
 
@@ -2131,33 +2087,43 @@ msgstr "ค้นหา"
 #. Checkbox label which enables matching songs which are not karaoke versions
 #. (i.e. the songs still                                 have a singer and are
 #. not just instrumentals.)
-#: templates/search.html:547
+#: templates/search.html:530
 msgid "Include non-karaoke matches"
 msgstr "รวมการแข่งขันที่ไม่ใช่คาราโอเกะ"
 
 # auto-translated
 #. Link which reveals the direct-URL download form.
-#: templates/search.html:553
+#: templates/search.html:536
 msgid "Advanced"
 msgstr "ขั้นสูง"
 
 # auto-translated
 #. Label for an input which takes a YouTube url directly instead of searching
 #. titles.
-#: templates/search.html:561
+#: templates/search.html:544
 msgid "Paste a YouTube url:"
 msgstr "วาง URL ของ YouTube:"
 
 # auto-translated
 #. Button which downloads a song into the library without queuing it.
-#: templates/search.html:581 templates/search.html:659
+#: templates/search.html:564 templates/search.html:655
 msgid "Save for later"
 msgstr "เก็บไว้ดูทีหลัง"
+
+#. Label for the admin-only link to upload karaoke files from this device.
+#: templates/search.html:573
+msgid "Upload from this device:"
+msgstr "อัปโหลดจากอุปกรณ์นี้:"
+
+#. Link to the page for uploading karaoke files from this device.
+#: templates/search.html:578
+msgid "Upload files"
+msgstr "อัปโหลดไฟล์"
 
 # auto-translated
 #. Html text which displays what was searched for, in quotes while the page is
 #. loading.
-#: templates/search.html:600
+#: templates/search.html:596
 #, python-format
 msgid ""
 "Searching YouTube for\n"
@@ -2168,7 +2134,7 @@ msgstr ""
 
 # auto-translated
 #. Html text which displays what was searched for, in quotes.
-#: templates/search.html:607
+#: templates/search.html:603
 #, python-format
 msgid ""
 "Search results for\n"
@@ -2178,7 +2144,7 @@ msgstr ""
 "\t\t\t<small><i>'%(search_string)s'</i></small>"
 
 # auto-translated
-#: templates/search.html:673
+#: templates/search.html:669
 msgid ""
 "Preview unavailable for this video. Use the YouTube link on the result to "
 "watch it."
@@ -2214,41 +2180,61 @@ msgid "Name to make active"
 msgstr "ชื่อที่จะเปิดใช้งาน"
 
 # auto-translated
+#. Title of the dialog confirming deletion of a session and all its plays.
+#. Menu item which deletes the session and every play recorded in it.
+#: templates/sessions.html:45 templates/sessions.html:723
+msgid "Delete session"
+msgstr "ลบเซสชัน"
+
+# auto-translated
 #. Confirmation before deleting a session and every play recorded in it.
 #. {session} is replaced with its name.
-#: templates/sessions.html:45
+#: templates/sessions.html:47
 #, python-brace-format
-msgid "Delete {session} and all of its plays? This cannot be undone."
-msgstr "ลบ {session} และการเล่นทั้งหมดใช่ไหม สิ่งนี้ไม่สามารถยกเลิกได้"
+msgid "Delete {session} and all of its plays?"
+msgstr "ลบ {session} และการเล่นทั้งหมดของมันหรือไม่"
+
+# auto-translated
+#. Title of the dialog confirming deletion of every play in a session.
+#. Button label confirming the clearing of a session's plays.
+#. Menu item which deletes every play in the session but keeps the session
+#. itself.
+#: templates/sessions.html:51 templates/sessions.html:55
+#: templates/sessions.html:718
+msgid "Clear plays"
+msgstr "ละครชัดๆ"
 
 # auto-translated
 #. Confirmation before deleting every play in a session while keeping the
 #. session. {session} is replaced with its name.
-#: templates/sessions.html:47
+#: templates/sessions.html:53
 #, python-brace-format
-msgid ""
-"Delete every play recorded in {session}? The session itself is kept. This "
-"cannot be undone."
+msgid "Delete every play recorded in {session}? The session itself is kept."
 msgstr ""
-"ลบทุกการเล่นที่บันทึกไว้ใน {session} หรือไม่ เซสชันนั้นจะถูกเก็บไว้ "
-"สิ่งนี้ไม่สามารถยกเลิกได้"
+"ลบการเล่นทั้งหมดที่บันทึกไว้ใน {session} หรือไม่ ตัวเซสชันเองจะถูกเก็บไว้"
 
 # auto-translated
 #. Shown when no sessions have been recorded yet.
-#: templates/sessions.html:49
+#: templates/sessions.html:57
 msgid "No sessions yet."
 msgstr "ยังไม่มีเซสชัน"
 
 # auto-translated
 #. Shown when a session has no plays, so nobody has sung in it.
-#: templates/sessions.html:51
+#: templates/sessions.html:59
 msgid "Nobody has sung in this session."
 msgstr "ไม่มีใครร้องเพลงในช่วงนี้"
 
 # auto-translated
+#. Title of the dialog confirming that an old session is made the active one.
+#: templates/sessions.html:61
+msgid "Activate session"
+msgstr "เปิดใช้งานเซสชัน"
+
+# auto-translated
 #. Confirmation before making an old session the one new songs are recorded
 #. against.
-#: templates/sessions.html:53
+#: templates/sessions.html:63
 #, python-brace-format
 msgid ""
 "Make {session} the active session? New songs will be recorded against it."
@@ -2256,101 +2242,1255 @@ msgstr ""
 "ทำให้ {session} เป็นเซสชันที่ใช้งานอยู่หรือไม่ เพลงใหม่จะถูกบันทึกต่อต้านมัน"
 
 # auto-translated
+#. Button label confirming that an old session is made the active one.
+#: templates/sessions.html:65
+msgid "Activate"
+msgstr "เปิดใช้งาน"
+
+# auto-translated
 #. Tooltip on the arrow which expands a session to list who sang in it.
-#: templates/sessions.html:144
+#: templates/sessions.html:156
 msgid "Show who sang"
 msgstr "แสดงว่าใครร้อง."
 
 # auto-translated
 #. Link inside an expanded session which opens the play log filtered to it.
-#: templates/sessions.html:163
+#: templates/sessions.html:175
 msgid "Show these plays"
 msgstr "แสดงละครเหล่านี้"
 
 # auto-translated
 #. Heading for the section showing the session currently being recorded.
-#: templates/sessions.html:624
+#: templates/sessions.html:608
 msgid "Current Session"
 msgstr "เซสชันปัจจุบัน"
 
 # auto-translated
 #. Placeholder inside the box naming a session as it is started.
-#: templates/sessions.html:641
+#: templates/sessions.html:625
 msgid "Name this session..."
 msgstr "ตั้งชื่อเซสชันนี้..."
 
 # auto-translated
 #. Button which starts a new play history session.
-#: templates/sessions.html:647
+#: templates/sessions.html:631
 msgid "Start session"
 msgstr "เริ่มเซสชัน"
 
 # auto-translated
 #. Button which closes the session that is currently running.
 #. Menu item which closes the session that is currently running.
-#: templates/sessions.html:653 templates/sessions.html:713
+#: templates/sessions.html:637 templates/sessions.html:697
 msgid "End session"
 msgstr "สิ้นสุดเซสชัน"
 
 # auto-translated
 #. Heading for the list of past karaoke sessions.
-#: templates/sessions.html:659
+#: templates/sessions.html:643
 msgid "Session History"
 msgstr "ประวัติเซสชัน"
 
 # auto-translated
 #. Checkbox which hides the sessions PiKaraoke started on its own, which the
 #. host never named.
-#: templates/sessions.html:668
+#: templates/sessions.html:652
 msgid "Hide auto-started"
 msgstr "ซ่อนการเริ่มต้นอัตโนมัติ"
 
 # auto-translated
 #. Session list column header for the session name.
 #. Label before the dropdown choosing which karaoke session a page reports on.
-#: templates/partials/session_filter.html:14 templates/sessions.html:684
+#: templates/partials/session_filter.html:14 templates/sessions.html:668
 msgid "Session"
 msgstr "การประชุม"
 
 # auto-translated
 #. Session list column header for when the session started.
-#: templates/sessions.html:686
+#: templates/sessions.html:670
 msgid "Started"
 msgstr "เริ่ม"
 
 # auto-translated
 #. Menu item which makes an old session the one new songs are recorded
 #. against.
-#: templates/sessions.html:708
+#: templates/sessions.html:692
 msgid "Make active"
 msgstr "ทำให้มีความกระตือรือร้น"
 
 # auto-translated
 #. Menu item which downloads the session's play log as a CSV file for
 #. spreadsheets.
-#: templates/sessions.html:718
+#: templates/sessions.html:702
 msgid "Export CSV"
 msgstr "ส่งออก CSV"
 
 # auto-translated
 #. Menu item which downloads the session's play log as a plain-text,
 #. human-readable set list.
-#: templates/sessions.html:723
+#: templates/sessions.html:707
 msgid "Export list (text)"
 msgstr "รายการส่งออก (ข้อความ)"
 
 # auto-translated
-#. Menu item which deletes every play in the session but keeps the session
-#. itself.
-#: templates/sessions.html:734
-msgid "Clear plays"
-msgstr "ละครชัดๆ"
+#. Title of the dialog confirming the user wants to quit Pikaraoke.
+#: templates/settings.html:74
+msgid "Quit PiKaraoke"
+msgstr "ออกจาก PiKaraoke"
 
 # auto-translated
-#. Menu item which deletes the session and every play recorded in it.
-#: templates/sessions.html:739
-msgid "Delete session"
-msgstr "ลบเซสชัน"
+#. Confirmation text whe the user selects quit.
+#: templates/settings.html:76
+msgid "Are you sure you want to quit?"
+msgstr "คุณแน่ใจหรือว่าต้องการเลิก?"
+
+#. Button label confirming quit.
+#: templates/settings.html:78
+msgid "Quit"
+msgstr "ออก"
+
+# auto-translated
+#. Title of the dialog confirming the user wants to shut the machine down.
+#. Button label confirming shutdown.
+#: templates/settings.html:89 templates/settings.html:93
+msgid "Shut down"
+msgstr "ปิดเครื่อง"
+
+# auto-translated
+#. Confirmation text whe the user starts to turn off the machine running
+#. Pikaraoke.
+#: templates/settings.html:91
+msgid "Are you sure you want to shut down?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการปิดระบบ?"
+
+# auto-translated
+#. Title of the dialog confirming a reset of all settings to their defaults.
+#. Button which returns every preference to its default.
+#: templates/settings.html:104 templates/settings.html:1199
+msgid "Reset settings"
+msgstr "รีเซ็ตการตั้งค่า"
+
+# auto-translated
+#. Confirmation text when the user resets all settings to their defaults.
+#: templates/settings.html:106
+msgid "Are you sure you want to reset all settings to their defaults?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตการตั้งค่าทั้งหมดกลับเป็นค่าเริ่มต้น"
+
+# auto-translated
+#. Button label confirming the reset of all settings.
+#. Title of the card holding the two destructive reset actions, set apart at
+#. the foot of the page.
+#: templates/settings.html:109 templates/settings.html:1192
+msgid "Reset"
+msgstr "รีเซ็ต"
+
+# auto-translated
+#. Title of the dialog confirming a reboot of the machine running Pikaraoke.
+#. Button label confirming the reboot.
+#: templates/settings.html:129 templates/settings.html:133
+msgid "Reboot"
+msgstr "รีบูต"
+
+# auto-translated
+#. Confirmation text whe the user starts to reboot the machine running
+#. Pikaraoke.
+#: templates/settings.html:131
+msgid "Are you sure you want to reboot?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีบูต?"
+
+# auto-translated
+#. Confirmation text whe the user asks to update yt-dlp.
+#: templates/settings.html:146
+msgid ""
+"Are you sure you want to update yt-dlp right now? Current and pending "
+"downloads may fail."
+msgstr ""
+"คุณแน่ใจหรือไม่ว่าต้องการอัปเดต yt-dlp ตอนนี้ "
+"การดาวน์โหลดปัจจุบันและรอดำเนินการอาจล้มเหลว"
+
+# auto-translated
+#. Button label confirming the yt-dlp update.
+#: templates/settings.html:148
+msgid "Update"
+msgstr "อัปเดต"
+
+# auto-translated
+#. Title of the dialog confirming removal of the administrator password.
+#. Button label confirming removal of the administrator password.
+#. Button which removes the administrator password, making everyone an admin.
+#: templates/settings.html:158 templates/settings.html:164
+#: templates/settings.html:1177
+msgid "Clear password"
+msgstr "ล้างรหัสผ่าน"
+
+# auto-translated
+#. Body of the dialog confirming removal of the administrator password.
+#: templates/settings.html:160
+msgid "Remove the administrator password?"
+msgstr "ลบรหัสผ่านผู้ดูแลระบบหรือไม่"
+
+# auto-translated
+#. Warning shown set apart in the dialog, explaining that clearing the
+#. password
+#. opens admin features to everyone on the network.
+#: templates/settings.html:162
+msgid ""
+"Everyone on the network becomes an admin, with full access to player "
+"controls, song editing and shutdown."
+msgstr ""
+"ทุกคนในเครือข่ายจะกลายเป็นผู้ดูแลระบบ โดยเข้าถึงการควบคุมเครื่องเล่น "
+"การแก้ไขเพลง และการปิดเครื่องได้เต็มที่"
+
+# auto-translated
+#: templates/settings.html:239 templates/settings.html:811
+msgid ""
+"No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
+msgstr "ไม่พบไมโครโฟน เชื่อมต่อไมโครโฟน USB หรือบลูทูธ แล้วคลิกรีเฟรช"
+
+# auto-translated
+#: templates/settings.html:305
+msgid "Scanning..."
+msgstr "กำลังสแกน..."
+
+# auto-translated
+#: templates/settings.html:307 templates/settings.html:832
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+# auto-translated
+#. Title of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:343
+msgid "Delete all history"
+msgstr "ลบประวัติทั้งหมด"
+
+# auto-translated
+#. Body of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:345
+msgid "Delete ALL play history - every session and every play, for good?"
+msgstr "ลบประวัติการเล่นทั้งหมด ทุกเซสชันและทุกการเล่น อย่างถาวรหรือไม่"
+
+# auto-translated
+#. Button label confirming deletion of the entire play history.
+#: templates/settings.html:348
+msgid "Delete all"
+msgstr "ลบทั้งหมด"
+
+# auto-translated
+#. Notification shown once the play history has been erased.
+#: templates/settings.html:357
+msgid "Play history erased"
+msgstr "ลบประวัติการเล่นแล้ว"
+
+#. Placeholder in the backups dropdown when there are none yet.
+#: templates/settings.html:401
+msgid "No backups yet"
+msgstr "ยังไม่มีข้อมูลสำรอง"
+
+# auto-translated
+#. Count of songs appended to a backup's label, e.g. "42 songs".
+#: templates/settings.html:406
+msgid "songs"
+msgstr "เพลง"
+
+#. Notification when Back up now writes nothing because the database is
+#. unchanged.
+#: templates/settings.html:419
+msgid "No backup needed: nothing has changed since the last one"
+msgstr "ไม่จำเป็นต้องสำรอง: ไม่มีอะไรเปลี่ยนแปลงตั้งแต่ครั้งล่าสุด"
+
+#. Notification after a backup is written.
+#: templates/settings.html:422
+msgid "Backup saved"
+msgstr "บันทึกข้อมูลสำรองแล้ว"
+
+#. Notification when downloading an earlier backup failed.
+#: templates/settings.html:443
+msgid "Could not download the backup"
+msgstr "ไม่สามารถดาวน์โหลดข้อมูลสำรองได้"
+
+#. Notification after the database is restored from a backup.
+#: templates/settings.html:455
+msgid "Database restored"
+msgstr "กู้คืนฐานข้อมูลแล้ว"
+
+# auto-translated
+#. Notification when a restore failed.
+#: templates/settings.html:459 templates/settings.html:462
+msgid "Restore failed"
+msgstr "กู้คืนไม่สำเร็จ"
+
+#. Title of the confirm dialog before restoring a backup.
+#: templates/settings.html:471
+msgid "Restore this backup?"
+msgstr "กู้คืนข้อมูลสำรองนี้หรือไม่"
+
+#. Body of the restore confirm dialog.
+#: templates/settings.html:473
+msgid ""
+"The database is replaced from this backup, then synced against your song "
+"files."
+msgstr "ฐานข้อมูลจะถูกแทนที่ด้วยข้อมูลสำรองนี้ แล้วซิงค์กับไฟล์เพลงของคุณ"
+
+#. Irreversibility line in the restore confirm dialog.
+#: templates/settings.html:475 templates/settings.html:521
+msgid "The current database is backed up first, then overwritten."
+msgstr "ฐานข้อมูลปัจจุบันจะถูกสำรองก่อน แล้วจึงถูกเขียนทับ"
+
+# auto-translated
+#. Confirm button label in the restore dialog.
+#: templates/settings.html:477 templates/settings.html:522
+#: templates/settings.html:1048
+msgid "Restore"
+msgstr "กู้คืน"
+
+# auto-translated
+#. Title of the confirm dialog before deleting one saved backup.
+#: templates/settings.html:487
+msgid "Delete this backup?"
+msgstr "ลบข้อมูลสำรองนี้หรือไม่"
+
+#. Body of the delete-backup confirm dialog.
+#: templates/settings.html:489
+msgid ""
+"This saved backup is removed. Your other backups and the current database "
+"are untouched."
+msgstr ""
+"ข้อมูลสำรองที่บันทึกไว้นี้จะถูกลบ "
+"ข้อมูลสำรองอื่นและฐานข้อมูลปัจจุบันจะไม่ถูกแตะต้อง"
+
+#. Irreversibility line in the delete-backup confirm dialog.
+#: templates/settings.html:491
+msgid "The backup file is permanently deleted."
+msgstr "ไฟล์สำรองจะถูกลบอย่างถาวร"
+
+#. Notification after a saved backup is deleted.
+#: templates/settings.html:499
+msgid "Backup deleted"
+msgstr "ลบข้อมูลสำรองแล้ว"
+
+#. Title of the confirm dialog before restoring an uploaded backup.
+#: templates/settings.html:518
+msgid "Restore from this file?"
+msgstr "กู้คืนจากไฟล์นี้หรือไม่"
+
+#. Body of the upload-restore confirm dialog.
+#: templates/settings.html:520
+msgid ""
+"The database is replaced from the uploaded backup, then synced against your "
+"song files."
+msgstr ""
+"ฐานข้อมูลจะถูกแทนที่ด้วยข้อมูลสำรองที่อัปโหลด แล้วซิงค์กับไฟล์เพลงของคุณ"
+
+#. Title of the confirm dialog before erasing the whole database.
+#: templates/settings.html:534
+msgid "Reset the whole database?"
+msgstr "รีเซ็ตฐานข้อมูลทั้งหมดหรือไม่"
+
+#. Body of the reset-database confirm dialog.
+#: templates/settings.html:536
+msgid ""
+"Erases the song metadata, singers and play history. The song index rebuilds "
+"from your files."
+msgstr ""
+"ลบข้อมูลเมตาของเพลง นักร้อง และประวัติการเล่น "
+"ดัชนีเพลงจะถูกสร้างใหม่จากไฟล์ของคุณ"
+
+#. Irreversibility line in the reset-database confirm dialog.
+#: templates/settings.html:538
+msgid ""
+"The current database is backed up first, then erased. This cannot be undone."
+msgstr ""
+"ฐานข้อมูลปัจจุบันจะถูกสำรองก่อน แล้วจึงถูกลบ การกระทำนี้ไม่สามารถย้อนกลับได้"
+
+#. Confirm button label in the reset-database dialog.
+#. Button which erases the entire database.
+#: templates/settings.html:540 templates/settings.html:1211
+msgid "Reset database"
+msgstr "รีเซ็ตฐานข้อมูล"
+
+#. Notification after the database is reset.
+#: templates/settings.html:546
+msgid "Database reset"
+msgstr "รีเซ็ตฐานข้อมูลแล้ว"
+
+# auto-translated
+#: templates/settings.html:549 templates/settings.html:552
+msgid "Reset failed"
+msgstr "รีเซ็ตไม่สำเร็จ"
+
+# auto-translated
+#: templates/settings.html:568
+msgid "Library sync complete"
+msgstr "การซิงค์ไลบรารีเสร็จสมบูรณ์"
+
+# auto-translated
+#. Title of the admin section.
+#: templates/settings.html:604 templates/settings.html:1150
+msgid "Admin"
+msgstr "ผู้ดูแลระบบ"
+
+# auto-translated
+#. Title fo the form to enter the administrator password.
+#: templates/settings.html:609
+msgid "Enter the administrator password"
+msgstr "ป้อนรหัสผ่านผู้ดูแลระบบ"
+
+# auto-translated
+#. Text on submit button for the admin login form.
+#: templates/settings.html:617
+msgid "Login"
+msgstr "เข้าสู่ระบบ"
+
+# auto-translated
+#. Tells a locked-out host how to reset a forgotten admin password.
+#: templates/settings.html:622
+msgid ""
+"Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
+msgstr "ลืมมันเหรอ? รีสตาร์ท PiKaraoke ด้วย --admin-password เพื่อตั้งค่าใหม่"
+
+# auto-translated
+#. Header of the settings section for the screen the videos play on, usually a
+#. TV, and what it shows between songs.
+#: templates/settings.html:637
+msgid "Splash screen"
+msgstr "หน้าจอเริ่มต้น"
+
+#. One-line summary under the Splash screen heading, naming the controls
+#. inside
+#. it.
+#: templates/settings.html:639
+msgid "Logo, clock, screensaver and overlays"
+msgstr "โลโก้ นาฬิกา สกรีนเซฟเวอร์ และข้อมูลซ้อนทับ"
+
+# auto-translated
+#. Checkbox label which enable/disables the URL display
+#: templates/settings.html:644
+msgid "Hide the URL"
+msgstr "ซ่อน URL"
+
+# auto-translated
+#. Checkbox label which enable/disables the QR code display
+#: templates/settings.html:648
+msgid "Hide the QR code"
+msgstr "ซ่อนคิวอาร์โค้ด"
+
+# auto-translated
+#. Checkbox label which enables/disables the karaoke session name shown under
+#. the logo on the splash screen
+#: templates/settings.html:652
+msgid "Hide the session name"
+msgstr "ซ่อนชื่อเซสชัน"
+
+#. Checkbox label which enables/disables the logo in the middle of the splash
+#. screen
+#: templates/settings.html:656
+msgid "Hide the logo"
+msgstr "ซ่อนโลโก้"
+
+#. Checkbox label which enable/disables showing overlay data on the splash
+#. screen
+#: templates/settings.html:661
+msgid "Hide all overlays"
+msgstr "ซ่อนข้อมูลซ้อนทับทั้งหมด"
+
+# auto-translated
+#: templates/settings.html:662
+msgid "Now playing, up next and the QR code."
+msgstr "กำลังเล่น เพลงถัดไป และคิวอาร์โค้ด"
+
+# auto-translated
+#. Checkbox label which enable/disables notifications on the splash screen
+#: templates/settings.html:667
+msgid "Hide notifications"
+msgstr "ซ่อนการแจ้งเตือน"
+
+# auto-translated
+#. Checkbox label which enable/disables the digital clock on the splash screen
+#: templates/settings.html:671
+msgid "Show the clock"
+msgstr "แสดงนาฬิกา"
+
+#. Numberbox label for setting the inactive delay before showing the
+#. screensaver
+#: templates/settings.html:676
+msgid "Screensaver after (seconds)"
+msgstr "แสดงสกรีนเซฟเวอร์หลังจาก (วินาที)"
+
+#: templates/settings.html:677
+msgid "0 turns it off."
+msgstr "0 คือปิด"
+
+# auto-translated
+#. Numberbox label for setting how large the text and overlays on the splash
+#. screen are drawn
+#: templates/settings.html:683
+msgid "Size of the overlays"
+msgstr "ขนาดของข้อมูลซ้อนทับ"
+
+#: templates/settings.html:684
+msgid "1 is normal size, 1.5 suits a large TV."
+msgstr "1 คือขนาดปกติ 1.5 เหมาะกับทีวีจอใหญ่"
+
+# auto-translated
+#. Header of the settings section for the music and video the splash screen
+#. plays between songs.
+#: templates/settings.html:695
+msgid "Background music and video"
+msgstr "เพลงและวิดีโอพื้นหลัง"
+
+#. One-line summary under the Background music and video heading, naming the
+#. controls inside it.
+#: templates/settings.html:697
+msgid "Idle-time music, video and volume"
+msgstr "เพลง วิดีโอ และระดับเสียงขณะว่าง"
+
+# auto-translated
+#. Checkbox label which enable/disables background music on the Splash Screen
+#: templates/settings.html:702
+msgid "Disable background music"
+msgstr "ปิดการใช้งานเพลงพื้นหลัง"
+
+# auto-translated
+#. Checkbox label which enable/disables background video on the Splash Screen
+#: templates/settings.html:706
+msgid "Disable background video"
+msgstr "ปิดการใช้งานวิดีโอพื้นหลัง"
+
+# auto-translated
+#. Numberbox label for setting the background music volume
+#: templates/settings.html:711
+msgid "Background music volume"
+msgstr "ระดับเสียงเพลงพื้นหลัง"
+
+#: templates/settings.html:712 templates/settings.html:732
+msgid "0 to 100."
+msgstr "0 ถึง 100"
+
+#. Header of the settings section for how a song is played: volume,
+#. transcoding
+#. and microphones.
+#: templates/settings.html:723
+msgid "Playback and audio"
+msgstr "การเล่นและเสียง"
+
+#. One-line summary under the Playback and audio heading, naming the controls
+#. inside it.
+#: templates/settings.html:725
+msgid "Volume, next-song delay, transcoding and mics"
+msgstr "ระดับเสียง เวลารอก่อนเพลงถัดไป การทรานส์โค้ด และไมโครโฟน"
+
+#. Numberbox label for setting the default video volume
+#: templates/settings.html:731
+msgid "Default volume"
+msgstr "ระดับเสียงเริ่มต้น"
+
+# auto-translated
+#. Numberbox label for setting the delay before playing the next song
+#: templates/settings.html:737
+msgid "Delay before the next song (seconds)"
+msgstr "เวลารอก่อนเพลงถัดไป (วินาที)"
+
+# auto-translated
+#. Checkbox label which enable/disables audio volume normalization
+#: templates/settings.html:741
+msgid "Normalize audio volume"
+msgstr "ปรับระดับเสียงให้เป็นปกติ"
+
+#. Checkbox label which enable/disables full transcode before playback
+#: templates/settings.html:746
+msgid "Transcode fully before playing"
+msgstr "ทรานส์โค้ดให้ครบก่อนเล่น"
+
+# auto-translated
+#: templates/settings.html:747
+msgid "Better browser compatibility, slower starts. Ignores the buffer size."
+msgstr "เข้ากันได้กับเบราว์เซอร์ดีขึ้น แต่เริ่มช้าลง จะไม่สนใจขนาดบัฟเฟอร์"
+
+#. Numberbox label for setting the buffer size in kilobytes
+#: templates/settings.html:753
+msgid "Buffer size (kilobytes)"
+msgstr "ขนาดบัฟเฟอร์ (กิโลไบต์)"
+
+#: templates/settings.html:754
+msgid "How much of a video is transcoded before it is sent to the screen."
+msgstr "ทรานส์โค้ดวิดีโอมากเท่าใดก่อนส่งไปยังหน้าจอ"
+
+#. Numberbox label for audio video synchronization
+#: templates/settings.html:760
+msgid "Audio delay (seconds)"
+msgstr "การหน่วงเสียง (วินาที)"
+
+#: templates/settings.html:761
+msgid "Negative plays the audio earlier, positive later."
+msgstr "ค่าติดลบจะเล่นเสียงเร็วขึ้น ค่าบวกจะช้าลง"
+
+#. Checkbox label: render CDG server-side (pixel scaling) instead of on the
+#. player.
+#: templates/settings.html:767
+msgid "Render CDG server-side"
+msgstr "เรนเดอร์ CDG ที่ฝั่งเซิร์ฟเวอร์"
+
+#. Help under the server-side CDG rendering setting: what it renders and its
+#. cost.
+#: templates/settings.html:769
+msgid ""
+"Renders CDG and its background on the server, for players that can't do it "
+"themselves (some TVs). Off renders them on the player. Uses more CPU."
+msgstr ""
+"เรนเดอร์ CDG และพื้นหลังที่เซิร์ฟเวอร์ สำหรับเครื่องเล่นที่ทำเองไม่ได้ "
+"(ทีวีบางรุ่น) เมื่อปิดจะเรนเดอร์ที่เครื่องเล่น ใช้ CPU มากขึ้น"
+
+#. Checkbox label enabling an image or video background behind CDG/MP3+G
+#. graphics.
+#: templates/settings.html:775
+msgid "Background behind CDG lyrics"
+msgstr "พื้นหลังด้านหลังเนื้อเพลง CDG"
+
+#. Help under the CDG background setting when a media folder is configured.
+#: templates/settings.html:778
+msgid "Shows images and videos from your folder behind the lyrics."
+msgstr "แสดงรูปภาพและวิดีโอจากโฟลเดอร์ของคุณไว้ด้านหลังเนื้อเพลง"
+
+#. Terse help under the greyed-out CDG background setting; names the
+#. command-line option that enables it.
+#: templates/settings.html:782
+msgid "Set --cdg-bg-media-path to enable."
+msgstr "ตั้งค่า --cdg-bg-media-path เพื่อเปิดใช้งาน"
+
+# auto-translated
+#. Checkbox label for letting singers watch the playing song on their phone,
+#. synced to the TV.
+#: templates/settings.html:789
+msgid "Let singers watch on their phones"
+msgstr "ให้นักร้องดูบนโทรศัพท์ของตนได้"
+
+#. Help under the phone-video setting: what it does and its bandwidth cost.
+#: templates/settings.html:791
+msgid ""
+"Shows the playing video on the home screen, synced to the TV. Each phone "
+"adds to Wi-Fi use."
+msgstr ""
+"แสดงวิดีโอที่กำลังเล่นบนหน้าจอหลัก ซิงค์กับทีวี "
+"โทรศัพท์แต่ละเครื่องจะเพิ่มการใช้ Wi-Fi"
+
+#. Numberbox label capping how many phones can watch the video at once.
+#: templates/settings.html:797
+msgid "Phones watching at once"
+msgstr "จำนวนโทรศัพท์ที่ดูพร้อมกัน"
+
+#. Help under the phone-watchers cap: why it is limited.
+#: templates/settings.html:799
+msgid "Each phone adds to Wi-Fi use, so keep this low."
+msgstr "โทรศัพท์แต่ละเครื่องเพิ่มการใช้ Wi-Fi จึงควรตั้งค่าให้ต่ำ"
+
+# auto-translated
+#: templates/settings.html:808
+msgid ""
+"Microphones detected on the server. Audio is routed directly to speakers."
+msgstr "ตรวจพบไมโครโฟนบนเซิร์ฟเวอร์ เสียงจะถูกส่งไปยังลำโพงโดยตรง"
+
+# auto-translated
+#: templates/settings.html:816
+msgid "Latency"
+msgstr "เวลาแฝง"
+
+# auto-translated
+#: templates/settings.html:824
+msgid "Echo cancellation"
+msgstr "การยกเลิกเสียงสะท้อน"
+
+# auto-translated
+#: templates/settings.html:826
+msgid "Experimental"
+msgstr "การทดลอง"
+
+# auto-translated
+#: templates/settings.html:827
+msgid "(reduces feedback, adds latency)"
+msgstr "(ลดการตอบสนอง เพิ่มเวลาแฝง)"
+
+# auto-translated
+#: templates/settings.html:835
+msgid ""
+"Microphone support is unavailable. Required audio tools are not installed."
+msgstr ""
+"การสนับสนุนไมโครโฟนไม่พร้อมใช้งาน ไม่ได้ติดตั้งเครื่องมือเสียงที่จำเป็น"
+
+# auto-translated
+#: templates/settings.html:838
+msgid "On Linux / Raspberry Pi, install it with:"
+msgstr "บน Linux / Raspberry Pi ให้ติดตั้งด้วย:"
+
+# auto-translated
+#: templates/settings.html:840
+msgid "and restart PiKaraoke."
+msgstr "และรีสตาร์ท PiKaraoke"
+
+#. One-line summary under the Queue heading, naming the controls inside it.
+#: templates/settings.html:854
+msgid "Autoplay, songs per singer and fair queue"
+msgstr "เล่นอัตโนมัติ จำนวนเพลงต่อนักร้อง และคิวที่ยุติธรรม"
+
+#: templates/settings.html:861
+msgid "Play the next song automatically."
+msgstr "เล่นเพลงถัดไปโดยอัตโนมัติ"
+
+# auto-translated
+#. Numberbox label for limitting the number of songs for each player
+#: templates/settings.html:867
+msgid "Songs per singer"
+msgstr "จำนวนเพลงต่อนักร้อง"
+
+#: templates/settings.html:868
+msgid "0 for no limit."
+msgstr "0 คือไม่จำกัด"
+
+# auto-translated
+#. Checkbox label which enable/disables fair queue (round-robin) mode
+#: templates/settings.html:874
+msgid "Enable fair queue"
+msgstr "เปิดใช้คิวที่ยุติธรรม"
+
+#: templates/settings.html:875
+msgid "Round-robin: singers take turns."
+msgstr "สลับรอบ: นักร้องผลัดกันร้อง"
+
+#. One-line summary under the Singers heading, naming the controls inside it.
+#: templates/settings.html:888
+msgid "Password protection for singer names"
+msgstr "การป้องกันชื่อนักร้องด้วยรหัสผ่าน"
+
+# auto-translated
+#. Checkbox label for making a singer password mandatory before queueing.
+#: templates/settings.html:894
+msgid "Require a singer password"
+msgstr "กำหนดให้ต้องมีรหัสผ่านนักร้อง"
+
+#: templates/settings.html:895
+msgid ""
+"Everyone must lock their name with a password before queueing a song or "
+"saving a favourite."
+msgstr "ทุกคนต้องล็อกชื่อของตนด้วยรหัสผ่านก่อนจะจองเพลงหรือบันทึกรายการโปรด"
+
+# auto-translated
+#. Header of the settings section for the score screen shown after each song.
+#: templates/settings.html:906
+msgid "Scoring"
+msgstr "การให้คะแนน"
+
+#. One-line summary under the Scoring heading, naming the controls inside it.
+#: templates/settings.html:908
+msgid "The score screen and its phrases"
+msgstr "หน้าจอคะแนนและข้อความของมัน"
+
+# auto-translated
+#. Checkbox label which enable/disables the Score Screen
+#: templates/settings.html:913
+msgid "Disable the score screen after each song"
+msgstr "ปิดการใช้งานหน้าจอคะแนนหลังจากแต่ละเพลง"
+
+# auto-translated
+#. Help text explaining how to add phrases
+#: templates/settings.html:918
+msgid "Add one phrase per line in each box and hit save."
+msgstr "เพิ่มหนึ่งวลีต่อบรรทัดในแต่ละช่องแล้วกดบันทึก"
+
+# auto-translated
+#. Title for LOW Score Phrases
+#: templates/settings.html:920
+msgid "LOW Score Phrases (score < 30)"
+msgstr "วลีคะแนนต่ำ (คะแนน < 30)"
+
+# auto-translated
+#. Placeholder for the low score phrases textarea
+#: templates/settings.html:922
+msgid "Could be better..."
+msgstr "อาจจะดีกว่านี้..."
+
+# auto-translated
+#. Title for MID Score Phrases
+#: templates/settings.html:924
+msgid "MID Score Phrases (30 <= score < 60)"
+msgstr "ข้อความคะแนนปานกลาง (30 <= คะแนน < 60)"
+
+# auto-translated
+#. Placeholder for the MID score phrases textarea
+#: templates/settings.html:926
+msgid "That was ok..."
+msgstr "นั่นก็โอเค..."
+
+# auto-translated
+#. Title for HIGH Score Phrases
+#: templates/settings.html:928
+msgid "HIGH Score Phrases (60 <= score)"
+msgstr "ข้อความคะแนนสูง (60 <= คะแนน)"
+
+# auto-translated
+#. Placeholder for the HIGH score phrases textarea
+#: templates/settings.html:930
+msgid "Wonderful..."
+msgstr "ยอดเยี่ยม…"
+
+# auto-translated
+#. Button which saves the score phrases entered in the three boxes above it.
+#: templates/settings.html:932
+msgid "Save phrases"
+msgstr "บันทึกข้อความ"
+
+#. Header of the settings section for how songs download and how the Songs
+#. page
+#. shows them.
+#: templates/settings.html:941
+msgid "Song display and downloading"
+msgstr "การแสดงและการดาวน์โหลดเพลง"
+
+#. One-line summary under the Song display and downloading heading, naming the
+#. controls inside it.
+#: templates/settings.html:943
+msgid "Download quality, title cleanup and the Songs page"
+msgstr "คุณภาพการดาวน์โหลด การจัดระเบียบชื่อ และหน้าเพลง"
+
+# auto-translated
+#. Checkbox label which enable/disables high quality video downloads
+#: templates/settings.html:948
+msgid "Download high quality videos"
+msgstr "ดาวน์โหลดวิดีโอคุณภาพสูง"
+
+# auto-translated
+#. Checkbox label which enables browsing the song library by folder
+#: templates/settings.html:953
+msgid "Enable folder browsing"
+msgstr "เปิดใช้การเรียกดูตามโฟลเดอร์"
+
+# auto-translated
+#: templates/settings.html:954
+msgid "Adds a Folders view to the Songs page when the library has subfolders."
+msgstr "เพิ่มมุมมองโฟลเดอร์ในหน้าเพลงเมื่อคลังมีโฟลเดอร์ย่อย"
+
+# auto-translated
+#. Label for the dropdown choosing how many songs are shown per page on the
+#. Songs page.
+#: templates/settings.html:959
+msgid "Songs per page"
+msgstr "จำนวนเพลงต่อหน้า"
+
+# auto-translated
+#. Checkbox label which enables automatic cleanup of YouTube song titles
+#: templates/settings.html:970
+msgid "Enable automatic YouTube title cleanup"
+msgstr "เปิดใช้การจัดระเบียบชื่อ YouTube อัตโนมัติ"
+
+# auto-translated
+#: templates/settings.html:971
+msgid "Strips noise words like \"Karaoke Version HD\"."
+msgstr "ตัดคำรบกวนอย่าง \"Karaoke Version HD\" ออก"
+
+# auto-translated
+#. Label for the suggestion name order dropdown
+#: templates/settings.html:978
+msgid "Order of iTunes suggested song names"
+msgstr "ลำดับของ iTunes แนะนำชื่อเพลง"
+
+# auto-translated
+#. Option for naming songs artist first, e.g. "Abba - Waterloo".
+#: templates/settings.html:982
+msgid "Artist - Title"
+msgstr "ศิลปิน - ชื่อเรื่อง"
+
+# auto-translated
+#. Option for naming songs title first, e.g. "Waterloo - Abba".
+#: templates/settings.html:984
+msgid "Title - Artist"
+msgstr "หัวเรื่อง - ศิลปิน"
+
+#. Checkbox label for renaming a new download to its iTunes match
+#. automatically.
+#: templates/settings.html:1000
+msgid "Auto-rename new downloads on a confident match"
+msgstr "เปลี่ยนชื่อเพลงที่ดาวน์โหลดใหม่โดยอัตโนมัติเมื่อตรงกันอย่างมั่นใจ"
+
+#: templates/settings.html:1001
+msgid ""
+"Only on an exact iTunes match of both artist and title, which the country "
+"above may name in its own language."
+msgstr ""
+"เฉพาะเมื่อศิลปินและชื่อเพลงตรงกับ iTunes ทั้งคู่ "
+"ซึ่งประเทศด้านบนอาจเรียกในภาษาของตนเอง"
+
+#. Header of the settings section for operations on the song database.
+#: templates/settings.html:1015
+msgid "Database"
+msgstr "ฐานข้อมูล"
+
+#. One-line summary under the Database heading.
+#: templates/settings.html:1017
+msgid "Song count, syncing, backup and restore"
+msgstr "จำนวนเพลง การซิงค์ การสำรองและการกู้คืน"
+
+# auto-translated
+#. Song count display in the database section.
+#: templates/settings.html:1024
+msgid "Songs in database:"
+msgstr "จำนวนเพลงในฐานข้อมูล:"
+
+# auto-translated
+#. Help text explaining what Sync Now does.
+#: templates/settings.html:1026
+msgid "Reconciles the library with the song directory in the background."
+msgstr "กระทบยอดไลบรารีกับไดเร็กทอรีเพลงในเบื้องหลัง"
+
+#. Title beside the Back up now button.
+#: templates/settings.html:1034
+msgid "Backup"
+msgstr "ข้อมูลสำรอง"
+
+#. Help text explaining what a backup saves.
+#: templates/settings.html:1036
+msgid ""
+"Saves the metadata, singers and play history the song files cannot rebuild."
+msgstr ""
+"บันทึกข้อมูลเมตา นักร้อง และประวัติการเล่นที่ไฟล์เพลงไม่สามารถสร้างใหม่ได้"
+
+#. Button that writes a database backup.
+#: templates/settings.html:1039
+msgid "Back up now"
+msgstr "สำรองข้อมูลตอนนี้"
+
+# auto-translated
+#: templates/settings.html:1049
+#, python-format
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+#. Help text beside the Upload a backup button.
+#: templates/settings.html:1056
+msgid "Restore from a backup kept on another device."
+msgstr "กู้คืนจากข้อมูลสำรองที่เก็บไว้ในอุปกรณ์อื่น"
+
+#. Button that opens a file picker to restore from an uploaded backup.
+#: templates/settings.html:1060
+msgid "Upload a backup"
+msgstr "อัปโหลดข้อมูลสำรอง"
+
+#. Switch label to write a backup each time the server starts.
+#: templates/settings.html:1063
+msgid "Back up when the server starts"
+msgstr "สำรองข้อมูลเมื่อเซิร์ฟเวอร์เริ่มทำงาน"
+
+#. Label for the number of backups to keep before the oldest are pruned.
+#: templates/settings.html:1067
+msgid "Backups to keep"
+msgstr "จำนวนข้อมูลสำรองที่เก็บไว้"
+
+#. Label for the read-only backup directory path, set at launch with
+#. --backup-path.
+#: templates/settings.html:1073
+msgid "Backup location"
+msgstr "ตำแหน่งข้อมูลสำรอง"
+
+# auto-translated
+#. Header of the settings section for the interface language and the computer
+#. running Pikaraoke.
+#: templates/settings.html:1084
+msgid "System"
+msgstr "ระบบ"
+
+#. One-line summary under the System heading, naming the controls inside it.
+#: templates/settings.html:1086
+msgid "Language, keep-awake and yt-dlp updates"
+msgstr "ภาษา การป้องกันหลับ และการอัปเดต yt-dlp"
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox when running in a container.
+#: templates/settings.html:1103
+msgid ""
+"Keep the server awake: unavailable in a container. Disable sleep on the "
+"host."
+msgstr ""
+"ทำให้เซิร์ฟเวอร์ตื่นอยู่เสมอ: ไม่พร้อมใช้งานในคอนเทนเนอร์ "
+"ปิดการใช้งานโหมดสลีปบนโฮสต์"
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox when the required tool is missing.
+#: templates/settings.html:1105
+msgid ""
+"Keep the server awake: needs systemd-inhibit (Linux) or caffeinate (macOS)."
+msgstr ""
+"ทำให้เซิร์ฟเวอร์ตื่นตัว: ต้องการ systemd-inhibit (Linux) หรือคาเฟอีน (macOS)"
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox on platforms without a wake lock.
+#: templates/settings.html:1107
+msgid "Keep the server awake: not supported on this platform."
+msgstr "ทำให้เซิร์ฟเวอร์ตื่นอยู่เสมอ: ไม่รองรับบนแพลตฟอร์มนี้"
+
+# auto-translated
+#. Checkbox label which stops the server machine from sleeping
+#: templates/settings.html:1112
+msgid "Keep the server awake while PiKaraoke is running"
+msgstr "ให้เซิร์ฟเวอร์ตื่นตัวในขณะที่ PiKaraoke กำลังทำงานอยู่"
+
+# auto-translated
+#. Label for the YT-DLP update on the updates section
+#: templates/settings.html:1119
+msgid "YT-DLP update"
+msgstr "อัปเดต YT-DLP"
+
+#. Help text beside the yt-dlp update button.
+#: templates/settings.html:1121
+msgid ""
+"Updates yt-dlp to the latest version, which may fix broken downloads and "
+"searches."
+msgstr ""
+"อัปเดต yt-dlp เป็นเวอร์ชันล่าสุด ซึ่งอาจแก้ไขการดาวน์โหลดและการค้นหาที่เสีย"
+
+# auto-translated
+#. Title for section containing a few other options on the Info page.
+#. Text for button
+#: templates/settings.html:1131 templates/settings.html:1140
+msgid "Expand Raspberry Pi filesystem"
+msgstr "ขยายระบบไฟล์ Raspberry Pi"
+
+# auto-translated
+#. Explainitory text which explains why you might want to expand the
+#. filesystem.
+#: templates/settings.html:1133
+msgid ""
+"If you just installed the pre-built pikaraoke pi image and your SD card is larger than 4GB,\n"
+"\t\t\t\t\t\t\tyou may want to expand the filesystem to utilize the remaining space. You only need to do this once.\n"
+"\t\t\t\t\t\t\tThis will reboot the system."
+msgstr ""
+"หากคุณเพิ่งติดตั้งอิมเมจ pikaraoke pi ที่สร้างไว้ล่วงหน้าและการ์ด SD ของคุณมีขนาดใหญ่กว่า 4GB\n"
+"\t\t\t\t\t\t\tคุณอาจต้องการขยายระบบไฟล์เพื่อใช้พื้นที่ที่เหลืออยู่ คุณต้องทำสิ่งนี้เพียงครั้งเดียว\n"
+"\t\t\t\t\t\t\tนี่จะเป็นการรีบูตระบบ"
+
+# auto-translated
+#. Explains the admin password field when a password is already set.
+#: templates/settings.html:1156
+msgid ""
+"Change the administrator password. Every other device will need to log in "
+"again."
+msgstr ""
+"เปลี่ยนรหัสผ่านผู้ดูแลระบบ อุปกรณ์อื่นๆ ทุกเครื่องจะต้องเข้าสู่ระบบอีกครั้ง"
+
+# auto-translated
+#. Explains the admin password field when no password has been set.
+#: templates/settings.html:1159
+msgid ""
+"Everyone on the network is an admin. Set a password to keep the player "
+"controls, song editing and shutdown to yourself."
+msgstr ""
+"ทุกคนในเครือข่ายเป็นผู้ดูแลระบบ ตั้งรหัสผ่านเพื่อควบคุมโปรแกรมเล่น แก้ไขเพลง"
+" และปิดระบบให้กับตัวคุณเอง"
+
+# auto-translated
+#. Button which saves a new administrator password.
+#: templates/settings.html:1168
+msgid "Save password"
+msgstr "บันทึกรหัสผ่าน"
+
+#. Help text explaining what Reset settings does.
+#: templates/settings.html:1197
+msgid "Returns every setting to its default."
+msgstr "คืนค่าทุกการตั้งค่ากลับเป็นค่าเริ่มต้น"
+
+# auto-translated
+#. Help text explaining what Reset all history does.
+#: templates/settings.html:1203
+msgid "Deletes every session and every play on record. This cannot be undone."
+msgstr "ลบทุกเซสชันและทุกการเล่นที่บันทึกไว้ สิ่งนี้ไม่สามารถยกเลิกได้"
+
+# auto-translated
+#. Button which deletes the entire play history, every session and every play.
+#: templates/settings.html:1205
+msgid "Reset all history"
+msgstr "รีเซ็ตประวัติทั้งหมด"
+
+#. Help text explaining what Reset database does.
+#: templates/settings.html:1209
+msgid ""
+"Erases the whole database: the song metadata, singers and play history "
+"together. The song index rebuilds from the files. This cannot be undone."
+msgstr ""
+"ลบฐานข้อมูลทั้งหมด: ทั้งข้อมูลเมตาของเพลง นักร้อง และประวัติการเล่นพร้อมกัน "
+"ดัชนีเพลงจะถูกสร้างใหม่จากไฟล์ การกระทำนี้ไม่สามารถย้อนกลับได้"
+
+# auto-translated
+#. Title of the section on shutting down / turning off the machine running
+#. Pikaraoke.
+#: templates/settings.html:1219
+msgid "Shutdown"
+msgstr "ปิดเครื่อง"
+
+# auto-translated
+#. Explainitory text which explains why to use the shutdown link.
+#: templates/settings.html:1225
+msgid ""
+"Don't just pull the plug! Always shut down your server properly to avoid "
+"data corruption."
+msgstr ""
+"อย่าเพิ่งดึงปลั๊ก! "
+"ปิดเซิร์ฟเวอร์ของคุณอย่างเหมาะสมเสมอเพื่อหลีกเลี่ยงความเสียหายของข้อมูล"
+
+# auto-translated
+#. Text for button which turns off Pikaraoke for everyone using it at your
+#. house.
+#: templates/settings.html:1232
+msgid "Quit Pikaraoke"
+msgstr "เลิกปิ๊กคาราโอเกะ"
+
+# auto-translated
+#. Text for button which reboots the machine running Pikaraoke.
+#: templates/settings.html:1236
+msgid "Reboot System"
+msgstr "รีบูตระบบ"
+
+# auto-translated
+#. Text for button which turn soff the machine running Pikaraoke.
+#: templates/settings.html:1239
+msgid "Shutdown System"
+msgstr "ระบบปิดเครื่อง"
+
+# auto-translated
+#. Shown on the Singers page before anyone has sung or starred a song.
+#: templates/singers.html:36
+msgid "No singers yet."
+msgstr "ยังไม่มีนักร้อง"
+
+#. Count of singers ticked for a bulk action. {count} is replaced with a
+#. number.
+#: templates/singers.html:38
+#, python-brace-format
+msgid "{count} selected"
+msgstr "เลือกแล้ว {count} รายการ"
+
+#. Tag shown against a singer merged into another. {name} is the surviving
+#. name.
+#: templates/singers.html:40
+#, python-brace-format
+msgid "merged into {name}"
+msgstr "รวมเข้ากับ {name} แล้ว"
+
+#. A singer's play total in the merge dialog, singular. {count} is 1.
+#: templates/singers.html:42
+#, python-brace-format
+msgid "{count} play"
+msgstr "เล่น {count} ครั้ง"
+
+#. A singer's play total in the merge dialog, plural. {count} is replaced with
+#. a number.
+#: templates/singers.html:44
+#, python-brace-format
+msgid "{count} plays"
+msgstr "เล่น {count} ครั้ง"
+
+# auto-translated
+#. Title of the dialog confirming a delete of singers.
+#: templates/singers.html:46
+msgid "Delete singers"
+msgstr "ลบนักร้อง"
+
+#. Confirmation before deleting singers who have no plays. {count} is replaced
+#. with a number.
+#: templates/singers.html:48
+#, python-brace-format
+msgid "Delete {count} singer(s)?"
+msgstr "ลบนักร้อง {count} คนหรือไม่"
+
+#. Confirmation before deleting singers, naming the plays destroyed with them.
+#. {count} and {plays} are numbers.
+#: templates/singers.html:50
+#, python-brace-format
+msgid "Delete {count} singer(s) and their {plays} play(s)?"
+msgstr "ลบนักร้อง {count} คนพร้อมการเล่น {plays} ครั้งหรือไม่"
+
+#. Shown after a delete when none of the selected singers could be found
+#. (already removed elsewhere).
+#: templates/singers.html:56
+msgid "Nothing deleted: those singers were no longer there."
+msgstr "ไม่มีอะไรถูกลบ: นักร้องเหล่านั้นไม่อยู่แล้ว"
+
+#. Shown after a delete that removed some; the rest were already gone.
+#. {deleted} and {requested} are numbers.
+#: templates/singers.html:58
+#, python-brace-format
+msgid "Deleted {deleted} of {requested}; the rest were no longer there."
+msgstr "ลบ {deleted} จาก {requested} แล้ว ที่เหลือไม่อยู่แล้ว"
+
+#. Summary in the merge dialog of which name is folded into which. {loser} and
+#. {survivor} are names.
+#: templates/singers.html:60
+#, python-brace-format
+msgid "{loser} will be merged into {survivor}"
+msgstr "{loser} จะถูกรวมเข้ากับ {survivor}"
+
+#. Tooltip on the lock icon beside a password-protected singer.
+#: templates/singers.html:62
+msgid "Password protected"
+msgstr "ป้องกันด้วยรหัสผ่าน"
+
+# auto-translated
+#. Title of the dialog confirming clearing singer password locks.
+#: templates/singers.html:64
+msgid "Clear password lock"
+msgstr "ล้างการล็อกด้วยรหัสผ่าน"
+
+#. Confirmation before clearing password locks. {count} is replaced with a
+#. number.
+#: templates/singers.html:66
+#, python-brace-format
+msgid ""
+"Clear the password on {count} singer(s)? They keep their data and can set a "
+"new one."
+msgstr ""
+"ล้างรหัสผ่านของนักร้อง {count} คนหรือไม่ "
+"พวกเขาจะยังเก็บข้อมูลไว้และตั้งรหัสใหม่ได้"
+
+# auto-translated
+#. Button confirming the clear-lock in its dialog.
+#. Button which clears the password lock on the selected singers.
+#: templates/singers.html:68 templates/singers.html:510
+#: templates/singers.html:512
+msgid "Clear lock"
+msgstr "ล้างการล็อก"
+
+#. Shown after clearing locks when none of the selected singers had one.
+#: templates/singers.html:70
+msgid "Nothing to clear: none of those singers had a password."
+msgstr "ไม่มีอะไรให้ล้าง: ไม่มีนักร้องคนใดในกลุ่มนั้นที่มีรหัสผ่าน"
+
+# auto-translated
+#. Checkbox which hides singers that were merged into another.
+#: templates/singers.html:499
+msgid "Hide merged"
+msgstr "ซ่อนที่รวมแล้ว"
+
+# auto-translated
+#. Button which merges two selected singers into one.
+#. Button confirming a merge of two singers in the merge dialog.
+#: templates/singers.html:505 templates/singers.html:507
+#: templates/singers.html:579
+msgid "Merge"
+msgstr "รวม"
+
+#. Tooltip on the select-column header icon above the row checkboxes.
+#: templates/singers.html:535
+msgid "Select singers to merge or delete"
+msgstr "เลือกนักร้องเพื่อรวมหรือลบ"
+
+# auto-translated
+#. Singer list column header for the date the singer first sang.
+#: templates/singers.html:545
+msgid "Added"
+msgstr "เพิ่มเมื่อ"
+
+# auto-translated
+#: templates/singers.html:557
+msgid "Merge singers"
+msgstr "รวมนักร้อง"
+
+#: templates/singers.html:561
+msgid "Everything moves onto the name you keep."
+msgstr "ทุกอย่างจะย้ายไปยังชื่อที่คุณเก็บไว้"
 
 # auto-translated
 #: templates/splash.html:24
@@ -2368,25 +3508,25 @@ msgstr ""
 
 # auto-translated
 #. Label for the next song to be played in the queue.
-#: templates/splash.html:94
+#: templates/splash.html:103
 msgid "Up next:"
 msgstr "ถัดไป:"
 
 # auto-translated
 #. Label for the next singer in the queue.
-#: templates/splash.html:101
+#: templates/splash.html:110
 msgid "Next singer:"
 msgstr "นักร้องคนต่อไป:"
 
 # auto-translated
 #. The title of the score screen, telling the user their singing score
-#: templates/splash.html:123
+#: templates/splash.html:155
 msgid "Your Score"
 msgstr "คะแนนของคุณ"
 
 # auto-translated
 #. Prompt for interaction in order to enable video autoplay.
-#: templates/splash.html:137
+#: templates/splash.html:169
 msgid ""
 "Due to limitations with browser permissions, you must interact\n"
 "      with the page once before it allows autoplay of videos. Pikaraoke will not\n"
@@ -2400,6 +3540,193 @@ msgstr ""
 
 # auto-translated
 #. Button to confirm to enable video autoplay.
-#: templates/splash.html:150
+#: templates/splash.html:182
 msgid "Confirm"
 msgstr "ยืนยัน"
+
+# auto-translated
+#. Generic error on an upload row when no specific reason came back.
+#: templates/upload.html:73
+msgid "Upload failed"
+msgstr "อัปโหลดไม่สำเร็จ"
+
+#. Error when an uploaded file is larger than the server accepts.
+#: templates/upload.html:100
+msgid "File is too large"
+msgstr "ไฟล์ใหญ่เกินไป"
+
+# auto-translated
+#: templates/upload.html:169
+msgid "Back to Add New"
+msgstr "กลับไปที่เพิ่มใหม่"
+
+#. Link on the upload page back to the Add New search page.
+#: templates/upload.html:170
+msgid "Back"
+msgstr "กลับ"
+
+#. Subtitle under the Upload Files heading.
+#: templates/upload.html:176
+msgid "Add karaoke files from this device"
+msgstr "เพิ่มไฟล์คาราโอเกะจากอุปกรณ์นี้"
+
+#. Primary instruction in the drag-and-drop upload area.
+#: templates/upload.html:185
+msgid "Drag files here, or click to choose"
+msgstr "ลากไฟล์มาที่นี่ หรือคลิกเพื่อเลือก"
+
+#. Help text listing what can be uploaded. Drop each song with its companion
+#. file together.
+#: templates/upload.html:187
+msgid ""
+"Video files, zipped CDG, or a song with its .cdg or .ass (drop them "
+"together)"
+msgstr ""
+"ไฟล์วิดีโอ, CDG ที่บีบอัดเป็น zip, หรือเพลงพร้อมไฟล์ .cdg หรือ .ass "
+"(วางพร้อมกัน)"
+
+# auto-translated
+#. Heading of the panel showing which network the box is on now.
+#: templates/wifi.html:12
+msgid "Current network"
+msgstr "เครือข่ายปัจจุบัน"
+
+#. Placeholder while the current network is being looked up.
+#: templates/wifi.html:18
+msgid "Checking…"
+msgstr "กำลังตรวจสอบ…"
+
+#. Intro line above the hotspot name and password guests use to join.
+#: templates/wifi.html:22
+msgid "Guests join this network to sing:"
+msgstr "ผู้ร่วมงานเชื่อมต่อเครือข่ายนี้เพื่อร้องเพลง:"
+
+#. Label before the hotspot's network name.
+#: templates/wifi.html:25
+msgid "Network"
+msgstr "เครือข่าย"
+
+#. Label of the editable field holding the password guests type to join the
+#. hotspot.
+#: templates/wifi.html:30
+msgid "Password guests type"
+msgstr "รหัสผ่านที่ผู้ร่วมงานพิมพ์"
+
+#. Hint under the hotspot password field.
+#: templates/wifi.html:41
+msgid "8 to 63 characters. Takes effect the next time the hotspot starts."
+msgstr "8 ถึง 63 ตัวอักษร มีผลเมื่อฮอตสปอตเริ่มทำงานครั้งถัดไป"
+
+#. Heading of the list of nearby Wi-Fi networks to join.
+#: templates/wifi.html:51
+msgid "Choose a network"
+msgstr "เลือกเครือข่าย"
+
+# auto-translated
+#. Button that scans again for nearby networks.
+#: templates/wifi.html:55
+msgid "Rescan"
+msgstr "สแกนใหม่"
+
+#. Heading of the list of remembered networks that rejoin without a password.
+#: templates/wifi.html:65
+msgid "Saved networks"
+msgstr "เครือข่ายที่บันทึกไว้"
+
+#. Heading of the form that joins the chosen or typed network.
+#. Button that starts joining the chosen network.
+#: templates/wifi.html:75 templates/wifi.html:106
+msgid "Connect"
+msgstr "เชื่อมต่อ"
+
+# auto-translated
+#. Label of the field holding the network name to join.
+#: templates/wifi.html:80
+msgid "Network name"
+msgstr "ชื่อเครือข่าย"
+
+#. Hint under the network-name field, for networks that do not appear in a
+#. scan.
+#: templates/wifi.html:85
+msgid "For a hidden network, or a phone's hotspot you are about to switch on."
+msgstr "สำหรับเครือข่ายที่ซ่อนอยู่ หรือฮอตสปอตของโทรศัพท์ที่คุณกำลังจะเปิด"
+
+#. Warning shown before connecting, explaining the hotspot drops when the box
+#. switches networks.
+#: templates/wifi.html:101
+msgid ""
+"Connecting moves PiKaraoke onto this network. Every phone on the hotspot, "
+"including this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+"การเชื่อมต่อจะย้าย PiKaraoke ไปยังเครือข่ายนี้ โทรศัพท์ทุกเครื่องบนฮอตสปอต "
+"รวมถึงเครื่องนี้ จะหลุดการเชื่อมต่อ โปรดดูที่ทีวีเพื่อดูว่าเกิดอะไรขึ้น"
+
+#: templates/wifi.html:127
+msgid "Connected to"
+msgstr "เชื่อมต่อกับ"
+
+#: templates/wifi.html:128
+msgid "Connected by Ethernet"
+msgstr "เชื่อมต่อด้วยอีเทอร์เน็ต"
+
+#: templates/wifi.html:129
+msgid "Connected by Ethernet, Wi-Fi also on:"
+msgstr "เชื่อมต่อด้วยอีเทอร์เน็ต Wi-Fi ก็เปิดอยู่:"
+
+#: templates/wifi.html:130
+msgid "Broadcasting the hotspot"
+msgstr "กำลังกระจายฮอตสปอต"
+
+#: templates/wifi.html:131
+msgid "Not connected to any network."
+msgstr "ไม่ได้เชื่อมต่อกับเครือข่ายใด"
+
+#: templates/wifi.html:132
+msgid "Scanning for networks…"
+msgstr "กำลังค้นหาเครือข่าย…"
+
+#: templates/wifi.html:133
+msgid "No networks found. Try Rescan."
+msgstr "ไม่พบเครือข่าย ลองสแกนใหม่"
+
+#: templates/wifi.html:134
+msgid "Secured"
+msgstr "มีการป้องกัน"
+
+# auto-translated
+#: templates/wifi.html:135
+msgid "Saved - no password needed"
+msgstr "บันทึกแล้ว — ไม่ต้องใช้รหัสผ่าน"
+
+#: templates/wifi.html:136
+msgid "Switching network. Watch the TV to see what happens."
+msgstr "กำลังสลับเครือข่าย โปรดดูที่ทีวีเพื่อดูว่าเกิดอะไรขึ้น"
+
+#: templates/wifi.html:137
+msgid "Enter or choose a network name first."
+msgstr "โปรดป้อนหรือเลือกชื่อเครือข่ายก่อน"
+
+#: templates/wifi.html:138
+msgid "This network is secured. Type its password to join."
+msgstr "เครือข่ายนี้มีการป้องกัน โปรดพิมพ์รหัสผ่านเพื่อเข้าร่วม"
+
+#: templates/wifi.html:139
+msgid "Switch network?"
+msgstr "สลับเครือข่ายหรือไม่"
+
+#: templates/wifi.html:140
+#, python-brace-format
+msgid ""
+"PiKaraoke will join \"{network}\". Every phone on the hotspot, including "
+"this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+"PiKaraoke จะเชื่อมต่อกับ \"{network}\" โทรศัพท์ทุกเครื่องบนฮอตสปอต "
+"รวมถึงเครื่องนี้ จะหลุดการเชื่อมต่อ โปรดดูที่ทีวีเพื่อดูว่าเกิดอะไรขึ้น"
+
+#: templates/wifi.html:141
+msgid "Switch"
+msgstr "สลับ"
+
+#: templates/wifi.html:142
+msgid "Could not reach PiKaraoke to switch networks."
+msgstr "ไม่สามารถติดต่อ PiKaraoke เพื่อสลับเครือข่ายได้"
