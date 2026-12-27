@@ -369,7 +369,6 @@
                 autocomplete: mustLogin ? 'current-password' : 'new-password',
                 onSubmit: submitIdentity
             };
-            // Profile-mode only: a newcomer at the gate has no name to key a language on.
             const languageWas = status.language || '';
             const language = opts.showLanguage ? {
                 label: t.languageLabel,
@@ -485,8 +484,8 @@
                 // only when there is a name to clear.
                 secondaryLabel: joining ? null : t.identityLogout,
                 secondaryIcon: joining ? null : 'ph-sign-out',
-                // Language is a Profile field: offered once the device has a name to key it on.
-                showLanguage: !joining,
+                // At the gate too, so a non-reader can switch before the host's language sticks.
+                showLanguage: true,
                 value: currentName
             }).done(function (res) {
                 // A saved-language change needs a full reload: Babel renders server-side.
@@ -506,8 +505,10 @@
                     if (langChanged) { applyLanguage(res.name); return; }
                     if (changed && window.spaNavigation) { window.spaNavigation.rerender(); }
                 } else if (joining) {
-                    // Naming an anonymous device: a plain cookie write, no move.
-                    if (window.setIdentity(res.name) && window.spaNavigation) {
+                    // Name cookie first, so the reload's get_locale finds the saved language.
+                    const changed = window.setIdentity(res.name);
+                    if (langChanged) { applyLanguage(res.name); return; }
+                    if (changed && window.spaNavigation) {
                         window.spaNavigation.rerender();
                     }
                 } else if (langChanged) {
