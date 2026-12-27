@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-09 10:29+0800\n"
+"POT-Creation-Date: 2026-12-27 16:40+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,107 +17,152 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
+#: karaoke.py:455
+msgid ""
+"The song library stopped syncing - a drive may be unmounted. Reconnect it"
+" and sync again."
+msgstr ""
+
+#. Button on the library-unmounted alert; jumps to the Sync Now control.
+#. Button to trigger a background library scan.
+#: karaoke.py:458 templates/settings.html:1029
+msgid "Sync Now"
+msgstr ""
+
+#: karaoke.py:498
+msgid "Database restored. Syncing against your songs."
+msgstr ""
+
+#: karaoke.py:507
+msgid "Database reset. Rebuilding from your songs."
+msgstr ""
+
 #. Message shown after the song is transposed, first is the semitones and then
 #. the song name
-#: karaoke.py:709
+#: karaoke.py:939
 #, python-format
 msgid "Transposing by %s semitones: %s"
 msgstr ""
 
 #. Message shown after the volume is changed, will be followed by the volume
 #. level
-#: karaoke.py:722
+#: karaoke.py:952
 #, python-format
 msgid "Volume: %s"
 msgstr ""
 
 #. Message shown after the song is skipped, will be followed by song name
-#: karaoke.py:754 lib/playback_controller.py:310
+#: karaoke.py:984 lib/playback_controller.py:344
 #, python-format
 msgid "Skip: %s"
 msgstr ""
 
+#. Error when a chosen password is shorter than the minimum length.
+#: lib/auth.py:47
+#, python-format
+msgid "Password must be at least %(min)d characters"
+msgstr ""
+
+#. Error when a chosen password is longer than the maximum length.
+#: lib/auth.py:50
+#, python-format
+msgid "Password must be %(max)d characters or fewer"
+msgstr ""
+
 #. Message shown when someone who is not the host tries a host-only action.
-#: lib/auth.py:123
+#: lib/auth.py:179
 msgid "You don't have permission to do that"
 msgstr ""
 
-#: lib/download_manager.py:268
+#. Admin alert counting failed downloads. %(num)d is the number.
+#: lib/download_manager.py:245
+#, python-format
+msgid "%(num)d download failed"
+msgid_plural "%(num)d downloads failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Button on the failed-downloads alert; opens the Queue page.
+#: lib/download_manager.py:255
+msgid "View queue"
+msgstr ""
+
+#: lib/download_manager.py:295
 #, python-format
 msgid "Download queued (#%d): %s"
 msgstr ""
 
 #. Message shown when download is added and will start immediately
-#: lib/download_manager.py:272
+#: lib/download_manager.py:299
 #, python-format
 msgid "Download starting: %s"
 msgstr ""
 
 #. Message shown when download actually starts (after waiting in queue)
-#: lib/download_manager.py:466
+#: lib/download_manager.py:493
 #, python-format
 msgid "Downloading video: %s"
 msgstr ""
 
-#: lib/download_manager.py:492
+#: lib/download_manager.py:519
 msgid "Error downloading song: "
 msgstr ""
 
-#: lib/download_manager.py:512
+#: lib/download_manager.py:540
 #, python-format
 msgid "Downloaded and queued: %s"
 msgstr ""
 
 #. Message shown after the download is completed but not queued
-#: lib/download_manager.py:516
+#: lib/download_manager.py:544
 #, python-format
 msgid "Downloaded: %s"
 msgstr ""
 
-#: lib/download_manager.py:544
+#: lib/download_manager.py:580
 msgid "Error queueing song: "
 msgstr ""
 
-#: lib/playback_controller.py:117
+#: lib/playback_controller.py:136
 #, python-format
 msgid "Song file not found: %s"
 msgstr ""
 
-#: lib/playback_controller.py:146
+#: lib/playback_controller.py:166
 msgid "Stream was not playable! Skipping track"
 msgstr ""
 
 #. Message shown when the song ends abnormally
-#: lib/playback_controller.py:283
+#: lib/playback_controller.py:308
 #, python-format
 msgid "Song ended abnormally: %s"
 msgstr ""
 
 #. Message shown after the song is resumed, will be followed by song name
-#: lib/playback_controller.py:326
+#: lib/playback_controller.py:360
 #, python-format
 msgid "Resume: %s"
 msgstr ""
 
 #. Message shown after the song is paused, will be followed by song name
-#: lib/playback_controller.py:329
+#: lib/playback_controller.py:363
 #, python-format
 msgid "Pause: %s"
 msgstr ""
 
-#: lib/preference_manager.py:147
+#: lib/preference_manager.py:157
 msgid "Your preferences were changed successfully"
 msgstr ""
 
-#: lib/preference_manager.py:150 templates/settings.html:19
+#: lib/preference_manager.py:160 templates/settings.html:19
 msgid "Something went wrong! Your preferences were not changed"
 msgstr ""
 
-#: lib/preference_manager.py:167
+#: lib/preference_manager.py:177
 msgid "Your preferences were cleared successfully"
 msgstr ""
 
-#: lib/preference_manager.py:170
+#: lib/preference_manager.py:180
 msgid "Something went wrong! Your preferences were not cleared"
 msgstr ""
 
@@ -147,59 +192,103 @@ msgid "Song added to the queue: %s"
 msgstr ""
 
 #. Message shown after the queue is cleared
-#: lib/queue_manager.py:253
+#. Title of the dialog confirming a clear of the whole song queue.
+#. Button label confirming a clear of the whole song queue.
+#: lib/queue_manager.py:253 templates/base.html:79 templates/base.html:83
 msgid "Clear queue"
 msgstr ""
 
-#: lib/stream_manager.py:144
+#: lib/stream_manager.py:166
 #, python-format
 msgid "Error resolving file: %s"
 msgstr ""
 
-#: lib/stream_manager.py:181
+#: lib/stream_manager.py:235
 msgid "Failed to prepare stream"
 msgstr ""
 
+#. Button on the update alert that opens the PiKaraoke download page.
+#: lib/version_check.py:69
+msgid "Download the update"
+msgstr ""
+
+#. Admin alert announcing a newer PiKaraoke release. %(version)s is the release
+#. number.
+#: lib/version_check.py:84
+#, python-format
+msgid "PiKaraoke %(version)s is available"
+msgstr ""
+
+#. Admin alert when searches fail and yt-dlp can self-update here.
+#: lib/ytdl_health.py:27
+msgid "Searches are failing. Try updating yt-dlp."
+msgstr ""
+
+#. Button on the yt-dlp-broken alert; jumps to the Update yt-dlp control.
+#. Title of the dialog confirming an immediate update of yt-dlp.
+#. Text for the link which will try and update yt-dlp on the machine running
+#. Pikaraoke.
+#: lib/ytdl_health.py:29 templates/settings.html:144
+#: templates/settings.html:1124
+msgid "Update yt-dlp"
+msgstr ""
+
+#. Admin alert when searches fail and yt-dlp cannot self-update here.
+#: lib/ytdl_health.py:34
+msgid "Searches are failing. yt-dlp cannot update itself on this platform."
+msgstr ""
+
+#. Button on the yt-dlp-broken alert linking to the PiKaraoke releases.
+#: lib/ytdl_health.py:36
+msgid "How to update PiKaraoke"
+msgstr ""
+
+#: lib/ytdl_health.py:49
+msgid ""
+"Searches are failing, but yt-dlp is already up to date. This is likely a "
+"YouTube change yt-dlp has not fixed yet; try again later."
+msgstr ""
+
 #. Message shown after starting the yt-dlp update.
-#: routes/admin.py:105
+#: routes/admin.py:111
 msgid "Updating yt-dlp! Should take a minute or two... "
 msgstr ""
 
 #. Message shown after quitting pikaraoke.
-#: routes/admin.py:126
+#: routes/admin.py:132
 msgid "Exiting pikaraoke now!"
 msgstr ""
 
 #. Message shown after shutting down the system.
-#: routes/admin.py:134
+#: routes/admin.py:140
 msgid "Shutting down system now!"
 msgstr ""
 
 #. Message shown when the system refuses to let pikaraoke shut it down.
-#: routes/admin.py:137
+#: routes/admin.py:143
 msgid ""
 "Shutdown failed: pikaraoke does not have permission to power off this "
 "system."
 msgstr ""
 
 #. Message shown after rebooting the system.
-#: routes/admin.py:146
+#: routes/admin.py:152
 msgid "Rebooting system now!"
 msgstr ""
 
 #. Message shown when the system refuses to let pikaraoke reboot it.
-#: routes/admin.py:149
+#: routes/admin.py:155
 msgid "Reboot failed: pikaraoke does not have permission to restart this system."
 msgstr ""
 
 #. Message shown after expanding the filesystem.
-#: routes/admin.py:159
+#: routes/admin.py:165
 msgid "Expanding filesystem and rebooting system now!"
 msgstr ""
 
 #. Message shown when the system refuses to let pikaraoke expand the
 #. filesystem.
-#: routes/admin.py:161
+#: routes/admin.py:167
 msgid ""
 "Expand failed: pikaraoke does not have permission to resize the "
 "filesystem."
@@ -207,39 +296,74 @@ msgstr ""
 
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
 #. device.
-#: routes/admin.py:165
+#: routes/admin.py:171
 msgid "Cannot expand fs on non-raspberry pi devices!"
 msgstr ""
 
 #. Message shown after logging in as admin successfully
-#: routes/admin.py:177
+#: routes/admin.py:183
 msgid "Admin mode granted!"
 msgstr ""
 
 #. Message shown after too many failed admin login attempts.
-#: routes/admin.py:182
+#: routes/admin.py:188
 #, python-format
 msgid "Too many attempts. Try again in %(seconds)d seconds."
 msgstr ""
 
 #. Message shown after failing to login as admin
-#: routes/admin.py:189
+#: routes/admin.py:195
 msgid "Incorrect admin password!"
 msgstr ""
 
 #. Message shown after setting a new admin password.
-#: routes/admin.py:206
+#: routes/admin.py:212
 msgid "Admin password set. Other devices will need to log in again."
 msgstr ""
 
 #. Message shown after clearing the admin password, making everyone an admin.
-#: routes/admin.py:209
+#: routes/admin.py:215
 msgid "Admin password cleared. Everyone is an admin again."
 msgstr ""
 
 #. Message shown after logging out as admin successfully
-#: routes/admin.py:221
+#: routes/admin.py:227
 msgid "Logged out of admin mode!"
+msgstr ""
+
+#: routes/backup_api.py:46
+msgid "Could not back up the current database. Nothing changed."
+msgstr ""
+
+#. Notification when writing a backup failed.
+#: routes/backup_api.py:80 templates/settings.html:426
+#: templates/settings.html:429
+msgid "Backup failed"
+msgstr ""
+
+#: routes/backup_api.py:93 routes/backup_api.py:107 routes/backup_api.py:125
+msgid "Invalid backup name"
+msgstr ""
+
+#: routes/backup_api.py:95 routes/backup_api.py:109
+msgid "Backup not found"
+msgstr ""
+
+#: routes/backup_api.py:114 templates/settings.html:502
+#: templates/settings.html:505
+msgid "Could not delete the backup"
+msgstr ""
+
+#: routes/backup_api.py:129
+msgid "Backup not found or unreadable"
+msgstr ""
+
+#: routes/backup_api.py:139
+msgid "No backup file was uploaded"
+msgstr ""
+
+#: routes/backup_api.py:143 routes/backup_api.py:167
+msgid "That file is not a PiKaraoke backup"
 msgstr ""
 
 #. Title of the button to accept the suggested name
@@ -276,7 +400,7 @@ msgstr ""
 
 #. Title of the page listing the songs already on this machine.
 #. Navigation link for the page listing songs already on this machine.
-#: routes/files.py:217 templates/base.html:686 templates/base.html:689
+#: routes/files.py:217 templates/base.html:908 templates/base.html:911
 msgid "Songs"
 msgstr ""
 
@@ -330,25 +454,25 @@ msgid "Renamed file: %s to %s"
 msgstr ""
 
 #. Title of the home page, which shows the song playing now.
-#: routes/home.py:26 templates/home.html:89
+#: routes/home.py:26 templates/home.html:127
 msgid "Now Playing"
 msgstr ""
 
 #. Title of the page with the QR code to join and the system information.
 #. Menu link to the page with the QR code to join and the system information.
-#: routes/info.py:28 templates/base.html:753
+#: routes/info.py:28 templates/base.html:995
 msgid "Info"
 msgstr ""
 
-#: routes/info.py:53
+#: routes/info.py:57
 msgid "CPU usage query unsupported"
 msgstr ""
 
 #. Title of the queue page.
 #. Navigation link for the queue page.
 #. Header of the settings section for the rules of the song queue.
-#: routes/queue.py:28 templates/base.html:677 templates/base.html:679
-#: templates/settings.html:530
+#: routes/queue.py:28 templates/base.html:899 templates/base.html:901
+#: templates/settings.html:852
 msgid "Queue"
 msgstr ""
 
@@ -358,32 +482,32 @@ msgstr ""
 #. Error when renaming a session without supplying a name
 #. Error when a song is favourited without a name.
 #. Error when a rename is submitted without a new name.
-#: routes/queue_api.py:42 routes/search_api.py:54 routes/sessions_api.py:86
-#: routes/sessions_api.py:141 routes/singers_api.py:30 routes/singers_api.py:73
+#: routes/queue_api.py:47 routes/search_api.py:54 routes/sessions_api.py:86
+#: routes/sessions_api.py:141 routes/singers_api.py:51 routes/singers_api.py:97
 msgid "A name is required"
 msgstr ""
 
 #. Error when a queued name is longer than the limit.
 #. Error when a favouriting name is longer than the limit.
 #. Error when a renaming name is longer than the limit.
-#: routes/queue_api.py:46 routes/singers_api.py:34 routes/singers_api.py:77
+#: routes/queue_api.py:51 routes/singers_api.py:55 routes/singers_api.py:101
 #, python-format
 msgid "Name must be %(max)d characters or fewer"
 msgstr ""
 
 #. Error when a singer name contains disallowed HTML angle brackets
-#: routes/queue_api.py:51 routes/search_api.py:57 routes/singers_api.py:39
-#: routes/singers_api.py:81
+#: routes/queue_api.py:56 routes/search_api.py:57 routes/singers_api.py:60
+#: routes/singers_api.py:105
 msgid "Invalid singer name"
 msgstr ""
 
 #. Message shown after running out songs to add during random track addition
-#: routes/queue_api.py:89
+#: routes/queue_api.py:94
 msgid "Ran out of songs!"
 msgstr ""
 
 #. Error when trying to queue a song that is not in the library
-#: routes/queue_api.py:153
+#: routes/queue_api.py:168
 msgid "Song is not in the library"
 msgstr ""
 
@@ -391,14 +515,41 @@ msgstr ""
 #. the surviving name.
 #. Error when starring under a name the host merged into another. %(name)s is
 #. the surviving name.
-#: routes/queue_api.py:163 routes/singers_api.py:59
+#. Error when setting a language under a name the host merged into another.
+#. %(name)s is the surviving name.
+#: routes/queue_api.py:178 routes/singers_api.py:80 routes/singers_api.py:181
 #, python-format
 msgid "This name was merged into %(name)s. Set your name to continue."
 msgstr ""
 
+#. Error when queueing under a password-protected name without being logged in
+#. to it.
+#. Error when acting under a password-protected name without being logged in to
+#. it.
+#: routes/queue_api.py:183 routes/singers_api.py:31
+msgid "This name is protected. Enter its password to continue."
+msgstr ""
+
+#. Error when queueing under a name that needs a password set first
+#. (enforcement on).
+#. Error when a name needs a password set before it can be used (enforcement
+#. on).
+#: routes/queue_api.py:187 routes/singers_api.py:34
+msgid "This name needs a password. Set one to continue."
+msgstr ""
+
+#: routes/search.py:48
+msgid "Search is currently unavailable. Ask the host to update yt-dlp."
+msgstr ""
+
+#. Flash on the search page when the box has no internet connection.
+#: routes/search.py:54
+msgid "No internet connection, so new songs can't be searched."
+msgstr ""
+
 #. Title of the page used to get new songs into the library.
 #. Navigation link for the page used to get new songs into the library.
-#: routes/search.py:47 templates/base.html:692 templates/base.html:695
+#: routes/search.py:68 templates/base.html:914 templates/base.html:917
 msgid "Add New"
 msgstr ""
 
@@ -409,19 +560,19 @@ msgstr ""
 
 #. Title of the session management page.
 #. Menu link to the karaoke session management page, only shown to the host.
-#: routes/sessions.py:64 templates/base.html:736
+#: routes/sessions.py:64 templates/base.html:971
 msgid "Sessions"
 msgstr ""
 
 #. Title of the page logging everything that has been sung.
 #. Menu link to the log of everything that has been sung.
-#: routes/sessions.py:81 templates/base.html:730
+#: routes/sessions.py:82 templates/base.html:965
 msgid "Play History"
 msgstr ""
 
 #. Title of the most-played songs and most active singers page.
 #. Menu link to the most-played songs and most active singers.
-#: routes/sessions.py:104 templates/base.html:725
+#: routes/sessions.py:105 templates/base.html:960
 msgid "Rankings"
 msgstr ""
 
@@ -451,8 +602,8 @@ msgstr ""
 #. Label before the name of the song the play log is filtered to.
 #. Play log column header for the song that was sung.
 #. Ranking table column header for the song that was sung.
-#: routes/sessions_api.py:293 templates/history.html:418
-#: templates/history.html:459 templates/rankings.html:96
+#: routes/sessions_api.py:293 templates/history.html:426
+#: templates/history.html:467 templates/rankings.html:96
 msgid "Song"
 msgstr ""
 
@@ -462,7 +613,7 @@ msgstr ""
 
 #. Title of the settings page.
 #. Menu link to the settings and host controls page.
-#: routes/settings.py:33 templates/base.html:747
+#: routes/settings.py:33 templates/base.html:989
 msgid "Settings"
 msgstr ""
 
@@ -470,189 +621,364 @@ msgstr ""
 #. deleted.
 #. Menu link to the admin page listing singers, where they are merged and
 #. deleted.
-#: routes/singers.py:30 templates/base.html:741
+#. Header of the settings section for singer names and the password policy.
+#: routes/singers.py:30 templates/base.html:976 templates/settings.html:886
 msgid "Singers"
 msgstr ""
 
 #. Error when a device tries to rename a name it is not holding.
-#: routes/singers_api.py:114
+#: routes/singers_api.py:138
 msgid "You can only change your own name"
 msgstr ""
 
 #. Error when renaming onto a name that already belongs to someone else.
-#: routes/singers_api.py:120
+#: routes/singers_api.py:147
 msgid "That name is already taken"
 msgstr ""
 
 #. Error when renaming to or from a reserved system name.
 #. Error when merging a reserved system name.
-#: routes/singers_api.py:123 routes/singers_api.py:161
+#: routes/singers_api.py:150 routes/singers_api.py:332
 msgid "That name is reserved"
 msgstr ""
 
+#. Error when an unknown interface-language code is submitted.
+#: routes/singers_api.py:176
+msgid "Unknown language"
+msgstr ""
+
+#. Error when changing a protected name's password without being logged in to
+#. it.
+#: routes/singers_api.py:230
+msgid "Log in to change this password"
+msgstr ""
+
+#: routes/singers_api.py:263
+msgid "Too many attempts"
+msgstr ""
+
+#. Error shown when a singer's password is wrong.
+#: routes/singers_api.py:268
+msgid "Incorrect password"
+msgstr ""
+
 #. Error when a singer named for a merge or delete no longer exists.
-#: routes/singers_api.py:164
+#: routes/singers_api.py:335
 msgid "Singer not found"
 msgstr ""
 
-#: routes/splash.py:26
+#: routes/splash.py:22
 msgid "Never sing again... ever."
 msgstr ""
 
-#: routes/splash.py:27
+#: routes/splash.py:23
 msgid "That was a really good impression of a dying cat!"
 msgstr ""
 
-#: routes/splash.py:28
+#: routes/splash.py:24
 msgid "Thank God it's over."
 msgstr ""
 
-#: routes/splash.py:29
+#: routes/splash.py:25
 msgid "Pass the mic, please!"
 msgstr ""
 
-#: routes/splash.py:30
+#: routes/splash.py:26
 msgid "Well, I'm sure you're very good at your day job."
 msgstr ""
 
-#: routes/splash.py:33
+#: routes/splash.py:29
 msgid "I've seen better."
 msgstr ""
 
-#: routes/splash.py:34
+#: routes/splash.py:30
 msgid "Ok... just ok."
 msgstr ""
 
-#: routes/splash.py:35
+#: routes/splash.py:31
 msgid "Not bad for an amateur."
 msgstr ""
 
-#: routes/splash.py:36
+#: routes/splash.py:32
 msgid "You put on a decent show."
 msgstr ""
 
-#: routes/splash.py:37
+#: routes/splash.py:33
 msgid "That was... something."
 msgstr ""
 
-#: routes/splash.py:40
+#: routes/splash.py:36
 msgid "Congratulations! That was unbelievable!"
 msgstr ""
 
-#: routes/splash.py:41
+#: routes/splash.py:37
 msgid "Wow, have you tried auditioning for The Voice?"
 msgstr ""
 
-#: routes/splash.py:42
+#: routes/splash.py:38
 msgid "Please, sing another one!"
 msgstr ""
 
-#: routes/splash.py:43
+#: routes/splash.py:39
 msgid "You rock! You know that?!"
 msgstr ""
 
-#: routes/splash.py:44
+#: routes/splash.py:40
 msgid "Woah, who let Freddie Mercury in here?"
 msgstr ""
 
-#: routes/stream.py:280
+#: routes/stream.py:275
 msgid "Failed to stream subtitle: "
 msgstr ""
 
+#. Error on an uploaded zip that is not a readable archive.
+#: routes/upload.py:61
+msgid "Not a valid zip file"
+msgstr ""
+
+#. Error on an uploaded zip whose contents would be too large once unpacked.
+#: routes/upload.py:67
+msgid "Zip contents are too large"
+msgstr ""
+
+#. Error on an uploaded zip that is not a matching CDG+MP3 karaoke package.
+#: routes/upload.py:77
+msgid "Zip must contain a matching CDG and MP3"
+msgstr ""
+
+#. Error on an uploaded file whose type the library does not accept.
+#: routes/upload.py:103 templates/upload.html:123
+msgid "Unsupported file type"
+msgstr ""
+
+#. Error on an uploaded .cdg with no .mp3 of the same name beside it.
+#: routes/upload.py:108
+msgid "A CDG needs its matching MP3"
+msgstr ""
+
+#. Error on an uploaded .ass subtitle with no video of the same name beside it.
+#: routes/upload.py:110
+msgid "A subtitle needs its matching video"
+msgstr ""
+
+#. Error when two playable files share one name, so neither is clearly the
+#. song.
+#: routes/upload.py:113
+msgid "Only one song per file name"
+msgstr ""
+
+#. Error on a .cdg uploaded next to something other than an .mp3.
+#: routes/upload.py:119
+msgid "A CDG goes with an MP3"
+msgstr ""
+
+#. Error on an .ass subtitle uploaded next to something other than a video.
+#: routes/upload.py:122
+msgid "A subtitle goes with a video"
+msgstr ""
+
+#. Error on a lone .mp3, which cannot play without its .cdg graphics.
+#: routes/upload.py:125
+msgid "An MP3 needs its matching CDG"
+msgstr ""
+
+#. Error on an uploaded file whose name is empty once illegal characters go.
+#: routes/upload.py:140
+msgid "Invalid file name"
+msgstr ""
+
+#. Error shown when an uploaded file could not be written to disk.
+#: routes/upload.py:159
+msgid "Could not save file"
+msgstr ""
+
+#. Title of the page for uploading karaoke files from this device.
+#: routes/upload.py:175
+msgid "Upload Files"
+msgstr ""
+
+#. Title of the Wi-Fi setup page.
+#. Menu link to the Wi-Fi setup page, only shown on a Raspberry Pi.
+#: routes/wifi.py:27 templates/base.html:982
+msgid "Wi-Fi"
+msgstr ""
+
+#. Header of the section listing conditions that need the host's attention.
+#. Accessible label for the navbar bell linking to the admin alerts.
+#: templates/alerts_section.html:7 templates/base.html:935
+#: templates/base.html:937
+msgid "Alerts"
+msgstr ""
+
 #. Title of the identity dialog when a nameless device is joining in.
-#: templates/base.html:42 templates/base.html:700 templates/base.html:703
+#: templates/base.html:51 templates/base.html:922 templates/base.html:925
 msgid "Join in"
 msgstr ""
 
 #. Title of the identity dialog when an existing singer edits their profile.
-#: templates/base.html:44
+#: templates/base.html:53
 msgid "Profile"
 msgstr ""
 
 #. Primary button in the identity dialog while joining.
-#: templates/base.html:46
+#: templates/base.html:55
 msgid "Join"
 msgstr ""
 
 #. Primary button in the identity dialog when saving profile changes.
 #. Label on button which saves the changes.
-#: templates/base.html:48 templates/base.html:821 templates/edit.html:167
+#. Button that saves a changed hotspot password.
+#: templates/base.html:57 templates/base.html:1087 templates/edit.html:167
+#: templates/wifi.html:37
 msgid "Save"
 msgstr ""
 
 #. Help under the name field when editing a profile, warning that saving
 #. renames the singer everywhere - queue, play history and favourites all move.
-#: templates/base.html:50
+#: templates/base.html:59
 msgid "Editing your name renames you everywhere."
 msgstr ""
 
 #. Toast confirming a singer renamed themselves. {name} is the new name.
-#: templates/base.html:52
+#: templates/base.html:61
 #, python-brace-format
 msgid "You are now {name}"
 msgstr ""
 
 #. Quiet button in the profile dialog that clears the name on this device.
 #. Button which logs the user out of admin mode.
-#: templates/base.html:54 templates/settings.html:796
+#: templates/base.html:63 templates/settings.html:1181
 msgid "Log out"
+msgstr ""
+
+#. Label on the interface-language picker in the profile dialog.
+#. Label for language selection dropdown
+#: templates/base.html:65 templates/settings.html:1091
+msgid "Language"
+msgstr ""
+
+#. The picker's first option, keeping the interface in the host's chosen
+#. language.
+#: templates/base.html:67
+msgid "Host default"
 msgstr ""
 
 #. Label on the name field in the identity dialog.
 #. Button which sorts the songs by name.
 #. Singer list column header for the singer's name.
-#: templates/base.html:56 templates/files.html:517 templates/singers.html:500
+#: templates/base.html:69 templates/files.html:517 templates/singers.html:541
 msgid "Name"
 msgstr ""
 
 #. Hint under the name field noting the name is public.
-#: templates/base.html:58
+#: templates/base.html:71
 msgid "This name is visible to everyone."
 msgstr ""
 
 #. Placeholder shown in the empty name field of the identity dialog.
-#: templates/base.html:60
+#: templates/base.html:73
 msgid "Your name"
 msgstr ""
 
-#. Confirmation prompt to clear entire queue. User must type ok to confirm
-#: templates/base.html:62
-msgid "Are you sure you want to clear the ENTIRE queue? Type ok to continue"
+#. Irreversibility line shown set apart in a confirmation dialog, warning the
+#. action cannot be reversed.
+#. Irreversibility line shown on its own beneath a destructive confirmation.
+#: templates/base.html:75 templates/singers.html:52 templates/singers.html:568
+msgid "This cannot be undone."
 msgstr ""
 
-#. Confirmation dialog when permanently deleting a song file from the library
-#: templates/base.html:64
-msgid "Are you sure you want to delete this song from the library?"
+#. Button label confirming a deletion in a confirmation dialog.
+#. Button label confirming deletion of a session.
+#. Confirm button label in the delete-backup dialog.
+#. Button confirming the delete in the delete dialog.
+#. Button which deletes the selected singers.
+#: templates/base.html:77 templates/sessions.html:49
+#: templates/settings.html:493 templates/settings.html:1050
+#: templates/singers.html:54 templates/singers.html:515
+#: templates/singers.html:517
+msgid "Delete"
+msgstr ""
+
+#. Body of the dialog confirming a clear of the whole song queue.
+#: templates/base.html:81
+msgid "Remove every song from the queue?"
+msgstr ""
+
+#. Title of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:85
+msgid "Delete song"
+msgstr ""
+
+#. Body of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:87
+msgid "Delete this song from the library?"
 msgstr ""
 
 #. Label showing the number of semitones for pitch shift. {value} is replaced
 #. with a number like +3 or -2.
-#: templates/base.html:66
+#: templates/base.html:89
 #, python-brace-format
 msgid "{value} semitones"
 msgstr ""
 
 #. Confirmation dialog when changing the key/pitch of a song. {label} is
 #. replaced with a label like "+3 semitones".
-#: templates/base.html:68
+#: templates/base.html:91
 #, python-brace-format
 msgid "Transpose this song: {label}?"
 msgstr ""
 
+#. Title of the dialog confirming a change to the playing song's key, which
+#. restarts it.
+#: templates/base.html:93
+msgid "Transpose song"
+msgstr ""
+
+#. Button label confirming a change to the playing song's key.
+#: templates/base.html:95
+msgid "Transpose"
+msgstr ""
+
 #. Toast confirming the key/pitch change was applied. {label} is replaced with
 #. a label like "+3 semitones".
-#: templates/base.html:70
+#: templates/base.html:97
 #, python-brace-format
 msgid "Key changed: {label}"
 msgstr ""
 
 #. Confirmation dialog when restarting the currently playing track.
-#: templates/base.html:72
+#: templates/base.html:99
 msgid "Are you sure you want to restart this track?"
 msgstr ""
 
+#. Title of the dialog confirming a restart of the playing track.
+#: templates/base.html:101
+msgid "Restart track"
+msgstr ""
+
+#. Button label confirming a restart of the playing track.
+#: templates/base.html:103 templates/queue.html:686
+msgid "Restart"
+msgstr ""
+
+#. Title of the dialog confirming a skip of the playing track.
+#: templates/base.html:105
+msgid "Skip track"
+msgstr ""
+
+#. Body of the dialog confirming a skip of the playing track.
+#: templates/base.html:107
+msgid "Skip this track? If you didn't add this song, ask permission first."
+msgstr ""
+
+#. Button label confirming a skip of the playing track.
+#. Button that drops the waiting song without playing it.
+#: templates/base.html:109 templates/home.html:892 templates/queue.html:694
+msgid "Skip"
+msgstr ""
+
 #. Informational tooltip explaining what a semitone is.
-#: templates/base.html:74
+#: templates/base.html:111
 msgid ""
 "A semitone is also known as a half-step. It is the smallest interval used"
 " in classical Western music, equal to a twelfth of an octave or half a "
@@ -661,43 +987,103 @@ msgstr ""
 
 #. Confirmation dialog when expanding the filesystem on Raspberry Pi, which
 #. triggers a reboot.
-#: templates/base.html:76
+#: templates/base.html:113
 msgid ""
 "Are you sure you want to expand the filesystem? This will reboot your "
 "raspberry pi."
 msgstr ""
 
+#. Title of the dialog confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:115
+msgid "Expand filesystem"
+msgstr ""
+
+#. Button label confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:117
+msgid "Expand"
+msgstr ""
+
 #. Generic error prefix shown before an error message.
-#: templates/base.html:78
+#: templates/base.html:119
 msgid "Error"
 msgstr ""
 
 #. Row-options menu item which marks a song as one of the singer's favourites.
-#: templates/base.html:80
+#: templates/base.html:121
 msgid "Add to favourites"
 msgstr ""
 
 #. Row-options menu item which removes a song from the singer's favourites.
-#: templates/base.html:82
+#: templates/base.html:123
 msgid "Remove from favourites"
 msgstr ""
 
 #. Toast confirming a song was added to favourites. {title} is the song name.
-#: templates/base.html:84
+#: templates/base.html:125
 #, python-brace-format
 msgid "Added to favourites: {title}"
 msgstr ""
 
 #. Toast confirming a song was removed from favourites. {title} is the song
 #. name.
-#: templates/base.html:86
+#: templates/base.html:127
 #, python-brace-format
 msgid "Removed from favourites: {title}"
 msgstr ""
 
+#. Label on the password field in the identity dialog.
+#. Placeholder in the password field.
+#. Label of the network password field.
+#: templates/base.html:129 templates/base.html:135 templates/wifi.html:89
+msgid "Password"
+msgstr ""
+
+#. Password field hint while a name is unprotected and a password is optional.
+#: templates/base.html:131
+msgid "Optional. Protect your name."
+msgstr ""
+
+#. Password field hint when logging in to a protected name.
+#: templates/base.html:133
+msgid "This name is protected. Enter its password."
+msgstr ""
+
+#. Toast confirming a singer protected their name with a password.
+#: templates/base.html:137
+msgid "Your name is now password protected."
+msgstr ""
+
+#. Toast confirming a singer logged in to their protected name.
+#: templates/base.html:139
+#, python-brace-format
+msgid "Logged in as {name}"
+msgstr ""
+
+#. Error shown in the dialog when a required password was left blank.
+#: templates/base.html:141
+msgid "Password required."
+msgstr ""
+
+#. Label on the password field when a logged-in singer changes their existing
+#. password.
+#: templates/base.html:143
+msgid "Change password"
+msgstr ""
+
+#. Password field hint when a logged-in singer may change their password;
+#. leaving it blank keeps the current one.
+#: templates/base.html:145
+msgid "Blank keeps your current one. Changing it signs out other devices."
+msgstr ""
+
+#. Toast confirming a singer changed their password.
+#: templates/base.html:147
+msgid "Password changed."
+msgstr ""
+
 #. Accessible label for the banner naming the karaoke session in progress.
 #. {name} is replaced with the session's name.
-#: templates/base.html:315 templates/base.html:766
+#: templates/base.html:463 templates/base.html:1008
 #, python-brace-format
 msgid "Current session: {name}"
 msgstr ""
@@ -705,13 +1091,22 @@ msgstr ""
 #. Notification shown after trying to add a song to the queue. The song name
 #. comes after this string.
 #. Navigation link for the home page.
-#: templates/base.html:671 templates/base.html:673
+#: templates/base.html:893 templates/base.html:895
 msgid "Home"
 msgstr ""
 
+#. Tooltip for the icon that shows or hides the typed password.
+#: templates/base.html:1062 templates/wifi.html:93
+msgid "Show or hide the password"
+msgstr ""
+
+#: templates/base.html:1079
+msgid "Required"
+msgstr ""
+
 #. Button cancelling the merge dialog.
-#: templates/base.html:820 templates/base.html:847 templates/edit.html:172
-#: templates/singers.html:533
+#: templates/base.html:1086 templates/base.html:1112 templates/edit.html:172
+#: templates/singers.html:574
 msgid "Cancel"
 msgstr ""
 
@@ -776,7 +1171,7 @@ msgid "Suggest from iTunes"
 msgstr ""
 
 #. Label for iTunes search country dropdown
-#: templates/edit.html:153 templates/settings.html:673
+#: templates/edit.html:153 templates/settings.html:989
 msgid "iTunes search country"
 msgstr ""
 
@@ -808,7 +1203,7 @@ msgstr ""
 
 #. Button which empties the filter box and shows every song again.
 #. Link which clears the text from the search box.
-#: templates/files.html:461 templates/search.html:525
+#: templates/files.html:461 templates/search.html:534
 msgid "Clear"
 msgstr ""
 
@@ -827,71 +1222,77 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
+#. Title of the dialog confirming deletion of one play-log entry.
+#. Menu item which removes this entry from the play log.
+#: templates/history.html:41 templates/history.html:506
+msgid "Delete entry"
+msgstr ""
+
 #. Confirmation before deleting one entry from the play log.
-#: templates/history.html:41
+#: templates/history.html:43
 msgid "Delete this entry from the play log?"
 msgstr ""
 
 #. Shown when the play log has no entries yet.
 #. Shown on the rankings page when no songs have been played yet.
-#: templates/history.html:43 templates/rankings.html:136
+#: templates/history.html:45 templates/rankings.html:136
 msgid "Nothing has been played yet."
 msgstr ""
 
 #. Status of a song that was sung all the way through.
 #. Play log column header for when the song was played.
-#: templates/history.html:45 templates/history.html:451
+#: templates/history.html:47 templates/history.html:459
 msgid "Played"
 msgstr ""
 
 #. Status of a song that was skipped before it finished.
-#: templates/history.html:47
+#: templates/history.html:49
 msgid "Skipped"
 msgstr ""
 
 #. Status of the song that is playing right now, which has not finished yet.
-#: templates/history.html:49
+#: templates/history.html:51
 msgid "Playing"
 msgstr ""
 
 #. Status of the in-progress song while playback is paused or waiting to start.
-#: templates/history.html:51
+#: templates/history.html:53
 msgid "Paused"
 msgstr ""
 
-#: templates/history.html:184 templates/partials/browse_results.html:58
-#: templates/partials/browse_results.html:59 templates/queue.html:166
-#: templates/queue.html:388 templates/rankings.html:119
-#: templates/rankings.html:120 templates/sessions.html:153
+#: templates/history.html:186 templates/partials/browse_results.html:58
+#: templates/partials/browse_results.html:59 templates/queue.html:172
+#: templates/queue.html:396 templates/rankings.html:119
+#: templates/rankings.html:120 templates/sessions.html:165
 msgid "Options"
 msgstr ""
 
 #. Label before the name of the singer the play log is filtered to.
 #. Play log column header for who sang the song.
 #. Ranking table column header for the person who sang.
-#: templates/history.html:398 templates/history.html:455
+#: templates/history.html:406 templates/history.html:463
 #: templates/rankings.html:149
 msgid "Singer"
 msgstr ""
 
 #. Button which stops filtering the play log to one singer.
-#: templates/history.html:407
+#: templates/history.html:415
 msgid "Show all singers"
 msgstr ""
 
 #. Button which stops filtering the play log to one song.
-#: templates/history.html:424
+#: templates/history.html:432
 msgid "Show all songs"
 msgstr ""
 
 #. Checkbox which hides songs that were skipped before they finished.
-#: templates/history.html:433
+#: templates/history.html:441
 msgid "Hide skipped"
 msgstr ""
 
 #. Play log column header for whether the song was played through, skipped, or
 #. is still playing.
-#: templates/history.html:463
+#: templates/history.html:471
 msgid "Status"
 msgstr ""
 
@@ -899,123 +1300,137 @@ msgstr ""
 #. Button which adds an already-downloaded song to the queue.
 #. Button which downloads a song and puts it straight in the queue.
 #. Row-options menu item which adds the song to the queue.
-#: templates/history.html:483 templates/partials/browse_results.html:27
-#: templates/partials/song_options_modal.html:16 templates/search.html:348
-#: templates/search.html:550 templates/search.html:618
-#: templates/search.html:628
+#: templates/history.html:491 templates/partials/browse_results.html:27
+#: templates/partials/song_options_modal.html:16 templates/search.html:356
+#: templates/search.html:559 templates/search.html:640
+#: templates/search.html:650
 msgid "Add to queue"
 msgstr ""
 
 #. Shown in place of "add to queue" when the song has since been removed from
 #. the library.
-#: templates/history.html:493
+#: templates/history.html:501
 msgid "This song is no longer in the library"
 msgstr ""
 
-#. Menu item which removes this entry from the play log.
-#: templates/history.html:498
-msgid "Delete entry"
-msgstr ""
-
-#: templates/home.html:24
+#: templates/home.html:35
 #, python-format
 msgid "Welcome to %(name)s"
 msgstr ""
 
-#: templates/home.html:90
+#: templates/home.html:128
 msgid "Now playing"
 msgstr ""
 
-#: templates/home.html:92
+#: templates/home.html:130 templates/splash.html:26
+msgid "Starting…"
+msgstr ""
+
+#: templates/home.html:131
+msgid "The song is starting…"
+msgstr ""
+
+#: templates/home.html:133
 msgid "Ready to Start"
 msgstr ""
 
-#: templates/home.html:93
+#: templates/home.html:134
 msgid "Ready to start"
 msgstr ""
 
-#: templates/home.html:95
+#: templates/home.html:136
 msgid "Nothing Playing"
 msgstr ""
 
-#: templates/home.html:96
+#: templates/home.html:137
 msgid "Nothing is playing"
 msgstr ""
 
-#. Title text for the icon marking the next person to sing.
-#: templates/home.html:119 templates/home.html:149
-msgid "Next singer"
-msgstr ""
-
-#. Confirmation message when clicking a button to skip a track.
-#: templates/home.html:293
-msgid ""
-"Are you sure you want to skip this track? If you didn't add this song, "
-"ask permission first!"
-msgstr ""
-
 #. Title text on the icon that reveals the key and microphone controls.
-#: templates/home.html:402
+#: templates/home.html:719
 msgid "Audio settings"
 msgstr ""
 
 #. Title of a control to change the key/pitch of the playing song.
-#: templates/home.html:418
+#: templates/home.html:735
 msgid "Change key"
 msgstr ""
 
 #. Label on the button to confirm the change in key/pitch of the playing song.
-#: templates/home.html:427
+#: templates/home.html:744
 msgid "Change"
 msgstr ""
 
-#: templates/home.html:437 templates/settings.html:484
+#: templates/home.html:753 templates/settings.html:806
 msgid "Microphones"
 msgstr ""
 
 #. Button a guest taps to give their name and join in.
-#: templates/home.html:458
+#: templates/home.html:774
 msgid "Join in to sing"
 msgstr ""
 
+#. Button on the home screen that plays the current song's video on this
+#. device, synced to the TV.
+#: templates/home.html:806
+msgid "Watch the video"
+msgstr ""
+
+#. Note on the home screen when the playing song can only be watched on the
+#. main TV screen, not mirrored to this device.
+#: templates/home.html:811
+msgid "This song can only be watched on the main screen."
+msgstr ""
+
+#. Note on the home screen when too many phones are already watching the video,
+#. so this one must use the main screen.
+#: templates/home.html:816
+msgid "Too many phones are watching - use the main screen."
+msgstr ""
+
+#. Button that expands the watch-along video to fullscreen on this device.
+#: templates/home.html:825
+msgid "Fullscreen"
+msgstr ""
+
+#. Button that puts the watch-along video away again.
+#: templates/home.html:830
+msgid "Hide"
+msgstr ""
+
 #. Title attribute on the button to restart the current song.
-#: templates/home.html:492
+#: templates/home.html:847
 msgid "Restart song"
 msgstr ""
 
 #. Title attribute on the button to play or pause the current song.
-#: templates/home.html:494
+#: templates/home.html:849
 msgid "Play/Pause"
 msgstr ""
 
 #. Title attribute on the button to skip to the next song.
-#: templates/home.html:496
+#: templates/home.html:852
 msgid "Stop current song"
 msgstr ""
 
 #. Button that starts the song waiting to play.
-#: templates/home.html:532
+#: templates/home.html:887
 msgid "Start"
 msgstr ""
 
-#. Button that drops the waiting song without playing it.
-#: templates/home.html:538 templates/queue.html:686
-msgid "Skip"
-msgstr ""
-
 #. Idle-screen link to browse the library; the song count invites a choice.
-#: templates/home.html:558
+#: templates/home.html:911
 #, python-format
 msgid "Choose from %(count)s songs"
 msgstr ""
 
 #. Idle-screen link to the page used to get new songs into the library.
-#: templates/home.html:563
+#: templates/home.html:916
 msgid "Add a song"
 msgstr ""
 
 #. Title for the section displaying the next song to be played.
-#: templates/home.html:571
+#: templates/home.html:924
 msgid "Next song"
 msgstr ""
 
@@ -1024,98 +1439,120 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
+#. Short label before the hotspot's network name (SSID).
+#: templates/info.html:59 templates/splash.html:78
+msgid "SSID"
+msgstr ""
+
+#. Short label before the hotspot's password.
+#: templates/info.html:61 templates/splash.html:80
+msgid "Pass"
+msgstr ""
+
 #. Explains the QR code and web address beside it, which let another person
 #. open Pikaraoke on their own phone.
-#: templates/info.html:54
+#: templates/info.html:66
 msgid "Scan the code or open this address to join in."
 msgstr ""
 
 #. Header of the About section, which names the software and links to it.
-#: templates/info.html:65
+#: templates/info.html:77
 msgid "About"
 msgstr ""
 
 #. Version line on the About card. {version} is the release number, e.g.
 #. 1.23.0.
-#: templates/info.html:70
+#: templates/info.html:82
 #, python-brace-format
 msgid "PiKaraoke version {version}"
 msgstr ""
 
 #. Link to the PiKaraoke project on GitHub, where anyone can find and install
 #. it.
-#: templates/info.html:72
+#: templates/info.html:84
 msgid "Find PiKaraoke on GitHub"
 msgstr ""
 
 #. Header of the information section about the computer running Pikaraoke.
-#: templates/info.html:81
+#: templates/info.html:93
 msgid "System Info"
 msgstr ""
 
+#. The room this server opens its karaoke sessions in, when several servers
+#. share one database.
+#. Subtitle under the Sessions title naming the room whose nights the page
+#. shows, when several servers share one database.
+#: templates/info.html:103 templates/sessions.html:601
+msgid "Room:"
+msgstr ""
+
 #. The hardware platform
-#: templates/info.html:87
+#: templates/info.html:106
 msgid "Platform:"
 msgstr ""
 
 #. The os version
-#: templates/info.html:89
+#: templates/info.html:108
 msgid "OS Version:"
 msgstr ""
 
 #. The version of the program "yt-dlp".
-#: templates/info.html:91
+#: templates/info.html:110
 msgid "yt-dlp version:"
 msgstr ""
 
 #. The JavaScript runtime yt-dlp uses. Value is a program name, or the
 #. missing-runtime note.
-#: templates/info.html:93
+#: templates/info.html:112
 msgid "JavaScript runtime:"
 msgstr ""
 
-#: templates/info.html:93
+#: templates/info.html:112
 msgid ""
 "none installed, some downloads will fail. Install Deno, Node.js, Bun or "
 "QuickJS"
 msgstr ""
 
 #. The version of the program "ffmpeg".
-#: templates/info.html:95
+#: templates/info.html:114
 msgid "FFmpeg version:"
 msgstr ""
 
 #. The version of Pikaraoke running right now.
-#: templates/info.html:97
+#: templates/info.html:116
 msgid "Pikaraoke version:"
 msgstr ""
 
+#: templates/info.html:119
+msgid "New version available"
+msgstr ""
+
 #. Button that copies the system info above it, for pasting into a bug report.
-#: templates/info.html:100
+#: templates/info.html:124
 msgid "Copy"
 msgstr ""
 
 #. Header of the information section about the System stats.
-#: templates/info.html:104
+#: templates/info.html:128
 msgid "System stats"
 msgstr ""
 
 #. The CPU usage of the computer running Pikaraoke.
-#: templates/info.html:107
+#: templates/info.html:131
 msgid "CPU:"
 msgstr ""
 
-#: templates/info.html:107 templates/info.html:109 templates/info.html:111
+#: templates/info.html:131 templates/info.html:133 templates/info.html:135
 msgid "Loading..."
 msgstr ""
 
 #. The disk usage of the computer running Pikaraoke. Used by downloaded songs.
-#: templates/info.html:109
+#: templates/info.html:133
 msgid "Disk Usage:"
 msgstr ""
 
 #. The memory (RAM) usage of the computer running Pikaraoke.
-#: templates/info.html:111
+#: templates/info.html:135
 msgid "Memory:"
 msgstr ""
 
@@ -1178,137 +1615,133 @@ msgstr ""
 #. arrive.
 #. Download phase shown while a failed download waits to start again. The
 #. attempt tag says it is a retry.
-#: templates/queue.html:180 templates/queue.html:182
+#: templates/queue.html:188 templates/queue.html:190
 msgid "Preparing"
 msgstr ""
 
 #. Download phase shown while the video stream is transferring.
-#: templates/queue.html:184
+#: templates/queue.html:192
 msgid "Downloading video"
 msgstr ""
 
 #. Download phase shown while the separate audio stream is transferring.
-#: templates/queue.html:186
+#: templates/queue.html:194
 msgid "Downloading audio"
 msgstr ""
 
 #. Download phase shown while ffmpeg combines the downloaded video and audio.
-#: templates/queue.html:188
+#: templates/queue.html:196
 msgid "Merging"
 msgstr ""
 
 #. Download phase shown once the download has finished.
-#: templates/queue.html:190
+#: templates/queue.html:198
 msgid "Complete"
 msgstr ""
 
 #. Tag on the active download showing which attempt is running, e.g. "Retrying
 #. 2/5".
-#: templates/queue.html:193 templates/queue.html:276
+#: templates/queue.html:201 templates/queue.html:284
 msgid "Retrying"
 msgstr ""
 
-#: templates/queue.html:220
+#: templates/queue.html:228
 msgid "ETA"
 msgstr ""
 
-#: templates/queue.html:272
+#: templates/queue.html:280
 msgid "Pending downloads"
 msgstr ""
 
-#: templates/queue.html:277
+#: templates/queue.html:285
 msgid "Queued"
 msgstr ""
 
-#: templates/queue.html:289
+#: templates/queue.html:297
 msgid "Download Errors"
 msgstr ""
 
-#: templates/queue.html:301
+#: templates/queue.html:309
 msgid "Failed"
 msgstr ""
 
-#: templates/queue.html:302
+#: templates/queue.html:310
 msgid "Retry"
 msgstr ""
 
-#: templates/queue.html:303
+#: templates/queue.html:311
 msgid "Dismiss"
 msgstr ""
 
-#: templates/queue.html:373
+#: templates/queue.html:381
 msgid "Drag to reorder"
 msgstr ""
 
-#: templates/queue.html:421
+#: templates/queue.html:429
 msgid "The queue is empty"
 msgstr ""
 
-#: templates/queue.html:523
+#: templates/queue.html:531
 msgid "Play"
 msgstr ""
 
-#: templates/queue.html:525 templates/queue.html:682
+#: templates/queue.html:533 templates/queue.html:690
 msgid "Pause"
 msgstr ""
 
 #. Checkbox label for playing the next queued song automatically
-#: templates/queue.html:606 templates/settings.html:538
+#: templates/queue.html:614 templates/settings.html:860
 msgid "Autoplay"
 msgstr ""
 
-#: templates/queue.html:620
+#: templates/queue.html:628
 msgid ""
 "Add <input id=\"randomNumberInput\" class=\"input mx-2 p-2\" "
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
 "style=\"width: 42px\" /> random songs"
 msgstr ""
 
-#: templates/queue.html:624
+#: templates/queue.html:632
 msgid "Clear all"
 msgstr ""
 
-#: templates/queue.html:638
+#: templates/queue.html:646
 msgid "Play now"
 msgstr ""
 
-#: templates/queue.html:642
+#: templates/queue.html:650
 msgid "Play Next"
 msgstr ""
 
-#: templates/queue.html:642
+#: templates/queue.html:650
 msgid "Move to Top"
 msgstr ""
 
-#: templates/queue.html:646
+#: templates/queue.html:654
 msgid "Move Up"
 msgstr ""
 
-#: templates/queue.html:650
+#: templates/queue.html:658
 msgid "Move Down"
 msgstr ""
 
-#: templates/queue.html:654
+#: templates/queue.html:662
 msgid "Move to Bottom"
 msgstr ""
 
 #. Menu item which changes the name of a session that already has one.
 #. Button which changes the name of the session that is currently running.
 #. Row-options menu item, admin only, which opens the rename page.
-#: templates/partials/song_options_modal.html:26 templates/queue.html:658
-#: templates/sessions.html:43 templates/sessions.html:598
+#: templates/partials/song_options_modal.html:26 templates/queue.html:666
+#: templates/sessions.html:43 templates/sessions.html:634
 msgid "Rename"
 msgstr ""
 
-#: templates/queue.html:662
+#: templates/queue.html:670
 msgid "Remove from Queue"
 msgstr ""
 
-#: templates/queue.html:678
-msgid "Restart"
-msgstr ""
-
-#: templates/queue.html:694
+#: templates/queue.html:702
 msgid "Download queue"
 msgstr ""
 
@@ -1325,8 +1758,8 @@ msgstr ""
 #. Ranking table column header for how many times something was played.
 #. Session list column header for how many songs were played.
 #. Singer list column header for how many songs the singer has sung.
-#: templates/rankings.html:48 templates/sessions.html:636
-#: templates/singers.html:502
+#: templates/rankings.html:48 templates/sessions.html:672
+#: templates/singers.html:543
 msgid "Plays"
 msgstr ""
 
@@ -1347,57 +1780,67 @@ msgstr ""
 
 #. Status shown on a search result that has been requested but has not arrived
 #. yet.
-#: templates/search.html:328
+#: templates/search.html:336
 msgid "Adding..."
 msgstr ""
 
 #. Badge on a YouTube search result marking a song that is already downloaded.
-#: templates/search.html:354 templates/search.html:597
+#: templates/search.html:362 templates/search.html:619
 msgid "In library"
 msgstr ""
 
 #. Subtitle under the Add New heading, explaining that this page gets songs the
 #. machine does not have.
-#: templates/search.html:491
+#: templates/search.html:499
 msgid "Add new songs from YouTube"
 msgstr ""
 
 #. Placeholder in the box used to search YouTube for a song to download.
-#: templates/search.html:505
+#: templates/search.html:513
 msgid "Search YouTube by title, artist..."
 msgstr ""
 
 #. Submit button on the search form for searching YouTube.
-#: templates/search.html:511
+#: templates/search.html:519
 msgid "Search"
 msgstr ""
 
 #. Checkbox label which enables matching songs which are not karaoke versions
 #. (i.e. the songs still                                 have a singer and are
 #. not just instrumentals.)
-#: templates/search.html:521
+#: templates/search.html:530
 msgid "Include non-karaoke matches"
 msgstr ""
 
 #. Link which reveals the direct-URL download form.
-#: templates/search.html:527
+#: templates/search.html:536
 msgid "Advanced"
 msgstr ""
 
 #. Label for an input which takes a YouTube url directly instead of searching
 #. titles.
-#: templates/search.html:535
+#: templates/search.html:544
 msgid "Paste a YouTube url:"
 msgstr ""
 
 #. Button which downloads a song into the library without queuing it.
-#: templates/search.html:555 templates/search.html:633
+#: templates/search.html:564 templates/search.html:655
 msgid "Save for later"
+msgstr ""
+
+#. Label for the admin-only link to upload karaoke files from this device.
+#: templates/search.html:573
+msgid "Upload from this device:"
+msgstr ""
+
+#. Link to the page for uploading karaoke files from this device.
+#: templates/search.html:578
+msgid "Upload files"
 msgstr ""
 
 #. Html text which displays what was searched for, in quotes while the page is
 #. loading.
-#: templates/search.html:574
+#: templates/search.html:596
 #, python-format
 msgid ""
 "Searching YouTube for\n"
@@ -1405,14 +1848,14 @@ msgid ""
 msgstr ""
 
 #. Html text which displays what was searched for, in quotes.
-#: templates/search.html:581
+#: templates/search.html:603
 #, python-format
 msgid ""
 "Search results for\n"
 "\t\t\t<small><i>'%(search_string)s'</i></small>"
 msgstr ""
 
-#: templates/search.html:647
+#: templates/search.html:669
 msgid ""
 "Preview unavailable for this video. Use the YouTube link on the result to"
 " watch it."
@@ -1441,644 +1884,939 @@ msgstr ""
 msgid "Name to make active"
 msgstr ""
 
+#. Title of the dialog confirming deletion of a session and all its plays.
+#. Menu item which deletes the session and every play recorded in it.
+#: templates/sessions.html:45 templates/sessions.html:723
+msgid "Delete session"
+msgstr ""
+
 #. Confirmation before deleting a session and every play recorded in it.
 #. {session} is replaced with its name.
-#: templates/sessions.html:45
+#: templates/sessions.html:47
 #, python-brace-format
-msgid "Delete {session} and all of its plays? This cannot be undone."
+msgid "Delete {session} and all of its plays?"
+msgstr ""
+
+#. Title of the dialog confirming deletion of every play in a session.
+#. Button label confirming the clearing of a session's plays.
+#. Menu item which deletes every play in the session but keeps the session
+#. itself.
+#: templates/sessions.html:51 templates/sessions.html:55
+#: templates/sessions.html:718
+msgid "Clear plays"
 msgstr ""
 
 #. Confirmation before deleting every play in a session while keeping the
 #. session. {session} is replaced with its name.
-#: templates/sessions.html:47
+#: templates/sessions.html:53
 #, python-brace-format
-msgid ""
-"Delete every play recorded in {session}? The session itself is kept. This"
-" cannot be undone."
+msgid "Delete every play recorded in {session}? The session itself is kept."
 msgstr ""
 
 #. Shown when no sessions have been recorded yet.
-#: templates/sessions.html:49
+#: templates/sessions.html:57
 msgid "No sessions yet."
 msgstr ""
 
 #. Shown when a session has no plays, so nobody has sung in it.
-#: templates/sessions.html:51
+#: templates/sessions.html:59
 msgid "Nobody has sung in this session."
+msgstr ""
+
+#. Title of the dialog confirming that an old session is made the active one.
+#: templates/sessions.html:61
+msgid "Activate session"
 msgstr ""
 
 #. Confirmation before making an old session the one new songs are recorded
 #. against.
-#: templates/sessions.html:53
+#: templates/sessions.html:63
 #, python-brace-format
 msgid "Make {session} the active session? New songs will be recorded against it."
 msgstr ""
 
+#. Button label confirming that an old session is made the active one.
+#: templates/sessions.html:65
+msgid "Activate"
+msgstr ""
+
 #. Tooltip on the arrow which expands a session to list who sang in it.
-#: templates/sessions.html:144
+#: templates/sessions.html:156
 msgid "Show who sang"
 msgstr ""
 
 #. Link inside an expanded session which opens the play log filtered to it.
-#: templates/sessions.html:163
+#: templates/sessions.html:175
 msgid "Show these plays"
 msgstr ""
 
 #. Heading for the section showing the session currently being recorded.
-#: templates/sessions.html:572
+#: templates/sessions.html:608
 msgid "Current Session"
 msgstr ""
 
 #. Placeholder inside the box naming a session as it is started.
-#: templates/sessions.html:589
+#: templates/sessions.html:625
 msgid "Name this session..."
 msgstr ""
 
 #. Button which starts a new play history session.
-#: templates/sessions.html:595
+#: templates/sessions.html:631
 msgid "Start session"
 msgstr ""
 
 #. Button which closes the session that is currently running.
 #. Menu item which closes the session that is currently running.
-#: templates/sessions.html:601 templates/sessions.html:661
+#: templates/sessions.html:637 templates/sessions.html:697
 msgid "End session"
 msgstr ""
 
 #. Heading for the list of past karaoke sessions.
-#: templates/sessions.html:607
+#: templates/sessions.html:643
 msgid "Session History"
 msgstr ""
 
 #. Checkbox which hides the sessions PiKaraoke started on its own, which the
 #. host never named.
-#: templates/sessions.html:616
+#: templates/sessions.html:652
 msgid "Hide auto-started"
 msgstr ""
 
 #. Session list column header for the session name.
 #. Label before the dropdown choosing which karaoke session a page reports on.
-#: templates/partials/session_filter.html:14 templates/sessions.html:632
+#: templates/partials/session_filter.html:14 templates/sessions.html:668
 msgid "Session"
 msgstr ""
 
 #. Session list column header for when the session started.
-#: templates/sessions.html:634
+#: templates/sessions.html:670
 msgid "Started"
 msgstr ""
 
 #. Menu item which makes an old session the one new songs are recorded against.
-#: templates/sessions.html:656
+#: templates/sessions.html:692
 msgid "Make active"
 msgstr ""
 
 #. Menu item which downloads the session's play log as a CSV file for
 #. spreadsheets.
-#: templates/sessions.html:666
+#: templates/sessions.html:702
 msgid "Export CSV"
 msgstr ""
 
 #. Menu item which downloads the session's play log as a plain-text,
 #. human-readable set list.
-#: templates/sessions.html:671
+#: templates/sessions.html:707
 msgid "Export list (text)"
 msgstr ""
 
-#. Menu item which deletes every play in the session but keeps the session
-#. itself.
-#: templates/sessions.html:682
-msgid "Clear plays"
-msgstr ""
-
-#. Menu item which deletes the session and every play recorded in it.
-#: templates/sessions.html:687
-msgid "Delete session"
+#. Title of the dialog confirming the user wants to quit Pikaraoke.
+#: templates/settings.html:74
+msgid "Quit PiKaraoke"
 msgstr ""
 
 #. Confirmation text whe the user selects quit.
-#: templates/settings.html:72
+#: templates/settings.html:76
 msgid "Are you sure you want to quit?"
+msgstr ""
+
+#. Button label confirming quit.
+#: templates/settings.html:78
+msgid "Quit"
+msgstr ""
+
+#. Title of the dialog confirming the user wants to shut the machine down.
+#. Button label confirming shutdown.
+#: templates/settings.html:89 templates/settings.html:93
+msgid "Shut down"
 msgstr ""
 
 #. Confirmation text whe the user starts to turn off the machine running
 #. Pikaraoke.
-#: templates/settings.html:80
+#: templates/settings.html:91
 msgid "Are you sure you want to shut down?"
 msgstr ""
 
+#. Title of the dialog confirming a reset of all settings to their defaults.
+#. Button which returns every preference to its default.
+#: templates/settings.html:104 templates/settings.html:1199
+msgid "Reset settings"
+msgstr ""
+
 #. Confirmation text when the user resets all settings to their defaults.
-#: templates/settings.html:88
+#: templates/settings.html:106
 msgid "Are you sure you want to reset all settings to their defaults?"
+msgstr ""
+
+#. Button label confirming the reset of all settings.
+#. Title of the card holding the two destructive reset actions, set apart at
+#. the foot of the page.
+#: templates/settings.html:109 templates/settings.html:1192
+msgid "Reset"
+msgstr ""
+
+#. Title of the dialog confirming a reboot of the machine running Pikaraoke.
+#. Button label confirming the reboot.
+#: templates/settings.html:129 templates/settings.html:133
+msgid "Reboot"
 msgstr ""
 
 #. Confirmation text whe the user starts to reboot the machine running
 #. Pikaraoke.
-#: templates/settings.html:103
+#: templates/settings.html:131
 msgid "Are you sure you want to reboot?"
 msgstr ""
 
 #. Confirmation text whe the user asks to update yt-dlp.
-#: templates/settings.html:113
+#: templates/settings.html:146
 msgid ""
 "Are you sure you want to update yt-dlp right now? Current and pending "
 "downloads may fail."
 msgstr ""
 
-#. Confirmation text when the user wants to expand the filesystem to take the
-#. entire SD card.
-#: templates/settings.html:178 templates/settings.html:489
+#. Button label confirming the yt-dlp update.
+#: templates/settings.html:148
+msgid "Update"
+msgstr ""
+
+#. Title of the dialog confirming removal of the administrator password.
+#. Button label confirming removal of the administrator password.
+#. Button which removes the administrator password, making everyone an admin.
+#: templates/settings.html:158 templates/settings.html:164
+#: templates/settings.html:1177
+msgid "Clear password"
+msgstr ""
+
+#. Body of the dialog confirming removal of the administrator password.
+#: templates/settings.html:160
+msgid "Remove the administrator password?"
+msgstr ""
+
+#. Warning shown set apart in the dialog, explaining that clearing the password
+#. opens admin features to everyone on the network.
+#: templates/settings.html:162
+msgid ""
+"Everyone on the network becomes an admin, with full access to player "
+"controls, song editing and shutdown."
+msgstr ""
+
+#: templates/settings.html:239 templates/settings.html:811
 msgid "No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
 msgstr ""
 
-#: templates/settings.html:244
+#: templates/settings.html:305
 msgid "Scanning..."
 msgstr ""
 
-#: templates/settings.html:246 templates/settings.html:510
+#: templates/settings.html:307 templates/settings.html:832
 msgid "Refresh"
 msgstr ""
 
-#. Confirmation before deleting the entire play history. The host must type ok
-#. to proceed.
-#: templates/settings.html:283
-msgid ""
-"Delete ALL play history - every session and every play, for good? Type "
-"\"ok\" to continue."
+#. Title of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:343
+msgid "Delete all history"
+msgstr ""
+
+#. Body of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:345
+msgid "Delete ALL play history - every session and every play, for good?"
+msgstr ""
+
+#. Button label confirming deletion of the entire play history.
+#: templates/settings.html:348
+msgid "Delete all"
 msgstr ""
 
 #. Notification shown once the play history has been erased.
-#: templates/settings.html:290
+#: templates/settings.html:357
 msgid "Play history erased"
 msgstr ""
 
-#: templates/settings.html:303
+#. Placeholder in the backups dropdown when there are none yet.
+#: templates/settings.html:401
+msgid "No backups yet"
+msgstr ""
+
+#. Count of songs appended to a backup's label, e.g. "42 songs".
+#: templates/settings.html:406
+msgid "songs"
+msgstr ""
+
+#. Notification when Back up now writes nothing because the database is
+#. unchanged.
+#: templates/settings.html:419
+msgid "No backup needed: nothing has changed since the last one"
+msgstr ""
+
+#. Notification after a backup is written.
+#: templates/settings.html:422
+msgid "Backup saved"
+msgstr ""
+
+#. Notification when downloading an earlier backup failed.
+#: templates/settings.html:443
+msgid "Could not download the backup"
+msgstr ""
+
+#. Notification after the database is restored from a backup.
+#: templates/settings.html:455
+msgid "Database restored"
+msgstr ""
+
+#. Notification when a restore failed.
+#: templates/settings.html:459 templates/settings.html:462
+msgid "Restore failed"
+msgstr ""
+
+#. Title of the confirm dialog before restoring a backup.
+#: templates/settings.html:471
+msgid "Restore this backup?"
+msgstr ""
+
+#. Body of the restore confirm dialog.
+#: templates/settings.html:473
+msgid ""
+"The database is replaced from this backup, then synced against your song "
+"files."
+msgstr ""
+
+#. Irreversibility line in the restore confirm dialog.
+#: templates/settings.html:475 templates/settings.html:521
+msgid "The current database is backed up first, then overwritten."
+msgstr ""
+
+#. Confirm button label in the restore dialog.
+#: templates/settings.html:477 templates/settings.html:522
+#: templates/settings.html:1048
+msgid "Restore"
+msgstr ""
+
+#. Title of the confirm dialog before deleting one saved backup.
+#: templates/settings.html:487
+msgid "Delete this backup?"
+msgstr ""
+
+#. Body of the delete-backup confirm dialog.
+#: templates/settings.html:489
+msgid ""
+"This saved backup is removed. Your other backups and the current database"
+" are untouched."
+msgstr ""
+
+#. Irreversibility line in the delete-backup confirm dialog.
+#: templates/settings.html:491
+msgid "The backup file is permanently deleted."
+msgstr ""
+
+#. Notification after a saved backup is deleted.
+#: templates/settings.html:499
+msgid "Backup deleted"
+msgstr ""
+
+#. Title of the confirm dialog before restoring an uploaded backup.
+#: templates/settings.html:518
+msgid "Restore from this file?"
+msgstr ""
+
+#. Body of the upload-restore confirm dialog.
+#: templates/settings.html:520
+msgid ""
+"The database is replaced from the uploaded backup, then synced against "
+"your song files."
+msgstr ""
+
+#. Title of the confirm dialog before erasing the whole database.
+#: templates/settings.html:534
+msgid "Reset the whole database?"
+msgstr ""
+
+#. Body of the reset-database confirm dialog.
+#: templates/settings.html:536
+msgid ""
+"Erases the song metadata, singers and play history. The song index "
+"rebuilds from your files."
+msgstr ""
+
+#. Irreversibility line in the reset-database confirm dialog.
+#: templates/settings.html:538
+msgid ""
+"The current database is backed up first, then erased. This cannot be "
+"undone."
+msgstr ""
+
+#. Confirm button label in the reset-database dialog.
+#. Button which erases the entire database.
+#: templates/settings.html:540 templates/settings.html:1211
+msgid "Reset database"
+msgstr ""
+
+#. Notification after the database is reset.
+#: templates/settings.html:546
+msgid "Database reset"
+msgstr ""
+
+#: templates/settings.html:549 templates/settings.html:552
+msgid "Reset failed"
+msgstr ""
+
+#: templates/settings.html:568
 msgid "Library sync complete"
 msgstr ""
 
 #. Title of the admin section.
-#: templates/settings.html:316 templates/settings.html:765
+#: templates/settings.html:604 templates/settings.html:1150
 msgid "Admin"
 msgstr ""
 
 #. Title fo the form to enter the administrator password.
-#: templates/settings.html:321
+#: templates/settings.html:609
 msgid "Enter the administrator password"
 msgstr ""
 
 #. Text on submit button for the admin login form.
-#: templates/settings.html:329
+#: templates/settings.html:617
 msgid "Login"
 msgstr ""
 
 #. Tells a locked-out host how to reset a forgotten admin password.
-#: templates/settings.html:334
+#: templates/settings.html:622
 msgid "Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
 msgstr ""
 
 #. Header of the settings section for the screen the videos play on, usually a
 #. TV, and what it shows between songs.
-#: templates/settings.html:346
+#: templates/settings.html:637
 msgid "Splash screen"
 msgstr ""
 
 #. One-line summary under the Splash screen heading, naming the controls inside
 #. it.
-#: templates/settings.html:348
+#: templates/settings.html:639
 msgid "Logo, clock, screensaver and overlays"
 msgstr ""
 
 #. Checkbox label which enable/disables the URL display
-#: templates/settings.html:353
+#: templates/settings.html:644
 msgid "Hide the URL"
 msgstr ""
 
 #. Checkbox label which enable/disables the QR code display
-#: templates/settings.html:357
+#: templates/settings.html:648
 msgid "Hide the QR code"
 msgstr ""
 
 #. Checkbox label which enables/disables the karaoke session name shown under
 #. the logo on the splash screen
-#: templates/settings.html:361
+#: templates/settings.html:652
 msgid "Hide the session name"
 msgstr ""
 
 #. Checkbox label which enables/disables the logo in the middle of the splash
 #. screen
-#: templates/settings.html:365
+#: templates/settings.html:656
 msgid "Hide the logo"
 msgstr ""
 
 #. Checkbox label which enable/disables showing overlay data on the splash
 #. screen
-#: templates/settings.html:370
+#: templates/settings.html:661
 msgid "Hide all overlays"
 msgstr ""
 
-#: templates/settings.html:371
+#: templates/settings.html:662
 msgid "Now playing, up next and the QR code."
 msgstr ""
 
 #. Checkbox label which enable/disables notifications on the splash screen
-#: templates/settings.html:376
+#: templates/settings.html:667
 msgid "Hide notifications"
 msgstr ""
 
 #. Checkbox label which enable/disables the digital clock on the splash screen
-#: templates/settings.html:380
+#: templates/settings.html:671
 msgid "Show the clock"
 msgstr ""
 
 #. Numberbox label for setting the inactive delay before showing the
 #. screensaver
-#: templates/settings.html:385
+#: templates/settings.html:676
 msgid "Screensaver after (seconds)"
 msgstr ""
 
-#: templates/settings.html:386
+#: templates/settings.html:677
 msgid "0 turns it off."
 msgstr ""
 
 #. Numberbox label for setting how large the text and overlays on the splash
 #. screen are drawn
-#: templates/settings.html:392
+#: templates/settings.html:683
 msgid "Size of the overlays"
 msgstr ""
 
-#: templates/settings.html:393
+#: templates/settings.html:684
 msgid "1 is normal size, 1.5 suits a large TV."
 msgstr ""
 
 #. Header of the settings section for the music and video the splash screen
 #. plays between songs.
-#: templates/settings.html:404
+#: templates/settings.html:695
 msgid "Background music and video"
 msgstr ""
 
 #. One-line summary under the Background music and video heading, naming the
 #. controls inside it.
-#: templates/settings.html:406
+#: templates/settings.html:697
 msgid "Idle-time music, video and volume"
 msgstr ""
 
 #. Checkbox label which enable/disables background music on the Splash Screen
-#: templates/settings.html:411
+#: templates/settings.html:702
 msgid "Disable background music"
 msgstr ""
 
 #. Checkbox label which enable/disables background video on the Splash Screen
-#: templates/settings.html:415
+#: templates/settings.html:706
 msgid "Disable background video"
 msgstr ""
 
 #. Numberbox label for setting the background music volume
-#: templates/settings.html:420
+#: templates/settings.html:711
 msgid "Background music volume"
 msgstr ""
 
-#: templates/settings.html:421 templates/settings.html:441
+#: templates/settings.html:712 templates/settings.html:732
 msgid "0 to 100."
 msgstr ""
 
 #. Header of the settings section for how a song is played: volume, transcoding
 #. and microphones.
-#: templates/settings.html:432
+#: templates/settings.html:723
 msgid "Playback and audio"
 msgstr ""
 
 #. One-line summary under the Playback and audio heading, naming the controls
 #. inside it.
-#: templates/settings.html:434
+#: templates/settings.html:725
 msgid "Volume, next-song delay, transcoding and mics"
 msgstr ""
 
 #. Numberbox label for setting the default video volume
-#: templates/settings.html:440
+#: templates/settings.html:731
 msgid "Default volume"
 msgstr ""
 
 #. Numberbox label for setting the delay before playing the next song
-#: templates/settings.html:446
+#: templates/settings.html:737
 msgid "Delay before the next song (seconds)"
 msgstr ""
 
 #. Checkbox label which enable/disables audio volume normalization
-#: templates/settings.html:450
+#: templates/settings.html:741
 msgid "Normalize audio volume"
 msgstr ""
 
 #. Checkbox label which enable/disables full transcode before playback
-#: templates/settings.html:455
+#: templates/settings.html:746
 msgid "Transcode fully before playing"
 msgstr ""
 
-#: templates/settings.html:456
+#: templates/settings.html:747
 msgid "Better browser compatibility, slower starts. Ignores the buffer size."
 msgstr ""
 
 #. Numberbox label for setting the buffer size in kilobytes
-#: templates/settings.html:462
+#: templates/settings.html:753
 msgid "Buffer size (kilobytes)"
 msgstr ""
 
-#: templates/settings.html:463
+#: templates/settings.html:754
 msgid "How much of a video is transcoded before it is sent to the screen."
 msgstr ""
 
 #. Numberbox label for audio video synchronization
-#: templates/settings.html:469
+#: templates/settings.html:760
 msgid "Audio delay (seconds)"
 msgstr ""
 
-#: templates/settings.html:470
+#: templates/settings.html:761
 msgid "Negative plays the audio earlier, positive later."
 msgstr ""
 
-#. Checkbox label which enable/disables CDG pixel scaling
-#: templates/settings.html:476
-msgid "Enable CDG pixel scaling"
+#. Checkbox label: render CDG server-side (pixel scaling) instead of on the
+#. player.
+#: templates/settings.html:767
+msgid "Render CDG server-side"
 msgstr ""
 
-#: templates/settings.html:477
-msgid "Crisper visuals for CDG files, may increase CPU usage."
+#. Help under the server-side CDG rendering setting: what it renders and its
+#. cost.
+#: templates/settings.html:769
+msgid ""
+"Renders CDG and its background on the server, for players that can't do "
+"it themselves (some TVs). Off renders them on the player. Uses more CPU."
 msgstr ""
 
-#: templates/settings.html:486
+#. Checkbox label enabling an image or video background behind CDG/MP3+G
+#. graphics.
+#: templates/settings.html:775
+msgid "Background behind CDG lyrics"
+msgstr ""
+
+#. Help under the CDG background setting when a media folder is configured.
+#: templates/settings.html:778
+msgid "Shows images and videos from your folder behind the lyrics."
+msgstr ""
+
+#. Terse help under the greyed-out CDG background setting; names the
+#. command-line option that enables it.
+#: templates/settings.html:782
+msgid "Set --cdg-bg-media-path to enable."
+msgstr ""
+
+#. Checkbox label for letting singers watch the playing song on their phone,
+#. synced to the TV.
+#: templates/settings.html:789
+msgid "Let singers watch on their phones"
+msgstr ""
+
+#. Help under the phone-video setting: what it does and its bandwidth cost.
+#: templates/settings.html:791
+msgid ""
+"Shows the playing video on the home screen, synced to the TV. Each phone "
+"adds to Wi-Fi use."
+msgstr ""
+
+#. Numberbox label capping how many phones can watch the video at once.
+#: templates/settings.html:797
+msgid "Phones watching at once"
+msgstr ""
+
+#. Help under the phone-watchers cap: why it is limited.
+#: templates/settings.html:799
+msgid "Each phone adds to Wi-Fi use, so keep this low."
+msgstr ""
+
+#: templates/settings.html:808
 msgid "Microphones detected on the server. Audio is routed directly to speakers."
 msgstr ""
 
-#: templates/settings.html:494
+#: templates/settings.html:816
 msgid "Latency"
 msgstr ""
 
-#: templates/settings.html:502
+#: templates/settings.html:824
 msgid "Echo cancellation"
 msgstr ""
 
-#: templates/settings.html:504
+#: templates/settings.html:826
 msgid "Experimental"
 msgstr ""
 
-#: templates/settings.html:505
+#: templates/settings.html:827
 msgid "(reduces feedback, adds latency)"
 msgstr ""
 
-#: templates/settings.html:513
+#: templates/settings.html:835
 msgid "Microphone support is unavailable. Required audio tools are not installed."
 msgstr ""
 
-#: templates/settings.html:516
+#: templates/settings.html:838
 msgid "On Linux / Raspberry Pi, install it with:"
 msgstr ""
 
-#: templates/settings.html:518
+#: templates/settings.html:840
 msgid "and restart PiKaraoke."
 msgstr ""
 
 #. One-line summary under the Queue heading, naming the controls inside it.
-#: templates/settings.html:532
+#: templates/settings.html:854
 msgid "Autoplay, songs per singer and fair queue"
 msgstr ""
 
-#: templates/settings.html:539
+#: templates/settings.html:861
 msgid "Play the next song automatically."
 msgstr ""
 
 #. Numberbox label for limitting the number of songs for each player
-#: templates/settings.html:545
+#: templates/settings.html:867
 msgid "Songs per singer"
 msgstr ""
 
-#: templates/settings.html:546
+#: templates/settings.html:868
 msgid "0 for no limit."
 msgstr ""
 
 #. Checkbox label which enable/disables fair queue (round-robin) mode
-#: templates/settings.html:552
+#: templates/settings.html:874
 msgid "Enable fair queue"
 msgstr ""
 
-#: templates/settings.html:553
+#: templates/settings.html:875
 msgid "Round-robin: singers take turns."
 msgstr ""
 
+#. One-line summary under the Singers heading, naming the controls inside it.
+#: templates/settings.html:888
+msgid "Password protection for singer names"
+msgstr ""
+
+#. Checkbox label for making a singer password mandatory before queueing.
+#: templates/settings.html:894
+msgid "Require a singer password"
+msgstr ""
+
+#: templates/settings.html:895
+msgid ""
+"Everyone must lock their name with a password before queueing a song or "
+"saving a favourite."
+msgstr ""
+
 #. Header of the settings section for the score screen shown after each song.
-#: templates/settings.html:564
+#: templates/settings.html:906
 msgid "Scoring"
 msgstr ""
 
 #. One-line summary under the Scoring heading, naming the controls inside it.
-#: templates/settings.html:566
+#: templates/settings.html:908
 msgid "The score screen and its phrases"
 msgstr ""
 
 #. Checkbox label which enable/disables the Score Screen
-#: templates/settings.html:571
+#: templates/settings.html:913
 msgid "Disable the score screen after each song"
 msgstr ""
 
 #. Help text explaining how to add phrases
-#: templates/settings.html:576
+#: templates/settings.html:918
 msgid "Add one phrase per line in each box and hit save."
 msgstr ""
 
 #. Title for LOW Score Phrases
-#: templates/settings.html:578
+#: templates/settings.html:920
 msgid "LOW Score Phrases (score < 30)"
 msgstr ""
 
 #. Placeholder for the low score phrases textarea
-#: templates/settings.html:580
+#: templates/settings.html:922
 msgid "Could be better..."
 msgstr ""
 
 #. Title for MID Score Phrases
-#: templates/settings.html:582
+#: templates/settings.html:924
 msgid "MID Score Phrases (30 <= score < 60)"
 msgstr ""
 
 #. Placeholder for the MID score phrases textarea
-#: templates/settings.html:584
+#: templates/settings.html:926
 msgid "That was ok..."
 msgstr ""
 
 #. Title for HIGH Score Phrases
-#: templates/settings.html:586
+#: templates/settings.html:928
 msgid "HIGH Score Phrases (60 <= score)"
 msgstr ""
 
 #. Placeholder for the HIGH score phrases textarea
-#: templates/settings.html:588
+#: templates/settings.html:930
 msgid "Wonderful..."
 msgstr ""
 
 #. Button which saves the score phrases entered in the three boxes above it.
-#: templates/settings.html:590
+#: templates/settings.html:932
 msgid "Save phrases"
 msgstr ""
 
 #. Header of the settings section for how songs download and how the Songs page
 #. shows them.
-#: templates/settings.html:599
+#: templates/settings.html:941
 msgid "Song display and downloading"
 msgstr ""
 
 #. One-line summary under the Song display and downloading heading, naming the
 #. controls inside it.
-#: templates/settings.html:601
+#: templates/settings.html:943
 msgid "Download quality, title cleanup and the Songs page"
 msgstr ""
 
 #. Checkbox label which enable/disables high quality video downloads
-#: templates/settings.html:606
+#: templates/settings.html:948
 msgid "Download high quality videos"
 msgstr ""
 
 #. Checkbox label which enables browsing the song library by folder
-#: templates/settings.html:611
+#: templates/settings.html:953
 msgid "Enable folder browsing"
 msgstr ""
 
-#: templates/settings.html:612
+#: templates/settings.html:954
 msgid "Adds a Folders view to the Songs page when the library has subfolders."
 msgstr ""
 
 #. Label for the dropdown choosing how many songs are shown per page on the
 #. Songs page.
-#: templates/settings.html:617
+#: templates/settings.html:959
 msgid "Songs per page"
 msgstr ""
 
 #. Checkbox label which enables automatic cleanup of YouTube song titles
-#: templates/settings.html:628
+#: templates/settings.html:970
 msgid "Enable automatic YouTube title cleanup"
 msgstr ""
 
-#: templates/settings.html:629
+#: templates/settings.html:971
 msgid "Strips noise words like \"Karaoke Version HD\"."
 msgstr ""
 
-#. Header of the settings section for operations on the song database.
-#: templates/settings.html:644
-msgid "Database"
-msgstr ""
-
-#. One-line summary under the Database heading. Kept general on purpose,
-#. so it still fits as backup, restore and metadata tools join the section.
-#: templates/settings.html:647
-msgid "The song database and its upkeep"
-msgstr ""
-
-#. Song count display in the database section.
-#: templates/settings.html:654
-msgid "Songs in database:"
-msgstr ""
-
-#. Help text explaining what Sync Now does.
-#: templates/settings.html:656
-msgid "Reconciles the library with the song directory in the background."
-msgstr ""
-
-#. Button to trigger a background library scan.
-#: templates/settings.html:659
-msgid "Sync Now"
-msgstr ""
-
 #. Label for the suggestion name order dropdown
-#: templates/settings.html:662
+#: templates/settings.html:978
 msgid "Order of iTunes suggested song names"
 msgstr ""
 
 #. Option for naming songs artist first, e.g. "Abba - Waterloo".
-#: templates/settings.html:666
+#: templates/settings.html:982
 msgid "Artist - Title"
 msgstr ""
 
 #. Option for naming songs title first, e.g. "Waterloo - Abba".
-#: templates/settings.html:668
+#: templates/settings.html:984
 msgid "Title - Artist"
+msgstr ""
+
+#. Checkbox label for renaming a new download to its iTunes match
+#. automatically.
+#: templates/settings.html:1000
+msgid "Auto-rename new downloads on a confident match"
+msgstr ""
+
+#: templates/settings.html:1001
+msgid ""
+"Only on an exact iTunes match of both artist and title, which the country"
+" above may name in its own language."
+msgstr ""
+
+#. Header of the settings section for operations on the song database.
+#: templates/settings.html:1015
+msgid "Database"
+msgstr ""
+
+#. One-line summary under the Database heading.
+#: templates/settings.html:1017
+msgid "Song count, syncing, backup and restore"
+msgstr ""
+
+#. Song count display in the database section.
+#: templates/settings.html:1024
+msgid "Songs in database:"
+msgstr ""
+
+#. Help text explaining what Sync Now does.
+#: templates/settings.html:1026
+msgid "Reconciles the library with the song directory in the background."
+msgstr ""
+
+#. Title beside the Back up now button.
+#: templates/settings.html:1034
+msgid "Backup"
+msgstr ""
+
+#. Help text explaining what a backup saves.
+#: templates/settings.html:1036
+msgid ""
+"Saves the metadata, singers and play history the song files cannot "
+"rebuild."
+msgstr ""
+
+#. Button that writes a database backup.
+#: templates/settings.html:1039
+msgid "Back up now"
+msgstr ""
+
+#: templates/settings.html:1049
+msgid "Download"
+msgstr ""
+
+#. Help text beside the Upload a backup button.
+#: templates/settings.html:1056
+msgid "Restore from a backup kept on another device."
+msgstr ""
+
+#. Button that opens a file picker to restore from an uploaded backup.
+#: templates/settings.html:1060
+msgid "Upload a backup"
+msgstr ""
+
+#. Switch label to write a backup each time the server starts.
+#: templates/settings.html:1063
+msgid "Back up when the server starts"
+msgstr ""
+
+#. Label for the number of backups to keep before the oldest are pruned.
+#: templates/settings.html:1067
+msgid "Backups to keep"
+msgstr ""
+
+#. Label for the read-only backup directory path, set at launch with
+#. --backup-path.
+#: templates/settings.html:1073
+msgid "Backup location"
 msgstr ""
 
 #. Header of the settings section for the interface language and the computer
 #. running Pikaraoke.
-#: templates/settings.html:689
+#: templates/settings.html:1084
 msgid "System"
 msgstr ""
 
 #. One-line summary under the System heading, naming the controls inside it.
-#: templates/settings.html:691
+#: templates/settings.html:1086
 msgid "Language, keep-awake and yt-dlp updates"
 msgstr ""
 
-#. Label for language selection dropdown
-#: templates/settings.html:696
-msgid "Language"
-msgstr ""
-
 #. Shown instead of the keep-awake checkbox when running in a container.
-#: templates/settings.html:708
+#: templates/settings.html:1103
 msgid ""
 "Keep the server awake: unavailable in a container. Disable sleep on the "
 "host."
 msgstr ""
 
 #. Shown instead of the keep-awake checkbox when the required tool is missing.
-#: templates/settings.html:710
+#: templates/settings.html:1105
 msgid ""
 "Keep the server awake: needs systemd-inhibit (Linux) or caffeinate "
 "(macOS)."
 msgstr ""
 
 #. Shown instead of the keep-awake checkbox on platforms without a wake lock.
-#: templates/settings.html:712
+#: templates/settings.html:1107
 msgid "Keep the server awake: not supported on this platform."
 msgstr ""
 
 #. Checkbox label which stops the server machine from sleeping
-#: templates/settings.html:717
+#: templates/settings.html:1112
 msgid "Keep the server awake while PiKaraoke is running"
 msgstr ""
 
 #. Label for the YT-DLP update on the updates section
-#: templates/settings.html:726
+#: templates/settings.html:1119
 msgid "YT-DLP update"
 msgstr ""
 
-#. Text explaining why you might want to update yt-dlp.
-#: templates/settings.html:728
-#, python-format
+#. Help text beside the yt-dlp update button.
+#: templates/settings.html:1121
 msgid ""
-"\n"
-"\t\t\t\t\t\tIf downloads or searches stopped working, updating yt-dlp "
-"will probably fix it.<br/>\n"
-"\t\t\t\t\t\tThe current installed version is: \"%(youtubedl_version)s\".\n"
-"\t\t\t\t\t"
-msgstr ""
-
-#. Help text which explains why updating yt-dlp can fail. The log is a file on
-#. the machine running Pikaraoke.
-#: templates/settings.html:733
-msgid ""
-"* This update link above may fail if you don't have proper file "
-"permissions.\n"
-"\t\t\t\t\t\t\tCheck the pikaraoke log for errors."
-msgstr ""
-
-#. Text for the link which will try and update yt-dlp on the machine running
-#. Pikaraoke.
-#: templates/settings.html:739
-msgid "Update yt-dlp"
+"Updates yt-dlp to the latest version, which may fix broken downloads and "
+"searches."
 msgstr ""
 
 #. Title for section containing a few other options on the Info page.
 #. Text for button
-#: templates/settings.html:746 templates/settings.html:755
+#: templates/settings.html:1131 templates/settings.html:1140
 msgid "Expand Raspberry Pi filesystem"
 msgstr ""
 
 #. Explainitory text which explains why you might want to expand the
 #. filesystem.
-#: templates/settings.html:748
+#: templates/settings.html:1133
 msgid ""
 "If you just installed the pre-built pikaraoke pi image and your SD card "
 "is larger than 4GB,\n"
@@ -2088,63 +2826,54 @@ msgid ""
 msgstr ""
 
 #. Explains the admin password field when a password is already set.
-#: templates/settings.html:771
+#: templates/settings.html:1156
 msgid ""
 "Change the administrator password. Every other device will need to log in"
 " again."
 msgstr ""
 
 #. Explains the admin password field when no password has been set.
-#: templates/settings.html:774
+#: templates/settings.html:1159
 msgid ""
 "Everyone on the network is an admin. Set a password to keep the player "
 "controls, song editing and shutdown to yourself."
 msgstr ""
 
 #. Button which saves a new administrator password.
-#: templates/settings.html:783
+#: templates/settings.html:1168
 msgid "Save password"
 msgstr ""
 
-#. Button which removes the administrator password, making everyone an admin.
-#: templates/settings.html:792
-msgid "Clear password"
-msgstr ""
-
-#. Title of the card holding the two destructive reset actions, set apart at
-#. the foot of the page.
-#: templates/settings.html:807
-msgid "Reset"
-msgstr ""
-
 #. Help text explaining what Reset settings does.
-#: templates/settings.html:812
+#: templates/settings.html:1197
 msgid "Returns every setting to its default."
 msgstr ""
 
-#. Button which returns every preference to its default.
-#: templates/settings.html:814
-msgid "Reset settings"
-msgstr ""
-
 #. Help text explaining what Reset all history does.
-#: templates/settings.html:818
+#: templates/settings.html:1203
 msgid "Deletes every session and every play on record. This cannot be undone."
 msgstr ""
 
 #. Button which deletes the entire play history, every session and every play.
-#: templates/settings.html:820
+#: templates/settings.html:1205
 msgid "Reset all history"
+msgstr ""
+
+#. Help text explaining what Reset database does.
+#: templates/settings.html:1209
+msgid ""
+"Erases the whole database: the song metadata, singers and play history "
+"together. The song index rebuilds from the files. This cannot be undone."
 msgstr ""
 
 #. Title of the section on shutting down / turning off the machine running
 #. Pikaraoke.
-#: templates/settings.html:828
+#: templates/settings.html:1219
 msgid "Shutdown"
 msgstr ""
 
 #. Explainitory text which explains why to use the shutdown link.
-#: templates/settings.html:834
+#: templates/settings.html:1225
 msgid ""
 "Don't just pull the plug! Always shut down your server properly to avoid "
 "data corruption."
@@ -2152,130 +2881,149 @@ msgstr ""
 
 #. Text for button which turns off Pikaraoke for everyone using it at your
 #. house.
-#: templates/settings.html:841
+#: templates/settings.html:1232
 msgid "Quit Pikaraoke"
 msgstr ""
 
 #. Text for button which reboots the machine running Pikaraoke.
-#: templates/settings.html:845
+#: templates/settings.html:1236
 msgid "Reboot System"
 msgstr ""
 
 #. Text for button which turn soff the machine running Pikaraoke.
-#: templates/settings.html:848
+#: templates/settings.html:1239
 msgid "Shutdown System"
 msgstr ""
 
 #. Shown on the Singers page before anyone has sung or starred a song.
-#: templates/singers.html:35
+#: templates/singers.html:36
 msgid "No singers yet."
 msgstr ""
 
 #. Count of singers ticked for a bulk action. {count} is replaced with a
 #. number.
-#: templates/singers.html:37
+#: templates/singers.html:38
 #, python-brace-format
 msgid "{count} selected"
 msgstr ""
 
 #. Tag shown against a singer merged into another. {name} is the surviving
 #. name.
-#: templates/singers.html:39
+#: templates/singers.html:40
 #, python-brace-format
 msgid "merged into {name}"
 msgstr ""
 
 #. A singer's play total in the merge dialog, singular. {count} is 1.
-#: templates/singers.html:41
+#: templates/singers.html:42
 #, python-brace-format
 msgid "{count} play"
 msgstr ""
 
 #. A singer's play total in the merge dialog, plural. {count} is replaced with
 #. a number.
-#: templates/singers.html:43
+#: templates/singers.html:44
 #, python-brace-format
 msgid "{count} plays"
 msgstr ""
 
 #. Title of the dialog confirming a delete of singers.
-#: templates/singers.html:45
+#: templates/singers.html:46
 msgid "Delete singers"
 msgstr ""
 
 #. Confirmation before deleting singers who have no plays. {count} is replaced
 #. with a number.
-#: templates/singers.html:47
+#: templates/singers.html:48
 #, python-brace-format
 msgid "Delete {count} singer(s)?"
 msgstr ""
 
 #. Confirmation before deleting singers, naming the plays destroyed with them.
 #. {count} and {plays} are numbers.
-#: templates/singers.html:49
+#: templates/singers.html:50
 #, python-brace-format
 msgid "Delete {count} singer(s) and their {plays} play(s)?"
 msgstr ""
 
-#. Irreversibility line shown on its own beneath a destructive confirmation.
-#: templates/singers.html:51 templates/singers.html:527
-msgid "This cannot be undone."
-msgstr ""
-
-#. Button confirming the delete in the delete dialog.
-#. Button which deletes the selected singers.
-#: templates/singers.html:53 templates/singers.html:474
-#: templates/singers.html:476
-msgid "Delete"
-msgstr ""
-
 #. Shown after a delete when none of the selected singers could be found
 #. (already removed elsewhere).
-#: templates/singers.html:55
+#: templates/singers.html:56
 msgid "Nothing deleted: those singers were no longer there."
 msgstr ""
 
 #. Shown after a delete that removed some; the rest were already gone.
 #. {deleted} and {requested} are numbers.
-#: templates/singers.html:57
+#: templates/singers.html:58
 #, python-brace-format
 msgid "Deleted {deleted} of {requested}; the rest were no longer there."
 msgstr ""
 
 #. Summary in the merge dialog of which name is folded into which. {loser} and
 #. {survivor} are names.
-#: templates/singers.html:59
+#: templates/singers.html:60
 #, python-brace-format
 msgid "{loser} will be merged into {survivor}"
 msgstr ""
 
+#. Tooltip on the lock icon beside a password-protected singer.
+#: templates/singers.html:62
+msgid "Password protected"
+msgstr ""
+
+#. Title of the dialog confirming clearing singer password locks.
+#: templates/singers.html:64
+msgid "Clear password lock"
+msgstr ""
+
+#. Confirmation before clearing password locks. {count} is replaced with a
+#. number.
+#: templates/singers.html:66
+#, python-brace-format
+msgid ""
+"Clear the password on {count} singer(s)? They keep their data and can set"
+" a new one."
+msgstr ""
+
+#. Button confirming the clear-lock in its dialog.
+#. Button which clears the password lock on the selected singers.
+#: templates/singers.html:68 templates/singers.html:510
+#: templates/singers.html:512
+msgid "Clear lock"
+msgstr ""
+
+#. Shown after clearing locks when none of the selected singers had one.
+#: templates/singers.html:70
+msgid "Nothing to clear: none of those singers had a password."
+msgstr ""
+
 #. Checkbox which hides singers that were merged into another.
-#: templates/singers.html:463
+#: templates/singers.html:499
 msgid "Hide merged"
 msgstr ""
 
 #. Button which merges two selected singers into one.
 #. Button confirming a merge of two singers in the merge dialog.
-#: templates/singers.html:469 templates/singers.html:471
-#: templates/singers.html:537
+#: templates/singers.html:505 templates/singers.html:507
+#: templates/singers.html:579
 msgid "Merge"
 msgstr ""
 
 #. Tooltip on the select-column header icon above the row checkboxes.
-#: templates/singers.html:494
+#: templates/singers.html:535
 msgid "Select singers to merge or delete"
 msgstr ""
 
 #. Singer list column header for the date the singer first sang.
-#: templates/singers.html:504
+#: templates/singers.html:545
 msgid "Added"
 msgstr ""
 
-#: templates/singers.html:516
+#: templates/singers.html:557
 msgid "Merge singers"
 msgstr ""
 
-#: templates/singers.html:520
+#: templates/singers.html:561
 msgid "Everything moves onto the name you keep."
 msgstr ""
 
@@ -2290,22 +3038,22 @@ msgid ""
 msgstr ""
 
 #. Label for the next song to be played in the queue.
-#: templates/splash.html:94
+#: templates/splash.html:103
 msgid "Up next:"
 msgstr ""
 
 #. Label for the next singer in the queue.
-#: templates/splash.html:101
+#: templates/splash.html:110
 msgid "Next singer:"
 msgstr ""
 
 #. The title of the score screen, telling the user their singing score
-#: templates/splash.html:121
+#: templates/splash.html:155
 msgid "Your Score"
 msgstr ""
 
 #. Prompt for interaction in order to enable video autoplay.
-#: templates/splash.html:135
+#: templates/splash.html:169
 msgid ""
 "Due to limitations with browser permissions, you must interact\n"
 "      with the page once before it allows autoplay of videos. Pikaraoke "
@@ -2315,7 +3063,182 @@ msgid ""
 msgstr ""
 
 #. Button to confirm to enable video autoplay.
-#: templates/splash.html:148
+#: templates/splash.html:182
 msgid "Confirm"
+msgstr ""
+
+#. Generic error on an upload row when no specific reason came back.
+#: templates/upload.html:73
+msgid "Upload failed"
+msgstr ""
+
+#. Error when an uploaded file is larger than the server accepts.
+#: templates/upload.html:100
+msgid "File is too large"
+msgstr ""
+
+#: templates/upload.html:169
+msgid "Back to Add New"
+msgstr ""
+
+#. Link on the upload page back to the Add New search page.
+#: templates/upload.html:170
+msgid "Back"
+msgstr ""
+
+#. Subtitle under the Upload Files heading.
+#: templates/upload.html:176
+msgid "Add karaoke files from this device"
+msgstr ""
+
+#. Primary instruction in the drag-and-drop upload area.
+#: templates/upload.html:185
+msgid "Drag files here, or click to choose"
+msgstr ""
+
+#. Help text listing what can be uploaded. Drop each song with its companion
+#. file together.
+#: templates/upload.html:187
+msgid ""
+"Video files, zipped CDG, or a song with its .cdg or .ass (drop them "
+"together)"
+msgstr ""
+
+#. Heading of the panel showing which network the box is on now.
+#: templates/wifi.html:12
+msgid "Current network"
+msgstr ""
+
+#. Placeholder while the current network is being looked up.
+#: templates/wifi.html:18
+msgid "Checking…"
+msgstr ""
+
+#. Intro line above the hotspot name and password guests use to join.
+#: templates/wifi.html:22
+msgid "Guests join this network to sing:"
+msgstr ""
+
+#. Label before the hotspot's network name.
+#: templates/wifi.html:25
+msgid "Network"
+msgstr ""
+
+#. Label of the editable field holding the password guests type to join the
+#. hotspot.
+#: templates/wifi.html:30
+msgid "Password guests type"
+msgstr ""
+
+#. Hint under the hotspot password field.
+#: templates/wifi.html:41
+msgid "8 to 63 characters. Takes effect the next time the hotspot starts."
+msgstr ""
+
+#. Heading of the list of nearby Wi-Fi networks to join.
+#: templates/wifi.html:51
+msgid "Choose a network"
+msgstr ""
+
+#. Button that scans again for nearby networks.
+#: templates/wifi.html:55
+msgid "Rescan"
+msgstr ""
+
+#. Heading of the list of remembered networks that rejoin without a password.
+#: templates/wifi.html:65
+msgid "Saved networks"
+msgstr ""
+
+#. Heading of the form that joins the chosen or typed network.
+#. Button that starts joining the chosen network.
+#: templates/wifi.html:75 templates/wifi.html:106
+msgid "Connect"
+msgstr ""
+
+#. Label of the field holding the network name to join.
+#: templates/wifi.html:80
+msgid "Network name"
+msgstr ""
+
+#. Hint under the network-name field, for networks that do not appear in a
+#. scan.
+#: templates/wifi.html:85
+msgid "For a hidden network, or a phone's hotspot you are about to switch on."
+msgstr ""
+
+#. Warning shown before connecting, explaining the hotspot drops when the box
+#. switches networks.
+#: templates/wifi.html:101
+msgid ""
+"Connecting moves PiKaraoke onto this network. Every phone on the hotspot,"
+" including this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+
+#: templates/wifi.html:127
+msgid "Connected to"
+msgstr ""
+
+#: templates/wifi.html:128
+msgid "Connected by Ethernet"
+msgstr ""
+
+#: templates/wifi.html:129
+msgid "Connected by Ethernet, Wi-Fi also on:"
+msgstr ""
+
+#: templates/wifi.html:130
+msgid "Broadcasting the hotspot"
+msgstr ""
+
+#: templates/wifi.html:131
+msgid "Not connected to any network."
+msgstr ""
+
+#: templates/wifi.html:132
+msgid "Scanning for networks…"
+msgstr ""
+
+#: templates/wifi.html:133
+msgid "No networks found. Try Rescan."
+msgstr ""
+
+#: templates/wifi.html:134
+msgid "Secured"
+msgstr ""
+
+#: templates/wifi.html:135
+msgid "Saved - no password needed"
+msgstr ""
+
+#: templates/wifi.html:136
+msgid "Switching network. Watch the TV to see what happens."
+msgstr ""
+
+#: templates/wifi.html:137
+msgid "Enter or choose a network name first."
+msgstr ""
+
+#: templates/wifi.html:138
+msgid "This network is secured. Type its password to join."
+msgstr ""
+
+#: templates/wifi.html:139
+msgid "Switch network?"
+msgstr ""
+
+#: templates/wifi.html:140
+#, python-brace-format
+msgid ""
+"PiKaraoke will join \"{network}\". Every phone on the hotspot, including "
+"this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+
+#: templates/wifi.html:141
+msgid "Switch"
+msgstr ""
+
+#: templates/wifi.html:142
+msgid "Could not reach PiKaraoke to switch networks."
 msgstr ""
 
