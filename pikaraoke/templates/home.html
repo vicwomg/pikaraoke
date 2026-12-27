@@ -359,17 +359,20 @@
 		setWatchOpen(watchOpen);
 	}
 
-	// Drift-correct the watch video against the room clock, exactly as a slave
-	// splash does: a gap over 2s seeks, a smaller one nudges the rate up to 10%.
+	// Drift-correct the watch video against the room clock. Unlike a slave splash,
+	// this video is muted and only there to read the lyrics, so catch-up can be
+	// blunt: a seek costs nothing audible. Snap on any gap over 1s, and close the
+	// residual at up to 50% off normal speed so a small lag clears in a second or
+	// two rather than the ten a gentle nudge would take.
 	function syncWatch(position) {
 		var v = watchVideo();
 		if (!v || !watchAttachedUrl) return;
 		if (!(v.currentTime > 0 && !v.paused && !v.ended && v.readyState > 2)) return;
 		var drift = position - v.currentTime;
-		if (Math.abs(drift) > 2) {
+		if (Math.abs(drift) > 1) {
 			v.currentTime = position;
 		} else {
-			v.playbackRate = Math.abs(drift) < 0.05 ? 1 : 1 + Math.max(-0.1, Math.min(0.1, drift / 2));
+			v.playbackRate = Math.abs(drift) < 0.05 ? 1 : 1 + Math.max(-0.5, Math.min(0.5, drift));
 		}
 	}
 
