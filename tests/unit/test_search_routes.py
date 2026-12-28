@@ -35,7 +35,6 @@ def app():
             ("/browse", "files.browse"),
             ("/info", "info.info"),
             ("/api/download", "search_api.download"),
-            ("/api/preview", "search_api.preview"),
             ("/upload", "upload.upload_page"),
         ],
     )
@@ -264,21 +263,6 @@ class TestDownloadRequiresName:
 
         assert self._download(api_client, body).status_code == 422
         mock_get_instance.assert_not_called()
-
-    @pytest.mark.parametrize(
-        "bad_url",
-        [
-            "--batch-file=/etc/hostname",
-            "http://127.0.0.1:8080/internal",
-            "https://evil.com/watch?v=dQw4w9WgXcQ",
-        ],
-    )
-    @patch("pikaraoke.routes.search_api.get_stream_url")
-    def test_non_youtube_or_option_url_refused_on_preview(
-        self, mock_get_stream_url, api_client, bad_url
-    ):
-        assert api_client.get(f"/api/preview?url={bad_url}").status_code == 422
-        mock_get_stream_url.assert_not_called()
 
     @pytest.mark.parametrize(
         "input_url",

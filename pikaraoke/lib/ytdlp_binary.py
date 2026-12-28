@@ -138,7 +138,7 @@ def _download_and_verify(asset: str, dest: str) -> bool:
     matches, so a half-written or tampered file never becomes the live binary.
     """
     # Lazy so importing this module never pulls requests in ahead of gevent's
-    # monkey-patching (mirrors youtube_dl._serves_bytes).
+    # monkey-patching.
     import requests
 
     tmp = dest + ".download"

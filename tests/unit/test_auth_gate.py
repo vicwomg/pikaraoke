@@ -39,7 +39,6 @@ EXPECTED_PUBLIC_ENDPOINTS = {
     "queue_api.retry_download_error",
     "search.search",
     "search_api.download",
-    "search_api.preview",
     "sessions.history",
     "sessions.rankings",
     "sessions_api.get_plays",
