@@ -1,4 +1,4 @@
-"""API for previewing and downloading YouTube results."""
+"""API for downloading YouTube results."""
 
 import flask_babel
 from flask import jsonify
@@ -8,7 +8,7 @@ from marshmallow import Schema, ValidationError, fields, validate, validates_sch
 from pikaraoke.lib.auth import public
 from pikaraoke.lib.current_app import get_karaoke_instance
 from pikaraoke.lib.singer_manager import SINGER_NAME_MAX_LENGTH
-from pikaraoke.lib.youtube_dl import canonical_youtube_url, get_stream_url
+from pikaraoke.lib.youtube_dl import canonical_youtube_url
 
 _ = flask_babel.gettext
 
@@ -18,17 +18,9 @@ search_api_bp = Blueprint("search_api", __name__)
 def _validate_youtube_target(value: str, field_name: str) -> str:
     canonical = canonical_youtube_url(value)
     if canonical is None:
-        # MSG: Error when a download or preview URL is not a valid YouTube video URL or ID
+        # MSG: Error when a download URL is not a valid YouTube video URL or ID
         raise ValidationError(_("Invalid YouTube URL"), field_name)
     return canonical
-
-
-class PreviewQuery(Schema):
-    url = fields.String(required=True, metadata={"description": "YouTube video URL to preview"})
-
-    @validates_schema
-    def check_url(self, data, **kwargs):
-        data["url"] = _validate_youtube_target(data["url"], "url")
 
 
 class DownloadBody(Schema):
@@ -56,17 +48,6 @@ class DownloadBody(Schema):
             # MSG: Error when a singer name contains disallowed HTML angle brackets
             raise ValidationError(_("Invalid singer name"), "song_added_by")
         data["song_url"] = _validate_youtube_target(data["song_url"], "song_url")
-
-
-@search_api_bp.route("/api/preview")
-@public
-@search_api_bp.arguments(PreviewQuery, location="query")
-def preview(query):
-    """Get a direct stream URL for previewing a YouTube video."""
-    stream_url = get_stream_url(query["url"])
-    if stream_url is None:
-        return jsonify({"error": "Could not fetch stream URL"}), 500
-    return jsonify({"stream_url": stream_url})
 
 
 @search_api_bp.route("/api/download", methods=["POST"])

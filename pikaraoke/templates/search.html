@@ -26,7 +26,6 @@
 	/* Thumbnail: full width on mobile, fixed 200px on desktop */
 	#search-results .img-wrapper {
 		position: relative;
-		cursor: pointer;
 		width: 100%;
 		flex-shrink: 0;
 	}
@@ -83,66 +82,32 @@
 		box-shadow: 0px 0px 3px 1px var(--bulma-text-weak);
 	}
 
-	/* Semi-transparent circle behind the play icon */
-	#search-results .img-wrapper::before {
-		content: "";
+	/* The thumbnail links out to the video. Bulma has no image-overlay, so the
+	   disc is bespoke; the glyph is a Phosphor element like elsewhere, never a
+	   CSS codepoint a font regen could shift. */
+	#search-results .play-overlay {
 		position: absolute;
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -50%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 80px;
 		height: 80px;
-		background-color: color-mix(in srgb, var(--bulma-black) 60%, transparent);
 		border-radius: 50%;
+		background-color: color-mix(in srgb, var(--bulma-black) 60%, transparent);
+		color: var(--bulma-white);
+		font-size: 2rem;
 		opacity: 0.7;
-		transition: opacity 0.3s ease;
+		transition: all 0.3s ease;
 		pointer-events: none;
 		z-index: 1;
 	}
 
-	#search-results .img-wrapper::after {
-		font-family: "Phosphor";
-		content: "\e3d0";
-		position: absolute;
-		top: 50%;
-		left: 51%;
-		transform: translate(-50%, -50%);
-		font-size: 2rem;
-		color: var(--bulma-white);
-		opacity: 0.9;
-		transition: all 0.3s ease;
-		text-shadow: 0 0 10px color-mix(in srgb, var(--bulma-black) 80%, transparent);
-		pointer-events: none;
-		z-index: 2;
-	}
-
-	/* Hover: full opacity and slight scale on desktop */
-	#search-results .img-wrapper:hover::before {
+	#search-results .img-wrapper:hover .play-overlay {
 		opacity: 1;
-	}
-
-	#search-results .img-wrapper:hover::after {
-		opacity: 1;
-		transform: translate(-50%, -50%) scale(1.2);
-	}
-
-	.video-container {
-		aspect-ratio: 16 / 9;
-		position: relative;
-	}
-	.video-container video {
-		width: 100%;
-		height: 100%;
-	}
-	/* Overlays the dead player so the modal keeps its shape. */
-	#modal-video-error {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		max-width: 90%;
-		text-align: center;
-		z-index: 12;
+		transform: translate(-50%, -50%) scale(1.1);
 	}
 
 	.duration-badge,
@@ -168,34 +133,6 @@
 		font-weight: 600;
 	}
 
-	/* Loading overlay for the video preview modal.
-	   Bulma's is-loading only styles buttons/controls, not arbitrary divs,
-	   so we define the spinner here for .modal-content. */
-	.modal-content.is-loading {
-		position: relative;
-	}
-	.modal-content.is-loading::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		background: color-mix(in srgb, var(--bulma-black) 60%, transparent);
-		z-index: 10;
-	}
-	.modal-content.is-loading::after {
-		content: "";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: 2.5rem;
-		height: 2.5rem;
-		margin-top: -1.25rem;
-		margin-left: -1.25rem;
-		border: 3px solid color-mix(in srgb, var(--bulma-white) 30%, transparent);
-		border-top-color: var(--bulma-white);
-		border-radius: 50%;
-		animation: spinAround 0.6s linear infinite;
-		z-index: 11;
-	}
 </style>
 <script>
 	$(function () {
@@ -398,92 +335,6 @@
 				restoreChoice($(this).closest(".search_result_items_actions"));
 			});
 		});
-
-		const previewModal = document.getElementById("modal-js-example");
-		const previewVideo = document.getElementById("modal-video");
-		const previewContent = previewModal.querySelector(".modal-content");
-		const previewCloseButton = previewModal.querySelector(".modal-close");
-		const previewError = document.getElementById("modal-video-error");
-
-		// Fetching a stream URL takes seconds, long enough to close the modal or click
-		// another thumbnail, so only the response for the preview on screen is applied.
-		let previewRequestId = 0;
-		let previewPageUrl = null;
-		let previewRetried = false;
-
-		// A refused stream is common enough that one silent re-request beats a failure,
-		// whether the server gave up or the browser could not play what it returned.
-		const retryOrFailPreview = function () {
-			if (!previewRetried) {
-				previewRetried = true;
-				previewContent.classList.add("is-loading");
-				requestPreview(previewPageUrl, previewRequestId);
-				return;
-			}
-			previewContent.classList.remove("is-loading");
-			previewError.style.display = "block";
-		};
-
-		const requestPreview = function (videoUrl, requestId) {
-			$.ajax({
-				url: "{{ url_for('search_api.preview') }}" + "?url=" + encodeURIComponent(videoUrl),
-				type: "get",
-				success: function (data) {
-					if (requestId !== previewRequestId) return;
-					previewVideo.src = data.stream_url;
-					previewVideo.load();
-					previewVideo.play().catch(function () {});
-				},
-				error: function () {
-					if (requestId !== previewRequestId) return;
-					retryOrFailPreview();
-				},
-			});
-		};
-
-		// Registered once; clearing the spinner is idempotent.
-		previewVideo.addEventListener("playing", function () {
-			previewContent.classList.remove("is-loading");
-			previewError.style.display = "none";
-		});
-		previewVideo.addEventListener("error", function () {
-			// Detaching the source during teardown also fires error; ignore that.
-			if (!previewModal.classList.contains("is-active")) return;
-			retryOrFailPreview();
-		});
-
-		const closePreview = function () {
-			previewRequestId++;
-			previewModal.classList.remove("is-active");
-			previewContent.classList.remove("is-loading");
-			previewError.style.display = "none";
-			previewVideo.pause();
-			// Detach rather than set src="", which resolves to the page URL and makes
-			// the browser fetch this HTML as media.
-			previewVideo.removeAttribute("src");
-			previewVideo.load();
-		};
-
-		previewCloseButton.onclick = closePreview;
-		previewModal.querySelector(".modal-background").onclick = closePreview;
-
-		$("#search-results").on("click", ".img-wrapper", function () {
-			const videoUrl = $(this).data("url");
-			const requestId = ++previewRequestId;
-			previewPageUrl = videoUrl;
-			previewRetried = false;
-
-			previewModal.classList.add("is-active");
-			previewContent.classList.add("is-loading");
-			previewError.style.display = "none";
-			previewCloseButton.focus();
-
-			// Unlock autoplay on iOS: Safari only ties play() to a gesture when it is
-			// called in the handler. load() aborts this promise, so nothing chains to it.
-			previewVideo.play().catch(function () {});
-
-			requestPreview(videoUrl, requestId);
-		});
 	});
 
 	function isYoutubeURL(s) {
@@ -609,9 +460,16 @@
 			{% for result in search_results %}
 			{% set local_path = library_matches.get(result.video_id) %}
 			<li data-ytID="{{result.video_id}}" data-ytTitle="{{result.title}}" value="{{result.url}}" data-index="{{loop.index0}}">
-				<div class="img-wrapper" data-url="{{result.url}}">
+				<a
+					class="img-wrapper"
+					href="{{result.url}}"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="{{ result.title }}"
+				>
 					<div class="img-frame">
 						<img src="https://img.youtube.com/vi/{{result.video_id}}/mqdefault.jpg" />
+						<span class="play-overlay"><i class="ph ph-play"></i></span>
 						{# On the thumbnail rather than after the title: titles wrap, so a tag
 						   trailing the text lands wherever the last line happens to end. #}
 						{% if local_path %}
@@ -620,7 +478,7 @@
 						{% endif %}
 						{% if result.duration %}<span class="duration-badge">{{ result.duration }}</span>{% endif %}
 					</div>
-				</div>
+				</a>
 				<div class="search_result_items_meta">
 					<div>
 						{{result.title}}
@@ -660,18 +518,6 @@
 			</li>
 			{% endfor %}
 		</ul>
-		<div id="modal-js-example" class="modal">
-			<div class="modal-background"></div>
-			<div class="modal-content">
-				<div class="video-container">
-					<video id="modal-video" controls></video>
-					<div id="modal-video-error" class="notification is-danger" style="display: none">
-						{% trans %}Preview unavailable for this video. Use the YouTube link on the result to watch it.{% endtrans %}
-					</div>
-				</div>
-			</div>
-			<button class="modal-close is-large" aria-label="close"></button>
-		</div>
 	</div>
 </div>
 {% else %} {% endif %} {% endblock %}
