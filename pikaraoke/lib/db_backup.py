@@ -27,6 +27,9 @@ DURABLE_TABLES: tuple[str, ...] = (
     "plays",
     "singer_songs",
     "singer_preferences",
+    "playlists",
+    "playlist_songs",
+    "playlist_members",
 )
 
 

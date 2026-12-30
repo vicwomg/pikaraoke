@@ -109,7 +109,7 @@ class TestInit:
 
     def test_user_version(self, db):
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
-        assert ver == 5
+        assert ver == 6
 
     def test_fresh_schema_has_the_new_v2_columns(self, db):
         assert _NEW_IN_V2 <= _song_columns(db._conn)
@@ -196,7 +196,7 @@ class TestSchemaV2Migration:
         db = KaraokeDatabase(legacy_db_path)
         ver = db._conn.execute("PRAGMA user_version").fetchone()[0]
         db.close()
-        assert ver == 5
+        assert ver == 6
 
     def test_existing_row_survives_with_nulls_in_the_new_columns(self, legacy_db_path):
         db = KaraokeDatabase(legacy_db_path)
@@ -374,7 +374,7 @@ class TestSchemaV4Migration:
         version = db.schema_version
         db.close()
         assert "room" in columns
-        assert version == 5
+        assert version == 6
 
     def test_existing_session_reads_as_the_default_room(self, v3_db_path):
         db = KaraokeDatabase(v3_db_path)
@@ -427,7 +427,7 @@ class TestSchemaV5Migration:
         version = db.schema_version
         got = db.get_duration("/songs/zipped.zip")
         db.close()
-        assert version == 5
+        assert version == 6
         assert got is None
 
     def test_exact_cdg_duration_is_kept(self, v4_db_path):
