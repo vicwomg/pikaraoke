@@ -24,6 +24,7 @@ Love PiKaraoke? This project is independently maintained and free for everyone t
 - [Quick Install](#quick-install)
 - [Manual Installation](#manual-installation-advanced-users)
 - [Usage](#usage)
+- [Playlists](#playlists)
 - [Docker](#docker-instructions)
 - [Screenshots](#screenshots)
 - [Contributing](#contributing)
@@ -102,6 +103,19 @@ To upgrade to the latest version of pikaraoke, run:
 ```sh
 uv tool upgrade pikaraoke
 ```
+
+## Playlists
+
+1. Open **Menu → Playlists**. Sign in with your singer name and password, or choose a password for a new profile.
+2. Create a list. In **Songs**, **Rankings** or **Play History**, tap the three dots beside a local song and choose **Add to playlist**.
+3. Use **Queue all**, **Shuffle** or a single song’s queue button. Queue limits and duplicate checks still apply. Shuffle leaves the saved order intact.
+4. Open **Share & manage** and enter another protected singer name. Viewers can queue songs. Editors can also add, remove, import and reorder tracks. Changes appear live.
+
+Owners and signed-in, password-authenticated admins can rename, delete and manage access. Admins also need a singer login. With no admin password, each singer sees only their own and shared playlists. Deleting a list keeps the media files. Deleting a song from the library removes its playlist entries.
+
+### Import from an export file
+
+Open a playlist and choose **Import a playlist**. Select a Spotify account playlist JSON export (choose a list if the file contains several) or a UTF-8 CSV with **Track Name** and **Artist Name(s)** columns. Preview matches before choosing **Add matches**. Up to 1,000 tracks per import. Missing or ambiguous matches are skipped. Imports use the local song library and require no Spotify credentials or downloads.
 
 ## Docker instructions
 

@@ -212,6 +212,7 @@
 		// an add that fails. Favouriting needs the song in the library too, so it
 		// rides the same condition as the queue action.
 		$("#opt-add-queue").toggle(!!path);
+		$("#opt-playlist-history").toggle(!!path);
 		$("#opt-favourite-play").toggle(!!path);
 		$("#opt-song-gone").toggle(!path);
 		window.setFavouriteItem(starred, $("#opt-favourite-play"));
@@ -307,6 +308,8 @@
 				// Shared with every other page's add, so the three cannot drift: it
 				// resolves the singer, posts, and re-fetches on a first naming.
 				window.enqueueSong(encodeURIComponent(path));
+			} else if (action === "playlist") {
+				window.playlists.pick(path, $trigger.data("song"));
 			} else if (action === "favourite") {
 				// Path is raw here; encode it to match the pre-encoded form the other
 				// pages send. The favourite:changed listener above syncs every row.
@@ -491,6 +494,10 @@
 				{% trans %}Add to queue{% endtrans %}
 			</a>
 			{# Icon and label are set by setFavouriteItem() from the play's starred state. #}
+			<a id="opt-playlist-history" data-action="playlist" class="panel-block py-3" href="#">
+				<span class="icon mr-2"><i class="ph ph-playlist"></i></span>
+				{% trans %}Add to playlist{% endtrans %}
+			</a>
 			<a id="opt-favourite-play" class="panel-block py-3" href="#" data-action="favourite">
 				<span class="icon mr-2"><i class="ph ph-plus"></i></span>
 				<span class="opt-fav-label"></span>

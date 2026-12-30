@@ -1085,3 +1085,36 @@ td {
   color: var(--bulma-dark) !important;
 }
 
+
+/* Keep playlist actions reachable alongside long track names on narrow phones. */
+#playlist-page [hidden], #playlist-page[hidden] { display: none !important; }
+#playlist-page .control.is-expanded, .pl-label { min-width: 0; }
+#playlist-page, .pl-label, .pl-picker { overflow-wrap: anywhere; }
+.pl-row {
+  display: flex;
+  width: 100%;
+  gap: .4rem;
+  align-items: center;
+  padding: .75rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--bulma-border, #444);
+}
+button.pl-row:hover { color: var(--bulma-primary, turquoise); }
+.pl-label { flex: 1; }
+.pl-row .button { padding: .55rem; min-width: 2.35rem; min-height: 2.35rem; }
+.pl-picker {
+  margin: auto;
+  color: inherit;
+  background: var(--bulma-scheme-main, #20242c);
+  border: 1px solid var(--bulma-border, #444);
+  border-radius: .8rem;
+  width: min(92vw, 28rem);
+  padding: 1.25rem;
+}
+.pl-picker::backdrop { background: rgb(0 0 0 / 65%); }
+@media (max-width: 520px) {
+  #pl-tracks .pl-row { flex-wrap: wrap; justify-content: flex-end; }
+  #pl-tracks .pl-label { flex-basis: 100%; }
+  #pl-share { flex-wrap: wrap; gap: .4rem; }
+  #pl-share .control.is-expanded { flex-basis: 100%; }
+}

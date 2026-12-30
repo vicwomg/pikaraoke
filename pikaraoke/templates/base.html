@@ -12,6 +12,7 @@
   <script src="{{  url_for('static', filename='js.cookie-3.0.5.min.js') }}"></script>
   <script src="{{  url_for('static', filename='socket.io-4.8.3.min.js') }}"></script>
   <script src="{{  url_for('static', filename='spa-navigation.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/playlists.js') }}"></script>
   <link rel="stylesheet" href="{{  url_for('static', filename='bulma.min.css') }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='phosphor/regular/style.css') }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='custom.css') }}">
@@ -711,6 +712,12 @@
         window.enqueueSong($modal.data("song"));
       });
 
+      $(document).off("click", "#opt-playlist").on("click", "#opt-playlist", function (e) {
+        e.preventDefault();
+        const path = $("#song-options-modal").removeClass("is-active").data("song");
+        window.playlists.pick(decodeURIComponent(path), $("#song-options-title").text());
+      });
+
       $(document).off("click", "#song-options-modal #opt-favourite");
       $(document).on("click", "#song-options-modal #opt-favourite", function (e) {
         e.preventDefault();
@@ -954,6 +961,10 @@
          on come first, then a divider and Info last as the "about this box" page. #}
       <div class="navbar-menu mr-0" id="menu">
         <div class="navbar-end">
+          <a id="playlists" class="navbar-item" href="{{ base_path }}/playlists">
+            <span class="icon"><i class="ph ph-playlist"></i></span>
+            <span>{% trans %}Playlists{% endtrans %}</span>
+          </a>
           <a id="rankings" class="navbar-item" href="{{ url_for('sessions.rankings') }}">
             <span class="icon"><i class="ph ph-trophy"></i></span>
             {# MSG: Menu link to the most-played songs and most active singers. #}

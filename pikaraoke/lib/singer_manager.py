@@ -463,19 +463,48 @@ class SingerManager:
         if loser is None or survivor is None or loser["id"] == survivor["id"]:
             return False
         loser_id, survivor_id = loser["id"], survivor["id"]
-        self.db.execute(
-            "UPDATE plays SET singer_id = ? WHERE singer_id = ?", (survivor_id, loser_id)
-        )
-        self.db.execute(
-            "UPDATE OR IGNORE singer_songs SET singer_id = ? WHERE singer_id = ?",
-            (survivor_id, loser_id),
-        )
-        self.db.execute(
-            "UPDATE OR IGNORE singer_preferences SET singer_id = ? WHERE singer_id = ?",
-            (survivor_id, loser_id),
-        )
-        self.db.execute("UPDATE singers SET merged_into = ? WHERE id = ?", (survivor_id, loser_id))
+        with self.db.transaction() as conn:
+            conn.execute("UPDATE plays SET singer_id = ? WHERE singer_id = ?", (survivor_id, loser_id))
+            for table in ("singer_songs", "singer_preferences"):
+                conn.execute(
+                    f"UPDATE OR IGNORE {table} SET singer_id = ? WHERE singer_id = ?",
+                    (survivor_id, loser_id),
+                )
+            self._merge_playlists(conn, loser_id, survivor_id)
+            conn.execute("UPDATE singers SET merged_into = ? WHERE id = ?", (survivor_id, loser_id))
         return True
+
+    @staticmethod
+    def _merge_playlists(conn, loser_id: int, survivor_id: int) -> None:
+        """Keep both sets of lists even when the two singers used the same title."""
+        for row in conn.execute(
+            "SELECT id, name FROM playlists WHERE owner_id = ?", (loser_id,)
+        ).fetchall():
+            title = row["name"]
+            number = 1
+            while conn.execute(
+                "SELECT 1 FROM playlists WHERE owner_id = ? AND name = ?", (survivor_id, title)
+            ).fetchone():
+                number += 1
+                suffix = f" ({number})"
+                title = row["name"][:100 - len(suffix)] + suffix
+            conn.execute(
+                "UPDATE playlists SET owner_id = ?, name = ? WHERE id = ?",
+                (survivor_id, title, row["id"]),
+            )
+        conn.execute(
+            "UPDATE playlist_songs SET added_by = ? WHERE added_by = ?", (survivor_id, loser_id)
+        )
+        # A surviving membership wins conflicts. An owner needs no membership.
+        conn.execute(
+            "UPDATE OR IGNORE playlist_members SET singer_id = ? WHERE singer_id = ?",
+            (survivor_id, loser_id),
+        )
+        conn.execute(
+            """DELETE FROM playlist_members WHERE singer_id = ? OR
+               (singer_id = ? AND playlist_id IN (SELECT id FROM playlists WHERE owner_id = ?))""",
+            (loser_id, survivor_id, survivor_id),
+        )
 
     def delete_singer(self, name: str) -> bool:
         """Remove a singer row, cascading its favourites, preferences and tombstones.

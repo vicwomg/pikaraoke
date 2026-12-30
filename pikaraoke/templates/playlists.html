@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block scripts %}
+<script>$(function () { window.playlists.mount(); });</script>
+{% endblock %}
+{% block content %}
+<section id="playlist-page">
+  <p id="pl-status" role="status" class="mb-3">{% trans %}Loading playlists…{% endtrans %}</p>
+  <div id="pl-login" hidden>
+    <p class="mb-3">{% trans %}Enter your singer name and password. If you’re new, choose a password to keep your playlists private.{% endtrans %}</p>
+    <button class="button is-primary js-open-identity">{% trans %}Singer profile{% endtrans %}</button>
+  </div>
+  <div id="pl-library" hidden>
+    <form id="pl-new" class="field has-addons mb-5">
+      <div class="control is-expanded"><input class="input" required maxlength="100" aria-label="Playlist name" placeholder="{{ _('New playlist name') }}"></div>
+      <div class="control"><button class="button is-primary">{% trans %}Create{% endtrans %}</button></div>
+    </form>
+    <div id="pl-lists"></div>
+  </div>
+  <div id="pl-detail" hidden>
+    <button class="button is-small is-light mb-4" id="pl-back">← {% trans %}All playlists{% endtrans %}</button>
+    <h2 id="pl-name" class="title is-4 mb-2"></h2>
+    <p id="pl-meta" class="has-text-grey-light mb-4"></p>
+    <div class="buttons">
+      <button id="pl-all" class="button is-primary">{% trans %}Queue all{% endtrans %}</button>
+      <button id="pl-shuffle" class="button">{% trans %}Shuffle{% endtrans %}</button>
+      <a id="pl-add" class="button" href="{{ base_path }}/browse">{% trans %}Add songs{% endtrans %}</a>
+    </div>
+    <details id="pl-import" class="mb-4">
+      <summary class="has-text-link is-clickable">{% trans %}Import a playlist{% endtrans %}</summary>
+      <p class="help mb-3">Choose a Spotify playlist JSON export or a CSV with Track Name and Artist Name(s). Only matching songs in this library will be added.</p>
+      <input id="pl-file" type="file" accept=".csv,.json" aria-label="Playlist export" style="max-width:100%">
+      <select class="input my-2" id="pl-source" aria-label="Source playlist" hidden></select>
+      <div id="pl-preview" class="my-3" style="max-height:35vh;overflow:auto"></div>
+      <button id="pl-confirm" hidden class="button is-primary">Add matches</button>
+    </details>
+    <details id="pl-manage" class="mb-4">
+      <summary class="has-text-link is-clickable">{% trans %}Share & manage{% endtrans %}</summary>
+      <form id="pl-share" class="field has-addons mt-3">
+        <div class="control is-expanded"><input class="input" required maxlength="30" aria-label="Singer name" placeholder="{{ _('Singer name') }}"></div>
+        <div class="control select"><select aria-label="Access"><option value="viewer">Viewer</option><option value="editor">Editor</option></select></div>
+        <div class="control"><button class="button is-primary">{% trans %}Share{% endtrans %}</button></div>
+      </form>
+      <p class="help">{% trans %}Share with a protected singer name. Viewers can queue songs. Editors can also add, remove and reorder them.{% endtrans %}</p>
+      <div id="pl-members"></div>
+      <div class="buttons mt-4">
+        <button id="pl-rename" class="button is-small">{% trans %}Rename{% endtrans %}</button>
+        <button id="pl-delete" class="button is-small is-danger is-outlined">{% trans %}Delete playlist{% endtrans %}</button>
+      </div>
+    </details>
+    <div id="pl-tracks"></div>
+  </div>
+</section>
+{% endblock %}

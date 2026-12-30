@@ -18,6 +18,7 @@ from pikaraoke.routes.info import info_bp
 from pikaraoke.routes.library_api import library_bp
 from pikaraoke.routes.metadata_api import metadata_bp
 from pikaraoke.routes.now_playing import nowplaying_bp
+from pikaraoke.routes.playlists import playlist_api, playlists_bp
 from pikaraoke.routes.preferences import preferences_bp
 from pikaraoke.routes.queue import queue_bp
 from pikaraoke.routes.queue_api import queue_api_bp
@@ -39,6 +40,7 @@ from pikaraoke.routes.wifi_api import wifi_api_bp
 # script against.
 API_BLUEPRINTS = [
     auth_api_bp,
+    playlist_api,
     queue_api_bp,
     search_api_bp,
     preferences_bp,
@@ -56,6 +58,7 @@ API_BLUEPRINTS = [
 INTERNAL_BLUEPRINTS = [
     home_bp,
     admin_bp,
+    playlists_bp,
     queue_bp,
     search_bp,
     sessions_bp,
