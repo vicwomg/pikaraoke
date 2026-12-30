@@ -85,7 +85,7 @@
       // {# MSG: Title of the dialog confirming deletion of a song file from the library. #}
       deleteSongTitle: {{ _('Delete song') | tojson }},
       // {# MSG: Body of the dialog confirming deletion of a song file from the library. #}
-      confirmDeleteFromLibrary: {{ _("Delete this song from the library?") | tojson }},
+      confirmDeleteFromLibrary: {{ _("Permanently delete this song and its files from the library for everyone?") | tojson }},
       // {# MSG: Label showing the number of semitones for pitch shift. {value} is replaced with a number like +3 or -2. #}
       semitonesLabel: {{ _("{value} semitones") | tojson }},
       // {# MSG: Confirmation dialog when changing the key/pitch of a song. {label} is replaced with a label like "+3 semitones". #}
@@ -701,6 +701,8 @@
         $("#song-options-title").text($t.attr("data-title") || "");
         setFavouriteItem($t.attr("data-starred") === "1");
         var editUrl = $t.attr("data-edit-url") || "";
+        var deleteUrl = $t.attr("data-delete-url") || "";
+        $("#opt-delete-file").toggle(!!deleteUrl).attr("href", deleteUrl || "#");
         $("#opt-edit").toggle(!!editUrl).attr("href", editUrl || "#");
         $modal.addClass("is-active");
       });

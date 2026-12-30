@@ -617,6 +617,7 @@
         $(document).on('click', '.confirm-delete-file', function(e) {
             e.preventDefault();
             var href = this.href;
+            $(this).closest('#song-options-modal').removeClass('is-active');
             var t = window.translations || {};
             window.confirmAction({
                 title: t.deleteSongTitle,

@@ -82,6 +82,15 @@ def _browse(
         return client.get("/browse" + query)
 
 
+def test_library_delete_action_admin_only(client, app):
+    songs = ["/songs/A & B.mp4"]
+    admin = _browse(client, app, songs).data
+    assert b'id="opt-delete-file"' in admin
+    assert b'data-delete-url="/files/delete?song=' in admin
+    guest = _browse(client, app, songs, admin=False).data
+    assert b'id="opt-delete-file"' not in guest and b'data-delete-url=' not in guest
+
+
 class TestFilter:
     def test_q_narrows_the_list(self, client, app):
         songs = ["/songs/Abba - Waterloo.mp4", "/songs/Queen - Bohemian Rhapsody.mp4"]

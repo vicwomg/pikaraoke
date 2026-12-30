@@ -46,7 +46,7 @@
 		</td>
 		<td class="action-cell">
 			{# One trigger per row opens the shared options modal (queue, favourite,
-			   and rename for admins). data-starred seeds its favourite state from
+			   and rename or delete for admins). data-starred seeds its favourite state from
 			   this device's favourites, resolved once per render. #}
 			<a
 				class="song-options-trigger has-text-grey-light"
@@ -55,6 +55,7 @@
 				data-title="{{display_name}}"
 				data-starred="{% if is_fav %}1{% else %}0{% endif %}"
 				{% if admin %}data-edit-url="{{url_for('files.edit_file')}}?song={{encoded}}&referrer={{url_escape(current_url)}}"{% endif %}
+				{% if admin %}data-delete-url="{{url_for('files.delete_file')}}?song={{encoded}}&referrer={{url_escape(current_url)}}"{% endif %}
 				title="{{ _('Options') | forceescape }}"
 				aria-label="{{ _('Options') | forceescape }}"
 				><span class="icon"><i class="ph ph-dots-three-vertical"></i></span>

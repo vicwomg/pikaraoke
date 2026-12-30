@@ -29,6 +29,12 @@
 				{# MSG: Row-options menu item, admin only, which opens the rename page. #}
 				{% trans %}Rename{% endtrans %}
 			</a>
+			{% if admin %}
+			<a id="opt-delete-file" class="panel-block py-3 has-text-danger confirm-delete-file" href="#">
+				<span class="icon mr-2"><i class="ph ph-trash"></i></span>
+				{% trans %}Delete from library{% endtrans %}
+			</a>
+			{% endif %}
 		</section>
 	</div>
 </div>
