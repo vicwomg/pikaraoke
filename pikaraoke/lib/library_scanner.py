@@ -183,7 +183,8 @@ class LibraryScanner:
     def _walk_disk(self, songs_dir: str) -> set[str]:
         """Walk the directory tree and collect paths of valid song files."""
         found: set[str] = set()
-        for dirpath, _dirnames, filenames in os.walk(songs_dir):
+        for dirpath, dirs, filenames in os.walk(songs_dir):
+            dirs[:] = [d for d in dirs if not d.startswith(".pika-stage-")]
             for filename in filenames:
                 if os.path.splitext(filename)[1].lower() in _VALID_EXTENSIONS:
                     found.add(os.path.join(dirpath, filename))

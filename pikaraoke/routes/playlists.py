@@ -1,6 +1,5 @@
 """Playlist pages and API. Public to the host gate, protected by singer sessions."""
 
-import csv
 import random
 import sqlite3
 
@@ -14,14 +13,11 @@ from pikaraoke.lib.current_app import (
     broadcast_event,
     current_singer_id,
     current_singer_name,
-    get_admin_auth,
     get_karaoke_instance,
     get_site_name,
-    is_admin,
 )
-from pikaraoke.lib.playlist_import import match_csv
 from pikaraoke.lib.playlist_manager import PlaylistManager
-from pikaraoke.lib.singer_manager import normalize_name
+from pikaraoke.lib.youtube_dl import canonical_youtube_url, get_youtube_id_from_url
 
 playlists_bp = Blueprint("playlists", __name__)
 playlist_api = Blueprint("playlist_api", __name__, url_prefix="/api/playlists")
@@ -38,8 +34,9 @@ class Name(Schema):
     name = fields.String(required=True, validate=validate.Length(min=1, max=100))
 
 
-class Member(Name):
-    role = fields.String(required=True, validate=validate.OneOf(["viewer", "editor"]))
+class Video(Schema):
+    video_id = fields.String(required=True, validate=validate.Regexp(r"^[a-zA-Z0-9_-]{11}\Z"))
+    title = fields.String(required=True, validate=validate.Length(min=1, max=500))
 
 
 class Track(Schema):
@@ -53,7 +50,7 @@ class Order(Schema):
 
 class Queue(Schema):
     shuffle = fields.Boolean(load_default=False)
-    song_id = fields.Integer(strict=True, validate=validate.Range(min=1))
+    entry_id = fields.Integer(strict=True, validate=validate.Range(min=1))
 
 
 def _error(message, status=400):
@@ -74,9 +71,7 @@ def authorize():
     singer = k.singer_manager.find(name) if name and singer_id else None
     if not singer or singer["id"] != singer_id or k.singer_manager.merged_into_name(name):
         return _error(_("Log in to a password-protected singer profile to use playlists."), 401)
-    # When no admin password is configured, is_admin() is true for every guest.
-    moderate = get_admin_auth().is_password_set() and is_admin()
-    g.playlists = PlaylistManager(k.db, moderator=moderate)
+    g.playlists = PlaylistManager(k.db)
     g.singer = singer
     raw_id = (request.view_args or {}).get("pid")
     if raw_id is not None:
@@ -85,20 +80,6 @@ def authorize():
         g.playlist = g.playlists.get_playlist(raw_id, singer_id)
         if not g.playlist:
             return _error(_("Playlist not found"), 404)
-        role = g.playlist["role"]
-        if request.method in ("GET", "HEAD", "OPTIONS") or request.endpoint == "playlist_api.queue":
-            return None
-        if role in ("owner", "admin"):
-            return None
-        if role == "editor" and request.endpoint in {
-            "playlist_api.add",
-            "playlist_api.remove",
-            "playlist_api.order",
-            "playlist_api.preview",
-            "playlist_api.append_matches",
-        }:
-            return None
-        return _error(_("You cannot change this playlist."), 403)
 
 
 @playlist_api.after_request
@@ -110,7 +91,7 @@ def no_cache(response):
 @playlist_api.route("", methods=["GET"])
 @public
 def index():
-    """Lists owned by or shared with this singer."""
+    """Lists owned by this singer."""
     return jsonify(playlists=g.playlists.get_playlists(g.singer["id"]), singer=g.singer["name"])
 
 
@@ -131,22 +112,28 @@ def create(data):
 @playlist_api.route("/<int:pid>")
 @public
 def detail(pid):
-    """Read a playlist, including membership for the owner."""
-    sid = g.singer["id"]
-    songs = g.playlists.get_songs(pid, sid)
+    """Resolve the current file or download state for each entry."""
+    k = get_karaoke_instance()
+    songs = g.playlists.get_songs(pid, g.singer["id"])
     if songs is None:
         return _error(_("Playlist not found"), 404)
-    library = get_karaoke_instance().song_manager
+    states = k.download_manager.video_states()
     for song in songs:
-        song["label"] = library.display_name_from_path(song.pop("file_path"))
-    return jsonify(playlist=g.playlist, songs=songs, members=g.playlists.members(pid, sid))
+        path = song.pop("file_path")
+        if path and path in k.song_manager.songs:
+            song.update(label=k.song_manager.display_name_from_path(path), status="ready")
+        elif song["youtube_id"]:
+            song["status"] = states.get(canonical_youtube_url(song["youtube_id"]), "offline")
+        else:
+            song.update(label=song["label"] or _("Missing file"), status="missing")
+    return jsonify(playlist=g.playlist, songs=songs)
 
 
 @playlist_api.route("/<int:pid>", methods=["PATCH"])
 @public
 @playlist_api.arguments(Name)
 def rename(data, pid):
-    """Rename as owner or moderator."""
+    """Rename an owned playlist."""
     try:
         if not g.playlists.rename_playlist(pid, g.singer["id"], data["name"]):
             return _error(_("Playlist not found"), 404)
@@ -202,23 +189,41 @@ def order(data, pid):
     return _changed() if ok else _error(_("Cannot edit this playlist."), 403)
 
 
-@playlist_api.route("/<int:pid>/members", methods=["POST"])
-@public
-@playlist_api.arguments(Member)
-def share(data, pid):
-    """Grant or change access for a protected profile by name."""
-    if not g.playlists.share(pid, g.singer["id"], normalize_name(data["name"]), data["role"]):
-        return _error(_("Choose another singer who has set a password."), 400)
-    return _changed()
+def _download(video_id, title):
+    k = get_karaoke_instance()
+    url = canonical_youtube_url(video_id)
+    if not url or get_youtube_id_from_url(url) != video_id:
+        return _error(_("Invalid video ID"))
+    path = k.db.get_paths_by_youtube_ids([video_id]).get(video_id)
+    if path and path in k.song_manager.songs:
+        return _changed(status="ready")
+    state = k.download_manager.video_states().get(url)
+    if state not in ("pending", "downloading"):
+        k.download_manager.queue_download(url, False, g.singer["name"], title)
+        state = "pending"
+    return _changed(status=state)
 
 
-@playlist_api.route("/<int:pid>/members/<int:member>", methods=["DELETE"])
+@playlist_api.route("/<int:pid>/videos", methods=["POST"])
 @public
-def revoke(pid, member):
-    """Revoke access immediately."""
-    if member > 2**63 - 1 or not g.playlists.unshare(pid, g.singer["id"], member):
-        return _error(_("Member not found"), 404)
-    return _changed()
+@playlist_api.arguments(Video)
+def video(data, pid):
+    """Remember the selection immediately, without adding to the playback queue."""
+    title = data["title"].strip() or data["video_id"]
+    if not g.playlists.add_video(pid, g.singer["id"], data["video_id"], title):
+        return _error(_("Song already in this playlist."), 409)
+    return _download(data["video_id"], title)
+
+
+@playlist_api.route("/<int:pid>/songs/<int:track>/download", methods=["POST"])
+@public
+def retry(pid, track):
+    """Retry an unavailable entry using only the video ID saved by its owner."""
+    rows = g.playlists.get_songs(pid, g.singer["id"]) or []
+    row = next((r for r in rows if r["entry_id"] == track), None)
+    if not row or not row["youtube_id"]:
+        return _error(_("Download not found"), 404)
+    return _download(row["youtube_id"], row["label"])
 
 
 @playlist_api.route("/<int:pid>/queue", methods=["POST"])
@@ -230,8 +235,8 @@ def queue(data, pid):
     entries = g.playlists.get_songs(pid, g.singer["id"])
     if entries is None:
         return _error(_("Playlist not found"), 404)
-    if "song_id" in data:
-        entries = [row for row in entries if row["song_id"] == data["song_id"]]
+    if "entry_id" in data:
+        entries = [row for row in entries if row["entry_id"] == data["entry_id"]]
         if not entries:
             return _error(_("Song not found"), 404)
     if data["shuffle"]:
@@ -242,7 +247,7 @@ def queue(data, pid):
     reason = ""
     for row in entries:
         path = row["file_path"]
-        if path not in available:
+        if not path or path not in available:
             reason = _("Song is not in the library")
             continue
         key = k.singer_manager.get_saved_key(user, path)
@@ -252,40 +257,3 @@ def queue(data, pid):
         else:
             reason = message
     return jsonify(added=added, skipped=len(entries) - added, reason=reason)
-
-
-class Preview(Schema):
-    text = fields.String(required=True, validate=validate.Length(max=1_000_000))
-
-
-class Matches(Schema):
-    songs = fields.List(
-        fields.Integer(strict=True, validate=validate.Range(min=1, max=2**63 - 1)),
-        required=True,
-        validate=validate.Length(min=1, max=1000),
-    )
-
-
-@playlist_api.route("/<int:pid>/preview", methods=["POST"])
-@public
-@playlist_api.arguments(Preview)
-def preview(data, pid):
-    """Match track names and artists without changing the library or playlist."""
-    k = get_karaoke_instance()
-    rows = k.db.query("SELECT id, title, artist, file_path FROM songs")
-    songs = (
-        dict(row, label=k.song_manager.display_name_from_path(row["file_path"])) for row in rows
-    )
-    try:
-        return jsonify(matches=match_csv(data["text"], songs))
-    except (ValueError, csv.Error) as exc:
-        return _error(str(exc))
-
-
-@playlist_api.route("/<int:pid>/import", methods=["POST"])
-@public
-@playlist_api.arguments(Matches)
-def append_matches(data, pid):
-    """Import confirmed local tracks in playlist order."""
-    added = g.playlists.add_songs(pid, g.singer["id"], data["songs"])
-    return _changed(added=added, skipped=len(data["songs"]) - added)

@@ -16,6 +16,7 @@ from qrcode.image.pure import PyPNGImage
 from pikaraoke.lib import db_backup
 from pikaraoke.lib.alert_manager import Alert, AlertManager, socket_payload
 from pikaraoke.lib.backup_manager import BackupManager
+from pikaraoke.lib.download_cache import DownloadCache
 from pikaraoke.lib.download_manager import DownloadManager
 from pikaraoke.lib.duration_populator import DurationPopulator
 from pikaraoke.lib.events import EventSystem
@@ -379,7 +380,12 @@ class Karaoke:
         )
 
         # Initialize and start download manager
+        self.download_cache = DownloadCache(
+            self.db, self.song_manager, self.is_song_in_use, self._playback_lock
+        )
+        self._relay_to_browser("playlists_changed")
         self.download_manager = DownloadManager(
+            cache=self.download_cache,
             events=self.events,
             preferences=self.preferences,
             song_manager=self.song_manager,
@@ -1195,6 +1201,7 @@ class Karaoke:
                     # always lands before the song_ended that completes it.
                     if result.success:
                         song_id, youtube_id = self.db.get_song_identity(song["file"])
+                        self.download_cache.played(song_id)
                         self.play_history.record_play(
                             song_id,
                             youtube_id,

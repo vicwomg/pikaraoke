@@ -10,6 +10,7 @@ from flask_smorest import Blueprint
 from werkzeug.datastructures import FileStorage
 
 from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name
+from pikaraoke.lib.download_cache import CacheFull
 from pikaraoke.lib.metadata_parser import sanitize_filename
 
 _ = flask_babel.gettext
@@ -144,15 +145,19 @@ def _save_group(k, name: str, storages: list[FileStorage]) -> dict:
             return {"name": name, "ok": False, "error": reason}
 
     group_exts = {primary_ext} | {comp_ext for comp_ext, _s in companions}
-    target = _unique_target(k.download_path, safe_stem, primary_ext, group_exts)
     try:
-        primary.save(target)
-        # Companions take the primary's final stem, not their own name: a collision
-        # suffix must carry across so the player's stem-match still finds the pair,
-        # and the saved name is derived, never the uploaded (untrusted) one.
-        final_stem = os.path.splitext(os.path.basename(target))[0]
-        for comp_ext, companion in companions:
-            companion.save(os.path.join(k.download_path, final_stem + comp_ext))
+        size = 0
+        for storage in storages:
+            size += storage.stream.seek(0, os.SEEK_END)
+            storage.stream.seek(0)
+        with k.download_cache.reserve(size):
+            target = _unique_target(k.download_path, safe_stem, primary_ext, group_exts)
+            primary.save(target)
+            final_stem = os.path.splitext(os.path.basename(target))[0]
+            for comp_ext, companion in companions:
+                companion.save(os.path.join(k.download_path, final_stem + comp_ext))
+    except CacheFull as exc:
+        return {"name": name, "ok": False, "error": str(exc)}
     except OSError as e:
         logging.error(f"Error saving uploaded file '{name}': {e}")
         # MSG: Error shown when an uploaded file could not be written to disk.

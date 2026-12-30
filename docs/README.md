@@ -106,16 +106,15 @@ uv tool upgrade pikaraoke
 
 ## Playlists
 
-1. Open **Menu → Playlists**. Sign in with your singer name and password, or choose a password for a new profile.
-2. Create a list. In **Songs**, **Rankings** or **Play History**, tap the three dots beside a local song and choose **Add to playlist**.
-3. Use **Queue all**, **Shuffle** or a single song’s queue button. Queue limits and duplicate checks still apply. Shuffle leaves the saved order intact.
-4. Open **Share & manage** and enter another protected singer name. Viewers can queue songs. Editors can also add, remove, import and reorder tracks. Changes appear live.
+1. Open **Playlists**, sign in with a password-protected singer profile and create a personal playlist.
+2. Add songs from the library or YouTube search. New videos download immediately without entering the playback queue.
+3. Queue individual songs or the whole list. Only ready songs play. Use **Download** to retry a failed or evicted song.
 
-Owners and signed-in, password-authenticated admins can rename, delete and manage access. Admins also need a singer login. With no admin password, each singer sees only their own and shared playlists. Deleting a list keeps the media files. Deleting a song from the library removes its playlist entries.
-
-### Import from an export file
-
-Open a playlist and choose **Import a playlist**. Select a Spotify account playlist JSON export (choose a list if the file contains several) or a UTF-8 CSV with **Track Name** and **Artist Name(s)** columns. Preview matches before choosing **Add matches**. Up to 1,000 tracks per import. Missing or ambiguous matches are skipped. Imports use the local song library and require no Spotify credentials or downloads.
+Only the owner can access a playlist. Downloaded files are shared across the room.
+Uploads and completed YouTube downloads must fit within a 30 GB library budget. The least recently played
+app-managed downloads go first. New downloads count as recently used. Queued, playing,
+modified and pre-existing files are protected. If there is no safe space, the download fails.
+Allow extra disk space for temporary downloads and merging.
 
 ## Docker instructions
 

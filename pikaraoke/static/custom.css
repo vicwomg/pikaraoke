@@ -1115,6 +1115,4 @@ button.pl-row:hover { color: var(--bulma-primary, turquoise); }
 @media (max-width: 520px) {
   #pl-tracks .pl-row { flex-wrap: wrap; justify-content: flex-end; }
   #pl-tracks .pl-label { flex-basis: 100%; }
-  #pl-share { flex-wrap: wrap; gap: .4rem; }
-  #pl-share .control.is-expanded { flex-basis: 100%; }
 }

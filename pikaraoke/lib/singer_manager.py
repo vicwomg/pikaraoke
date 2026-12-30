@@ -492,19 +492,6 @@ class SingerManager:
                 "UPDATE playlists SET owner_id = ?, name = ? WHERE id = ?",
                 (survivor_id, title, row["id"]),
             )
-        conn.execute(
-            "UPDATE playlist_songs SET added_by = ? WHERE added_by = ?", (survivor_id, loser_id)
-        )
-        # A surviving membership wins conflicts. An owner needs no membership.
-        conn.execute(
-            "UPDATE OR IGNORE playlist_members SET singer_id = ? WHERE singer_id = ?",
-            (survivor_id, loser_id),
-        )
-        conn.execute(
-            """DELETE FROM playlist_members WHERE singer_id = ? OR
-               (singer_id = ? AND playlist_id IN (SELECT id FROM playlists WHERE owner_id = ?))""",
-            (loser_id, survivor_id, survivor_id),
-        )
 
     def delete_singer(self, name: str) -> bool:
         """Remove a singer row, cascading its favourites, preferences and tombstones.

@@ -30,7 +30,6 @@ def playlist(manager):
 
 def test_personal_lists(manager):
     pid = manager.create_playlist(1, "  Party ")
-    assert manager.is_owner(pid, 1)
     assert manager.get_playlist(pid, 1)["name"] == "Party"
     assert manager.get_songs(pid, 1) == []
     manager.create_playlist(2, "party")
@@ -52,7 +51,6 @@ def test_bad_name(manager, playlist, name):
 
 
 def test_private(manager, playlist):
-    assert not manager.is_owner(playlist, 2)
     assert manager.get_playlist(playlist, 2) is None
     assert manager.get_songs(playlist, 2) is None
     assert manager.get_playlists(2) == []
@@ -71,16 +69,15 @@ def test_library_entries(manager, playlist):
     assert manager.get_playlists(1)[0]["song_count"] == 3
     other = manager.create_playlist(1, "Other")
     assert manager.add_song(other, 1, 1)
-    assert manager.remove_song(playlist, 1, 1)
+    assert manager.remove_song(playlist, 1, 2)
     assert manager.get_songs(other, 1)[0]["file_path"] == "1.mp4"
     assert manager.add_song(playlist, 1, 4)
     rows = manager.get_songs(playlist, 1)
     assert [(r["position"], r["song_id"]) for r in rows] == [(0, 3), (1, 2), (2, 4)]
-    assert all(r["added_by"] == 1 for r in rows)
 
 
 def test_reorder_and_restore(manager, playlist):
-    assert manager.reorder_songs(playlist, 1, [2, 1, 3])
+    assert manager.reorder_songs(playlist, 1, [3, 2, 1])
     expected = manager.get_songs(playlist, 1)
     assert [r["song_id"] for r in expected] == [2, 1, 3]
     dump = build_dump(manager.db)
@@ -123,14 +120,14 @@ def test_v5_upgrade_preserves_existing_library(tmp_path):
     db = KaraokeDatabase(path)
     db.execute("INSERT INTO singers(name) VALUES ('Josh')")
     db.execute("INSERT INTO songs(file_path, format) VALUES ('old.mp4', 'mp4')")
-    for table in ("playlist_members", "playlist_songs", "playlists"):
+    for table in ("playlist_songs", "playlists"):
         db.execute(f"DROP TABLE {table}")
     db.execute("PRAGMA user_version = 5")
     db.close()
 
     db = KaraokeDatabase(path)
     try:
-        assert db.query("PRAGMA user_version")[0][0] == 6
+        assert db.query("PRAGMA user_version")[0][0] == 7
         manager = PlaylistManager(db)
         pid = manager.create_playlist(1, "First")
         assert manager.add_song(pid, 1, 1)
@@ -142,8 +139,29 @@ def test_v5_upgrade_preserves_existing_library(tmp_path):
 
 def test_single_song_removal_and_library_deletion(manager, playlist):
     manager.db.execute("DELETE FROM songs WHERE id = 1")
-    assert manager.reorder_songs(playlist, 1, [2, 3])
-    assert manager.remove_song(playlist, 1, 2)
+    assert manager.reorder_songs(playlist, 1, [3, 1])
     assert manager.remove_song(playlist, 1, 3)
+    assert manager.remove_song(playlist, 1, 1)
     assert manager.get_songs(playlist, 1) == []
     assert manager.reorder_songs(playlist, 1, [])
+
+
+def test_v6_upgrade(tmp_path):
+    path = str(tmp_path / "library.db")
+    db = KaraokeDatabase(path)
+    db.execute("INSERT INTO singers(name) VALUES ('Josh')")
+    db.execute("INSERT INTO songs(file_path, format) VALUES ('old.mp4','mp4')")
+    pid = PlaylistManager(db).create_playlist(1, "Party")
+    db.execute("DROP TABLE playlist_songs")
+    db.execute("CREATE TABLE playlist_members(playlist_id, singer_id)")
+    db.execute("CREATE TABLE playlist_songs(playlist_id,song_id,position,added_at,added_by)")
+    db.execute("INSERT INTO playlist_songs VALUES (?,1,0,123,1)", (pid,))
+    db.execute("PRAGMA user_version=6")
+    db.close()
+    db = KaraokeDatabase(path)
+    try:
+        assert PlaylistManager(db).get_songs(pid, 1)[0]["file_path"] == "old.mp4"
+        assert not db.query("SELECT name FROM sqlite_master WHERE name='playlist_members'")
+        assert not db.query("PRAGMA foreign_key_check")
+    finally:
+        db.close()

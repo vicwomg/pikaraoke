@@ -32,7 +32,7 @@ window.playlists = (() => {
     return el;
   }
 
-  async function pick(path, title) {
+  async function pick(path, title, videoId) {
     const dialog = node("dialog", "pl-picker");
     const close = button("Cancel", () => dialog.close());
     const message = node("p", "help has-text-danger");
@@ -57,9 +57,11 @@ window.playlists = (() => {
       busy = true;
       try {
         if (!id) id = (await api("", "POST", { name: name.value.trim() })).id;
-        await api("/" + id + "/songs", "POST", { path });
+        const result = videoId
+          ? await api("/" + id + "/videos", "POST", { video_id: videoId, title })
+          : await api("/" + id + "/songs", "POST", { path });
         dialog.close();
-        window.showNotification("Added to playlist", "is-success");
+        window.showNotification(result.status && result.status !== "ready" ? "Added · Download pending" : "Added to playlist", "is-success");
       } catch (e) {
         message.textContent = e.message;
       } finally {
@@ -69,8 +71,8 @@ window.playlists = (() => {
     form.onsubmit = event => { event.preventDefault(); save(); };
     try {
       const data = await api();
-      for (const list of data.playlists.filter(p => p.role !== "viewer")) {
-        const item = node("button", "pl-row", list.name + " · " + list.owner_name);
+      for (const list of data.playlists) {
+        const item = node("button", "pl-row", list.name);
         item.onclick = () => save(list.id);
         options.append(item);
       }
@@ -120,78 +122,9 @@ window.playlists = (() => {
       }
     }
 
-    // Spotify account exports may contain multiple playlists. Send only the
-    // selected track/artist pairs to this server, never the rest of the export.
-    let exports = [];
-    let previewVersion = 0;
-    function clearPreview() {
-      get("preview").replaceChildren();
-      get("confirm").hidden = true;
-      return ++previewVersion;
-    }
-    function resetImport() {
-      clearPreview();
-      exports = [];
-      get("file").value = "";
-      get("source").hidden = true;
-      get("source").replaceChildren();
-      get("import").open = false;
-    }
-    async function preview(text) {
-      const version = clearPreview();
-      try {
-        const { matches } = await api("/" + selected + "/preview", "POST", { text });
-        if (version !== previewVersion) return;
-        const ids = [];
-        for (const match of matches) {
-          if (match.song_id) ids.push(match.song_id);
-          get("preview").append(node("p", "mb-2", match.track + " → " + match.status));
-        }
-        get("confirm").hidden = !ids.length;
-        if (!matches.length) get("preview").textContent = "No tracks found.";
-        get("confirm").onclick = () => run(async () => {
-          const result = await api("/" + selected + "/import", "POST", { songs: ids });
-          window.showNotification("Added " + result.added + " · Skipped " + result.skipped, "is-info");
-          resetImport();
-        });
-      } catch (e) {
-        if (version === previewVersion) get("preview").textContent = e.message;
-      }
-    }
-    get("source").onchange = () => {
-      const quote = s => '"' + String(s || "").replaceAll('"', '""') + '"';
-      const list = exports[get("source").selectedIndex];
-      const rows = list.items.filter(item => item?.track).map(({ track }) =>
-        quote(track.trackName) + "," + quote(track.artistName));
-      preview(["Title,Artist", ...rows].join("\n"));
-    };
-    get("file").onchange = async () => {
-      const file = get("file").files[0];
-      const version = clearPreview();
-      const source = get("source");
-      source.hidden = true;
-      source.replaceChildren();
-      if (!file) return;
-      try {
-        if (file.size > 10000000) throw Error();
-        const text = await file.text();
-        if (version !== previewVersion) return;
-        if (!file.name.toLowerCase().endsWith(".json")) return preview(text);
-        exports = JSON.parse(text).playlists.filter(list => Array.isArray(list?.items));
-        if (!exports.length) throw Error();
-        for (const list of exports) source.append(node("option", "", list.name));
-        source.hidden = false;
-        source.onchange();
-      } catch {
-        get("preview").textContent = "Choose a valid Spotify playlist export or CSV under 10 MB.";
-      }
-    };
-
     function open(id) {
-      resetImport();
       selected = id;
       get("manage").open = false;
-      get("share").reset();
       show(null, "Loading…");
       refresh();
     }
@@ -220,8 +153,7 @@ window.playlists = (() => {
       for (const list of playlists) {
         const row = node("button", "pl-row");
         const label = node("span", "pl-label");
-        const scope = list.role === "owner" ? "Yours" : list.owner_name + " · " + list.role;
-        label.append(node("strong", "", list.name), node("small", "is-block", scope));
+        label.append(node("strong", "", list.name));
         row.append(node("i", "ph ph-playlist is-size-4"), label,
           node("span", "tag", list.song_count + (list.song_count === 1 ? " song" : " songs")),
           node("i", "ph ph-caret-right"));
@@ -238,43 +170,27 @@ window.playlists = (() => {
       }, false);
     }
 
-    function renderDetail({ playlist, songs, members }) {
+    function renderDetail({ playlist, songs }) {
       show("detail");
       const base = "/" + playlist.id;
-      const edit = playlist.role !== "viewer";
+      const ready = songs.filter(song => song.status === "ready").length;
       get("name").textContent = playlist.name;
-      get("meta").textContent = [playlist.owner_name, playlist.role,
-        songs.length + (songs.length === 1 ? " song" : " songs")].join(" · ");
-      get("all").disabled = get("shuffle").disabled = !songs.length;
-      get("add").hidden = get("import").hidden = !edit;
-      if (!edit) resetImport();
-      get("manage").hidden = !["owner", "admin"].includes(playlist.role);
-      get("members").replaceChildren();
-      for (const m of members) {
-        const row = node("div", "pl-row");
-        const role = m.role === "viewer" ? "editor" : "viewer";
-        row.append(node("span", "pl-label", m.name + " · " + m.role),
-          button("Make " + role, () => run(() =>
-            api(base + "/members", "POST", { name: m.name, role }))),
-          button("Revoke access", () => run(() =>
-            api(base + "/members/" + m.id, "DELETE")), "x"));
-        get("members").append(row);
-      }
+      get("meta").textContent = ready + " of " + songs.length + " ready offline";
+      get("all").disabled = get("shuffle").disabled = !ready;
       get("rename").onclick = () => {
         const name = window.prompt("Rename playlist", playlist.name);
         if (name) run(() => api(base, "PATCH", { name }));
       };
       get("delete").onclick = () => {
         if (window.confirm("Delete “" + playlist.name + "”? Library songs will be kept.")) {
-          run(async () => { await api(base, "DELETE"); resetImport(); selected = null; });
+          run(async () => { await api(base, "DELETE"); selected = null; });
         }
       };
       const tracks = get("tracks");
       tracks.replaceChildren();
-      if (!songs.length) tracks.append(node("p", "", edit
-        ? "In Songs, tap the three dots beside a track and choose Add to playlist."
-        : "This playlist is empty."));
-      const previous = songs.map(song => song.song_id);
+      if (!songs.length) tracks.append(node("p", "",
+        "Choose Add to playlist in YouTube search or the three-dot menu in Songs."));
+      const previous = songs.map(song => song.entry_id);
       function move(i, j) {
         const ids = previous.slice();
         ids.splice(j, 0, ...ids.splice(i, 1));
@@ -282,16 +198,22 @@ window.playlists = (() => {
       }
       songs.forEach((song, i) => {
         const row = node("div", "pl-row");
-        row.append(node("span", "pl-label", (i + 1) + ". " + song.label));
-        if (edit) {
-          const up = button("Move up", () => move(i, i - 1), "arrow-up");
-          const down = button("Move down", () => move(i, i + 1), "arrow-down");
-          up.disabled = i === 0;
-          down.disabled = i === songs.length - 1;
-          row.append(up, down, button("Remove song", () => run(() =>
-            api(base + "/songs/" + song.song_id, "DELETE")), "trash"));
+        const label = node("span", "pl-label", (i + 1) + ". " + song.label);
+        const status = { pending: "Waiting for download", downloading: "Downloading…",
+          failed: "Download failed", offline: "Download needed", missing: "Missing file" };
+        if (status[song.status]) label.append(node("small", "is-block", status[song.status]));
+        const up = button("Move up", () => move(i, i - 1), "arrow-up");
+        const down = button("Move down", () => move(i, i + 1), "arrow-down");
+        up.disabled = i === 0;
+        down.disabled = i === songs.length - 1;
+        const entry = base + "/songs/" + song.entry_id;
+        row.append(label, up, down, button("Remove song", () => run(() =>
+          api(entry, "DELETE")), "trash"));
+        if (song.status === "ready") {
+          row.append(button("Queue song", () => queue({ entry_id: song.entry_id }), "queue"));
+        } else if (["offline", "failed"].includes(song.status)) {
+          row.append(button("Download", () => run(() => api(entry + "/download", "POST", {}))));
         }
-        row.append(button("Queue song", () => queue({ song_id: song.song_id }), "queue"));
         tracks.append(row);
       });
     }
@@ -303,16 +225,6 @@ window.playlists = (() => {
         selected = (await api("", "POST", { name })).id;
         get("new").reset();
         get("manage").open = false;
-        get("share").reset();
-      });
-    };
-    get("share").onsubmit = event => {
-      event.preventDefault();
-      const name = get("share").querySelector("input").value;
-      const role = get("share").querySelector("select").value;
-      run(async () => {
-        await api("/" + selected + "/members", "POST", { name, role });
-        get("share").reset();
       });
     };
     get("back").onclick = () => open(null);

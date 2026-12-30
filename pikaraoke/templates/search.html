@@ -282,6 +282,11 @@
 			}
 		}
 
+		$("#search-results").on("click", ".playlist-video", function () {
+			const row = this.closest("li");
+			window.playlists.pick(null, row.getAttribute("data-ytTitle"), row.getAttribute("data-ytID"));
+		});
+
 		// Rewrites a row into the state the server renders for a song it already
 		// holds. The anchor needs no binding of its own: base.html delegates
 		// add-song-link clicks from the document and reads the path from data-song.
@@ -483,6 +488,10 @@
 					<div>
 						{{result.title}}
 						{% if result.channel %}<div class="is-size-7 has-text-grey-light">{{ result.channel }}</div>{% endif %}
+						<button type="button" class="button is-small playlist-video">
+							<span class="icon"><i class="ph ph-playlist"></i></span>
+							<span>{% trans %}Add to playlist{% endtrans %}</span>
+						</button>
 						<a href="{{result.url}}" target="_blank" rel="noopener noreferrer" class="is-size-7 has-text-info">YouTube ↗</a>
 					</div>
 					<div class="search_result_items_actions">

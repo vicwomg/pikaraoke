@@ -869,6 +869,9 @@
   @media (prefers-reduced-motion: reduce) {
     .session-ribbon-dot { animation: none; }
   }
+  @media screen and (max-width: 420px) {
+    #brand > .navbar-item { padding-inline: .4rem; }
+  }
   @media screen and (max-width: 1088px) {
     /* Labels hide at this width, leaving the icon (now a Bulma .icon span) as the
        item's only signal; the avatar slot is the signal for #current-user. */
@@ -917,6 +920,11 @@
           {# MSG: Navigation link for the page listing songs already on this machine. #}
           <span>{% trans %}Songs{% endtrans %}</span>
         </a>
+        <a id="playlists" class="navbar-item" href="{{ base_path }}/playlists"
+          aria-label="{{ _('Playlists') }}" title="{{ _('Playlists') }}">
+          <span class="icon"><i class="ph ph-playlist"></i></span>
+          <span>{% trans %}Playlists{% endtrans %}</span>
+        </a>
         <a id="search" class="navbar-item" href="{{ url_for('search.search') }}"
           aria-label="{% trans %}Add New{% endtrans %}">
           <span class="icon"><i class="ph ph-music-notes-plus"></i></span>
@@ -957,14 +965,10 @@
       {# One hamburger at every width. The brand burger toggles this panel, and
          custom.css keeps the navbar in burger mode on desktop too, so the menu
          is identical on a phone and a desktop. The main nav (Home, Queue, Songs,
-         Add New) stays in the bar; everything else lives here. The pages you act
+         Playlists, Add New) stays in the bar; everything else lives here. The pages you act
          on come first, then a divider and Info last as the "about this box" page. #}
       <div class="navbar-menu mr-0" id="menu">
         <div class="navbar-end">
-          <a id="playlists" class="navbar-item" href="{{ base_path }}/playlists">
-            <span class="icon"><i class="ph ph-playlist"></i></span>
-            <span>{% trans %}Playlists{% endtrans %}</span>
-          </a>
           <a id="rankings" class="navbar-item" href="{{ url_for('sessions.rankings') }}">
             <span class="icon"><i class="ph ph-trophy"></i></span>
             {# MSG: Menu link to the most-played songs and most active singers. #}

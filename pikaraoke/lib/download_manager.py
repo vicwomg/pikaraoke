@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import uuid
+from contextlib import nullcontext
 from queue import Queue
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 import psutil
 from gevent import Greenlet, spawn
 
+from pikaraoke.lib.download_cache import CacheFull, DownloadCache
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.get_platform import is_windows
 from pikaraoke.lib.preference_manager import PreferenceManager
@@ -131,6 +135,7 @@ class DownloadManager:
         download_path: str,
         youtubedl_proxy: str | None = None,
         additional_ytdl_args: str | None = None,
+        cache: DownloadCache | None = None,
     ) -> None:
         """Initialize the download manager.
 
@@ -142,7 +147,9 @@ class DownloadManager:
             download_path: Directory where downloads are saved.
             youtubedl_proxy: Optional proxy URL for yt-dlp.
             additional_ytdl_args: Optional additional arguments for yt-dlp.
+            cache: Storage budget for completed downloads.
         """
+        self.cache = cache
         self._events = events
         self._preferences = preferences
         self._song_manager = song_manager
@@ -312,8 +319,16 @@ class DownloadManager:
         }
 
         # Add to the download queue and shadow list
-        self.download_queue.put(download_data)
         self.pending_downloads.append(download_data)
+        self.download_queue.put(download_data)
+
+    def video_states(self) -> dict[str, str]:
+        """Resolve in-memory worker state without exposing request details."""
+        states = {row["url"]: "failed" for row in self.download_errors}
+        states.update({row["video_url"]: "pending" for row in self.pending_downloads})
+        if self.active_download:
+            states[self.active_download["url"]] = "downloading"
+        return states
 
     def _process_queue(self) -> None:
         """Worker thread that processes downloads from the queue serially.
@@ -347,6 +362,7 @@ class DownloadManager:
             }
 
             try:
+                self._events.emit("playlists_changed")
                 self._execute_download(download_request)
             except Exception as e:
                 logging.error(f"Error processing download: {e}")
@@ -354,6 +370,7 @@ class DownloadManager:
                 self._is_downloading = False
                 self.active_download = None
                 self.download_queue.task_done()
+                self._events.emit("playlists_changed")
 
                 # Check if we are done with all downloads
                 if self.download_queue.empty():
@@ -462,13 +479,38 @@ class DownloadManager:
             self.active_download["speed"] = "---"
             self.active_download["eta"] = "--:--"
 
-        self.download_queue.put(request)
         self.pending_downloads.append(request)
+        self.download_queue.put(request)
         logging.info(
             f"Re-queueing failed download {request['video_url']} "
             f"(attempt {attempts + 1} of {MAX_DOWNLOAD_ATTEMPTS})"
         )
         return True
+
+    def _fetch(self, video_url):
+        video_id = get_youtube_id_from_url(video_url)
+        if self.cache:
+            existing = self.cache.db.get_paths_by_youtube_ids([video_id]).get(video_id)
+            if existing and os.path.isfile(existing):
+                return 0, "", existing
+        stage = (
+            TemporaryDirectory(prefix=".pika-stage-", dir=self._download_path)
+            if self.cache
+            else nullcontext(self._download_path)
+        )
+        with stage as directory:
+            cmd = build_ytdl_download_command(
+                video_url,
+                directory,
+                self._preferences.get_or_default("high_quality"),
+                self._youtubedl_proxy,
+                self._additional_ytdl_args,
+            )
+            logging.debug("yt-dlp command: " + " ".join(cmd))
+            rc, output, path = self._run_ytdl(cmd)
+            if self.cache and rc == 0:
+                path = self.cache.install(directory, path, video_id)
+            return rc, output, path
 
     def _execute_download(self, request: dict) -> int:
         """Execute a video download, re-queueing it if it fails with attempts to spare.
@@ -492,17 +534,12 @@ class DownloadManager:
             # MSG: Message shown when download actually starts (after waiting in queue)
             self._events.emit("notification", _("Downloading video: %s") % displayed_title)
 
-        cmd = build_ytdl_download_command(
-            video_url,
-            self._download_path,
-            self._preferences.get_or_default("high_quality"),
-            self._youtubedl_proxy,
-            self._additional_ytdl_args,
-        )
-        logging.debug("yt-dlp command: " + " ".join(cmd))
-
+        retry = True
         try:
-            rc, output, final_path = self._run_ytdl(cmd)
+            rc, output, final_path = self._fetch(video_url)
+        except CacheFull as exc:
+            retry = False
+            rc, output, final_path = 1, str(exc), None
         except Exception as e:
             # Deliberately broad: whatever goes wrong spawning or reading yt-dlp, the request
             # has to reach the retry and error card below rather than vanish out of the worker.
@@ -511,7 +548,7 @@ class DownloadManager:
 
         if rc != 0:
             logging.error(f"yt-dlp stderr: {output}")
-            if self._requeue(request):
+            if retry and self._requeue(request):
                 return rc
 
             # MSG: Message shown after the download process is completed but the song is not found

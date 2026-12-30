@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from pikaraoke.lib.download_cache import CacheFull
 from pikaraoke.routes.upload import upload_bp
 from tests.conftest import make_route_app
 
@@ -50,6 +51,14 @@ class TestUploadPage:
 
 
 class TestUpload:
+    def test_rejects_over_budget(self, tmp_path, client):
+        k = _instance(tmp_path)
+        k.download_cache.reserve.side_effect = CacheFull("Full")
+        response = _post(client, k, (io.BytesIO(b"video"), "My Song.mp4"))
+        k.download_cache.reserve.assert_called_once_with(5)
+        assert not json.loads(response.data)["results"][0]["ok"]
+        assert not list(tmp_path.iterdir())
+
     def test_saves_registers_and_announces(self, tmp_path, client):
         k = _instance(tmp_path)
         response = _post(client, k, (io.BytesIO(b"video"), "My Song.mp4"))

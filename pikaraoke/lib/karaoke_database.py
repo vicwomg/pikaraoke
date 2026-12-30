@@ -9,7 +9,25 @@ from contextlib import contextmanager
 from pikaraoke.lib.get_platform import get_data_directory
 
 # Bump when the schema changes and add a branch to _migrate().
-_SCHEMA_VERSION = 6
+_SCHEMA_VERSION = 7
+
+# A library file uses its row ID. A downloadable track keeps its video ID
+# independently of the file, so eviction never destroys a playlist entry.
+_PLAYLIST_ENTRIES = """
+CREATE TABLE IF NOT EXISTS playlist_songs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+    song_id INTEGER REFERENCES songs(id) ON DELETE CASCADE,
+    youtube_id TEXT,
+    label TEXT,
+    position INTEGER NOT NULL CHECK(position >= 0),
+    added_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((song_id IS NULL) != (youtube_id IS NULL)),
+    UNIQUE(playlist_id, song_id),
+    UNIQUE(playlist_id, youtube_id),
+    UNIQUE(playlist_id, position)
+);
+"""
 
 _SCHEMA = """
 PRAGMA journal_mode = WAL;
@@ -206,32 +224,13 @@ CREATE TABLE IF NOT EXISTS playlists (
     UNIQUE(owner_id, name)
 );
 
-CREATE TABLE IF NOT EXISTS playlist_songs (
-    playlist_id INTEGER NOT NULL
-      REFERENCES playlists(id) ON DELETE CASCADE,
-    song_id INTEGER NOT NULL
-      REFERENCES songs(id) ON DELETE CASCADE,
-    position INTEGER NOT NULL CHECK(position >= 0),
-    added_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    added_by INTEGER REFERENCES singers(id) ON DELETE SET NULL,
-
-    PRIMARY KEY(playlist_id, song_id),
-    UNIQUE(playlist_id, position)
+CREATE TABLE IF NOT EXISTS download_cache (
+    song_id INTEGER PRIMARY KEY REFERENCES songs(id) ON DELETE CASCADE,
+    fingerprint TEXT NOT NULL,
+    last_used INTEGER NOT NULL
 );
-
-CREATE INDEX IF NOT EXISTS idx_playlist_songs_song
-    ON playlist_songs(song_id);
-
-CREATE TABLE IF NOT EXISTS playlist_members (
-    playlist_id INTEGER NOT NULL
-      REFERENCES playlists(id) ON DELETE CASCADE,
-    singer_id INTEGER NOT NULL
-      REFERENCES singers(id) ON DELETE CASCADE,
-    role TEXT NOT NULL DEFAULT 'editor'
-        CHECK(role IN ('viewer', 'editor')),
-
-    PRIMARY KEY (playlist_id, singer_id)
-);
+""" + _PLAYLIST_ENTRIES + """
+CREATE INDEX IF NOT EXISTS idx_playlist_songs_song ON playlist_songs(song_id);
 """
 
 
@@ -358,6 +357,20 @@ class KaraokeDatabase:
                     "UPDATE songs SET duration = NULL WHERE typeof(duration) = 'integer' "
                     "AND (file_path LIKE '%.zip' OR file_path LIKE '%.mp3')"
                 )
+
+            if from_version < 7 and self._table_exists("playlist_songs"):
+                # SQLite does not begin a transaction automatically for DDL.
+                if not self._conn.in_transaction:
+                    self._conn.execute("BEGIN")
+                self._conn.execute("DROP TABLE IF EXISTS playlist_members")
+                self._conn.execute("ALTER TABLE playlist_songs RENAME TO old_entries")
+                self._conn.execute(_PLAYLIST_ENTRIES)
+                self._conn.execute("""
+                    INSERT INTO playlist_songs(playlist_id,song_id,position,added_at)
+                    SELECT playlist_id,song_id,position,added_at FROM old_entries
+                """)
+                self._conn.execute("DROP TABLE old_entries")
+                self._conn.execute("PRAGMA user_version = 7")
 
     def _table_exists(self, name: str) -> bool:
         row = self._conn.execute(

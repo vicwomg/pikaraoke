@@ -23,25 +23,11 @@
     <div class="buttons">
       <button id="pl-all" class="button is-primary">{% trans %}Queue all{% endtrans %}</button>
       <button id="pl-shuffle" class="button">{% trans %}Shuffle{% endtrans %}</button>
-      <a id="pl-add" class="button" href="{{ base_path }}/browse">{% trans %}Add songs{% endtrans %}</a>
+      <a id="pl-add" class="button" href="{{ base_path }}/browse">{% trans %}Library{% endtrans %}</a>
+      <a class="button" href="{{ base_path }}/search">{% trans %}Search YouTube{% endtrans %}</a>
     </div>
-    <details id="pl-import" class="mb-4">
-      <summary class="has-text-link is-clickable">{% trans %}Import a playlist{% endtrans %}</summary>
-      <p class="help mb-3">Choose a Spotify playlist JSON export or a CSV with Track Name and Artist Name(s). Only matching songs in this library will be added.</p>
-      <input id="pl-file" type="file" accept=".csv,.json" aria-label="Playlist export" style="max-width:100%">
-      <select class="input my-2" id="pl-source" aria-label="Source playlist" hidden></select>
-      <div id="pl-preview" class="my-3" style="max-height:35vh;overflow:auto"></div>
-      <button id="pl-confirm" hidden class="button is-primary">Add matches</button>
-    </details>
     <details id="pl-manage" class="mb-4">
-      <summary class="has-text-link is-clickable">{% trans %}Share & manage{% endtrans %}</summary>
-      <form id="pl-share" class="field has-addons mt-3">
-        <div class="control is-expanded"><input class="input" required maxlength="30" aria-label="Singer name" placeholder="{{ _('Singer name') }}"></div>
-        <div class="control select"><select aria-label="Access"><option value="viewer">Viewer</option><option value="editor">Editor</option></select></div>
-        <div class="control"><button class="button is-primary">{% trans %}Share{% endtrans %}</button></div>
-      </form>
-      <p class="help">{% trans %}Share with a protected singer name. Viewers can queue songs. Editors can also add, remove and reorder them.{% endtrans %}</p>
-      <div id="pl-members"></div>
+      <summary class="has-text-link is-clickable">{% trans %}Manage playlist{% endtrans %}</summary>
       <div class="buttons mt-4">
         <button id="pl-rename" class="button is-small">{% trans %}Rename{% endtrans %}</button>
         <button id="pl-delete" class="button is-small is-danger is-outlined">{% trans %}Delete playlist{% endtrans %}</button>
