@@ -34,19 +34,37 @@ window.playlists = (() => {
 
   async function pick(path, title, videoId) {
     const dialog = node("dialog", "pl-picker");
-    const close = button("Cancel", () => dialog.close());
+    const header = node("div", "pl-heading");
+    const heading = node("h2", "title is-5 mb-0", "Add to playlist");
+    heading.id = "pl-picker-title";
+    dialog.setAttribute("aria-labelledby", heading.id);
+    header.append(heading, button("Close", () => dialog.close(), "x"));
     const message = node("p", "help has-text-danger");
-    const options = node("div", "mb-4");
-    const form = node("form", "mb-4");
-    const name = node("input", "input mb-2");
+    message.setAttribute("role", "alert");
+    const options = node("div", "pl-options");
+    const form = node("form", "pl-create");
+    const name = node("input", "input");
+    const create = node("button", "pl-new-action", "+ New playlist");
+    create.hidden = true;
+    function editing(open) {
+      create.hidden = open;
+      form.hidden = !open;
+      message.textContent = "";
+      (open ? name : create).focus();
+    }
+    create.onclick = () => editing(true);
     name.required = true;
     name.maxLength = 100;
     name.placeholder = "New playlist name";
     name.setAttribute("aria-label", name.placeholder);
-    form.append(name, node("button", "button is-primary", "Create and add"));
+    const submit = node("button", "button is-primary", "Create");
+    submit.setAttribute("aria-label", "Create and add song");
+    const cancel = button("Cancel creation", () => editing(false), "x");
+    form.append(name, submit, cancel);
     form.hidden = true;
-    dialog.append(node("h2", "title is-5 mb-2", "Add to playlist"),
-      node("p", "mb-3", title), options, form, message, close);
+    const song = node("p", "pl-song", title);
+    song.title = title;
+    dialog.append(header, song, options, create, form, message);
     dialog.onclose = () => dialog.remove();
     document.body.append(dialog);
     dialog.showModal();
@@ -72,11 +90,17 @@ window.playlists = (() => {
     try {
       const data = await api();
       for (const list of data.playlists) {
-        const item = node("button", "pl-row", list.name);
+        const item = node("button", "pl-row");
+        item.append(node("i", "ph ph-playlist"), node("span", "pl-label", list.name),
+          node("i", "ph ph-plus"));
         item.onclick = () => save(list.id);
         options.append(item);
       }
-      form.hidden = false;
+      if (data.playlists.length) create.hidden = false;
+      else {
+        cancel.hidden = true;
+        form.hidden = false;
+      }
     } catch (e) {
       message.textContent = e.message;
       if (e.status === 401) {
