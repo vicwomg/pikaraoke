@@ -91,6 +91,7 @@ class Karaoke:
 
     qr_code_path: str | None = None
     base_path: str = os.path.dirname(__file__)
+    _countdown: int = 0
     loop_interval: int = 500  # in milliseconds
     default_logo_path: str = os.path.join(base_path, "static", "images", "logo.png")
     default_bg_music_path: str = os.path.join(base_path, "static", "music")
@@ -1017,6 +1018,24 @@ class Karaoke:
         """Handle one iteration of the main run loop with a sleep interval."""
         time.sleep(self.loop_interval / 1000)
 
+    def _wait_for_next_song(self, seconds: int) -> None:
+        """Publish whole seconds from the same loop that delays autoplay."""
+        try:
+            for remaining in range(seconds * 1000, 0, -self.loop_interval):
+                if not self.queue_manager.queue:
+                    break
+                tick = (remaining + 999) // 1000
+                if tick != self._countdown:
+                    self._countdown = tick
+                    if self.socketio:
+                        self.socketio.emit("song_countdown", tick, namespace="/")
+                self.handle_run_loop()
+        finally:
+            if self._countdown:
+                self._countdown = 0
+                if self.socketio:
+                    self.socketio.emit("song_countdown", 0, namespace="/")
+
     def reset_now_playing(self) -> None:
         """Reset all now playing state to defaults."""
         self.playback_controller.reset_now_playing()
@@ -1041,6 +1060,7 @@ class Karaoke:
 
         return {
             **playback_state,
+            "song_countdown": self._countdown if next_song else 0,
             "up_next": next_song["title"] if next_song else None,
             "next_user": next_song["user"] if next_song else None,
             # Drive the waiting-song panel: the control box when autoplay is off,
@@ -1177,10 +1197,7 @@ class Karaoke:
                     # Splash delay between songs, skipped for the human-driven manual wait
                     if autoplay:
                         splash_delay = self.preferences.get_or_default("splash_delay")
-                        i = 0
-                        while i < (splash_delay * 1000):
-                            self.handle_run_loop()
-                            i += self.loop_interval
+                        self._wait_for_next_song(splash_delay)
 
                     # Pop song before playback to avoid UI flicker. Released
                     # before play_file, which sleeps for seconds while transcoding.

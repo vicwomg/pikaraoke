@@ -590,3 +590,17 @@ class TestDeleteSinger:
         assert mock_karaoke.play_history.cleared_singer_plays is None
         mock_karaoke.singer_manager.find.assert_not_called()
         mock_karaoke.singer_manager.delete_singer.assert_not_called()
+
+
+def test_countdown_follows_delay(mock_karaoke, monkeypatch):
+    from unittest.mock import Mock
+
+    k = mock_karaoke
+    k.queue_manager.enqueue("/songs/test.mp4", "Singer")
+    monkeypatch.setattr(k, "socketio", Mock())
+    monkeypatch.setattr(k, "handle_run_loop", Mock())
+    k._wait_for_next_song(0)
+    k.socketio.emit.assert_not_called()
+    k._wait_for_next_song(5)
+    assert [c.args[1] for c in k.socketio.emit.call_args_list] == [5, 4, 3, 2, 1, 0]
+    assert k.handle_run_loop.call_count * k.loop_interval == 5000

@@ -99,6 +99,9 @@
       class="has-text-warning is-size-5 stroke has-text-right"
       style="display: none"
     >
+      <div id="song-countdown" hidden>
+        {% trans %}Next song in{% endtrans %} <span></span>…
+      </div>
       <b class="has-text-white"
         >{# MSG: Label for the next song to be played in the queue. #} {% trans
         %}Up next:{% endtrans %}
@@ -300,6 +303,15 @@
   #qr-code {
     max-width: 25%;
   }
+  #song-countdown {
+    font-size: clamp(1.5rem, 3.5vw, 4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin-bottom: .35em;
+    color: white;
+  }
+  #song-countdown span { color: var(--bulma-warning, #ffdd57); }
   #up-next {
     max-width: 75%;
   }

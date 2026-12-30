@@ -120,6 +120,7 @@ const TEMPLATE = `
     <div id="now-playing-singer"></div>
   </div>
   <div id="up-next" style="display: none">
+    <div id="song-countdown" hidden><span></span></div>
     <div id="up-next-song"></div>
     <div id="up-next-singer"></div>
   </div>

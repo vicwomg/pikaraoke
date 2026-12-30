@@ -442,8 +442,15 @@ const setNowPlayingSinger = (user) => {
     .append(document.createTextNode(user == null ? "" : user));
 };
 
+const renderCountdown = (seconds) => {
+  const visible = seconds > 0 && nowPlaying.up_next && !nowPlaying.now_playing && !nowPlaying.now_loading;
+  $("#song-countdown").prop("hidden", !visible);
+  $("#song-countdown span").text(visible ? seconds : "");
+};
+
 const handleNowPlayingUpdate = (np) => {
   nowPlaying = np;
+  renderCountdown(np.song_countdown);
   if (np.session_name !== sessionName) {
     sessionName = np.session_name;
     renderSessionName();
@@ -829,6 +836,7 @@ const setupSocketEvents = () => {
     flashNotification(PikaraokeConfig.translations.socketConnectionLost, "is-danger", { dedupeKey: "connection-lost" });
   });
   socket.on('disconnect', (reason) => {
+    renderCountdown(0);
     console.warn('Socket disconnected:', reason);
     flashNotification(PikaraokeConfig.translations.socketConnectionLost, "is-danger", { dedupeKey: "connection-lost" });
   });
@@ -880,6 +888,7 @@ const setupSocketEvents = () => {
     const categoryClass = notification.length > 1 ? notification[1] : "is-primary";
     flashNotification(message, categoryClass);
   });
+  socket.on("song_countdown", renderCountdown);
   socket.on("now_playing", handleNowPlayingUpdate);
   socket.on("preferences_update", applyPreferenceUpdate);
   socket.on("preferences_reset", applyPreferencesReset);

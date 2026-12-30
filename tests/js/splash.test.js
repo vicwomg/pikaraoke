@@ -292,6 +292,20 @@ describe("handleNowPlayingUpdate", () => {
     volume: 0.85,
   };
 
+  it("shows the server countdown until playback or queue cancellation", () => {
+    const countdown = document.getElementById("song-countdown");
+    splash.handleNowPlayingUpdate({ ...base, up_next: "Test", song_countdown: 5 });
+    expect(countdown.hidden).toBe(false);
+    expect(countdown.textContent).toBe("5");
+    socketStub.fire("song_countdown", 4);
+    expect(countdown.textContent).toBe("4");
+    socketStub.fire("song_countdown", 0);
+    expect(countdown.hidden).toBe(true);
+    splash.handleNowPlayingUpdate(base);
+    socketStub.fire("song_countdown", 1);
+    expect(countdown.hidden).toBe(true);
+  });
+
   it("stores the playback id of the update", () => {
     splash.handleNowPlayingUpdate({ ...base, playback_id: "PB9" });
     expect(state().currentPlaybackId).toBe("PB9");
