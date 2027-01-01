@@ -1,5 +1,141 @@
 # Changelog
 
+## [2.0.0](https://github.com/vicwomg/pikaraoke/compare/1.23.0...2.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* hide the URL and the QR code separately ([#962](https://github.com/vicwomg/pikaraoke/issues/962))
+* move every JSON route under /api ([#917](https://github.com/vicwomg/pikaraoke/issues/917))
+
+### Features
+
+* accept a directory of background videos ([#903](https://github.com/vicwomg/pikaraoke/issues/903)) ([5106696](https://github.com/vicwomg/pikaraoke/commit/510669610044eb099af022ace52859ceb6006f93))
+* add --enable-fair-queue, regroup --disable-score ([#963](https://github.com/vicwomg/pikaraoke/issues/963)) ([786186f](https://github.com/vicwomg/pikaraoke/commit/786186fadcb2ef2563b23895b19e58d409d6cc51))
+* add singer monogram avatars ([#1098](https://github.com/vicwomg/pikaraoke/issues/1098)) ([824a2b7](https://github.com/vicwomg/pikaraoke/commit/824a2b7f94f86169a185b38f15f4f783e367fac8))
+* admin alert system ([#1023](https://github.com/vicwomg/pikaraoke/issues/1023)) ([166890b](https://github.com/vicwomg/pikaraoke/commit/166890b7d44b028b705424b207098d7156262c18))
+* admin Singers page with merge and delete ([#1061](https://github.com/vicwomg/pikaraoke/issues/1061)) ([4c2165a](https://github.com/vicwomg/pikaraoke/commit/4c2165a91c9a38fa2e3ecb5fb0e2c0f321456dd3))
+* allow a single or randomized bg music track and associated bug fixes ([#902](https://github.com/vicwomg/pikaraoke/issues/902)) ([dec8b9c](https://github.com/vicwomg/pikaraoke/commit/dec8b9c09afb0add434bcdfc69f93e02eac2e6b5))
+* allow admin to upload local karaoke files from Add New ([#1057](https://github.com/vicwomg/pikaraoke/issues/1057)) ([db48790](https://github.com/vicwomg/pikaraoke/commit/db48790ad1ecbad521f8013a5b48fda8ad7b65c1))
+* auto-rename new downloads on a confident iTunes match ([#1120](https://github.com/vicwomg/pikaraoke/issues/1120)) ([0fbcfee](https://github.com/vicwomg/pikaraoke/commit/0fbcfee8610201d01d11e02d687fbd4a8feb98a4))
+* back up and restore the database ([#1095](https://github.com/vicwomg/pikaraoke/issues/1095)) ([b7a39a7](https://github.com/vicwomg/pikaraoke/commit/b7a39a705310df8a6e612de831580af84aa1588c))
+* copy the system info in one click ([#934](https://github.com/vicwomg/pikaraoke/issues/934)) ([62a7044](https://github.com/vicwomg/pikaraoke/commit/62a704469c4e51cd0ffaf2b8c073b56ab3d9289f))
+* count a near-finished song as sung ([#1093](https://github.com/vicwomg/pikaraoke/issues/1093)) ([29155f2](https://github.com/vicwomg/pikaraoke/commit/29155f2ae273b90412448700eb3df4e5dcda4b87))
+* custom media backgrounds behind CDG lyrics ([#1105](https://github.com/vicwomg/pikaraoke/issues/1105)) ([308e477](https://github.com/vicwomg/pikaraoke/commit/308e477522bb9b0f7fccc83ee9bc27c51467d9b0))
+* erase a singer's plays on delete ([#1064](https://github.com/vicwomg/pikaraoke/issues/1064)) ([df1d930](https://github.com/vicwomg/pikaraoke/commit/df1d9302c24aff0d50d0fbaf866e5d5d243a80b4))
+* favourites, backed by a singers table ([#1030](https://github.com/vicwomg/pikaraoke/issues/1030)) ([cf20fdf](https://github.com/vicwomg/pikaraoke/commit/cf20fdffd8edad0fb35af127c2457f81f88f58b2))
+* fill song duration on play, download, queue ([#1056](https://github.com/vicwomg/pikaraoke/issues/1056)) ([b74015c](https://github.com/vicwomg/pikaraoke/commit/b74015c00f4cfa30bf0937c2cfa03883d5d42f9f))
+* hide the URL and the QR code separately ([#962](https://github.com/vicwomg/pikaraoke/issues/962)) ([359ddf6](https://github.com/vicwomg/pikaraoke/commit/359ddf6c0f77e683c6ecb8e1bbef122e4b1fcb65))
+* let a singer lock their name with a password ([#1101](https://github.com/vicwomg/pikaraoke/issues/1101)) ([ec93ad8](https://github.com/vicwomg/pikaraoke/commit/ec93ad893fbe25ffdb896f7cc92ba271d7a5b6b6))
+* let a singer pick their own language ([#1125](https://github.com/vicwomg/pikaraoke/issues/1125)) ([f64a55d](https://github.com/vicwomg/pikaraoke/commit/f64a55de748e931f4afb1dc1eb80ff98b0b283db))
+* let a singer start and key their own song ([#1102](https://github.com/vicwomg/pikaraoke/issues/1102)) ([8586eb1](https://github.com/vicwomg/pikaraoke/commit/8586eb1fa878ca1a9f799295883d3d732cb07276))
+* make splash scaling a preference ([#956](https://github.com/vicwomg/pikaraoke/issues/956)) ([87618c2](https://github.com/vicwomg/pikaraoke/commit/87618c24e95e831fd4ed157ee9197194de26bcf3))
+* name the JS runtime on the Info page ([#933](https://github.com/vicwomg/pikaraoke/issues/933)) ([4d849d5](https://github.com/vicwomg/pikaraoke/commit/4d849d5fe34e3f737a4d6a4bf50b77fac91ce925))
+* name yourself from the navbar, in a dialog ([#1016](https://github.com/vicwomg/pikaraoke/issues/1016)) ([d8c8bbd](https://github.com/vicwomg/pikaraoke/commit/d8c8bbdb2095f260efe0254d0a1748756e2e44bd))
+* offer the language picker when joining ([#1127](https://github.com/vicwomg/pikaraoke/issues/1127)) ([2fa2639](https://github.com/vicwomg/pikaraoke/commit/2fa2639ac40bbf25eaf35ff0681f38430686c0ae))
+* pinyin-aware A-Z strip and sorting for Chinese songs ([#1087](https://github.com/vicwomg/pikaraoke/issues/1087)) ([a690afc](https://github.com/vicwomg/pikaraoke/commit/a690afcfe6344f5045c052a708f3237706bbc491))
+* play CAVS .mcg karaoke graphics ([#946](https://github.com/vicwomg/pikaraoke/issues/946)) ([16921f3](https://github.com/vicwomg/pikaraoke/commit/16921f38190cbecba500bd2b121fdbcd1924cd6c))
+* Raspberry Pi Wi-Fi setup and hotspot ([#1063](https://github.com/vicwomg/pikaraoke/issues/1063)) ([d242090](https://github.com/vicwomg/pikaraoke/commit/d2420900947ce41174c0bc8a2a7fbb07d5ed6c64))
+* redesign the home screen as the entry point ([#1054](https://github.com/vicwomg/pikaraoke/issues/1054)) ([3e29ff9](https://github.com/vicwomg/pikaraoke/commit/3e29ff9033c0b0b6b6f30b9cdfc05dce314e9632))
+* refuse every route not marked public ([#900](https://github.com/vicwomg/pikaraoke/issues/900)) ([3471d79](https://github.com/vicwomg/pikaraoke/commit/3471d792e4e6ef50c6e205df506984f0ec16a7bd))
+* remember a singer's key per song ([#1078](https://github.com/vicwomg/pikaraoke/issues/1078)) ([c3f6293](https://github.com/vicwomg/pikaraoke/commit/c3f6293a0bf8d0d342adc6745175df011963605c))
+* remember open settings and search panels ([#1112](https://github.com/vicwomg/pikaraoke/issues/1112)) ([aab5f54](https://github.com/vicwomg/pikaraoke/commit/aab5f54e7ea7dcb036d5330c660d5c7c88e42f85))
+* reopen the last Songs listing on return ([#1118](https://github.com/vicwomg/pikaraoke/issues/1118)) ([dc522dc](https://github.com/vicwomg/pikaraoke/commit/dc522dc2cacaaeb083771c0dfd4b5b3a8a5b5624))
+* schema v2 — migration machinery and the columns later features need ([#975](https://github.com/vicwomg/pikaraoke/issues/975)) ([4ba75f0](https://github.com/vicwomg/pikaraoke/commit/4ba75f089174d8d83189335cfff6935029539abc))
+* self-service singer rename ([#1060](https://github.com/vicwomg/pikaraoke/issues/1060)) ([e3d4cb8](https://github.com/vicwomg/pikaraoke/commit/e3d4cb87be9c61673d8784d0129a8d1ee093577f))
+* self-updating yt-dlp via managed binary ([#996](https://github.com/vicwomg/pikaraoke/issues/996)) ([4e6f529](https://github.com/vicwomg/pikaraoke/commit/4e6f529dfbc7f5a07b6387adb3a6fd96da11e6d1))
+* set admin password during install ([#1070](https://github.com/vicwomg/pikaraoke/issues/1070)) ([53f911a](https://github.com/vicwomg/pikaraoke/commit/53f911a4514d95573aeb64269c8c39bc8fcfbd1b))
+* throttle repeated admin login failures ([#978](https://github.com/vicwomg/pikaraoke/issues/978)) ([e4b734c](https://github.com/vicwomg/pikaraoke/commit/e4b734c4b3c5008dfc3ef47a88774f44391ef25d))
+* toast when a key change is applied ([#1043](https://github.com/vicwomg/pikaraoke/issues/1043)) ([47cc7c8](https://github.com/vicwomg/pikaraoke/commit/47cc7c865b866dcd23d0e4f8d14cf2df30f43287))
+* watch-along video on the home screen ([#1077](https://github.com/vicwomg/pikaraoke/issues/1077)) ([fe85f4a](https://github.com/vicwomg/pikaraoke/commit/fe85f4a82c90149e9db08b1715b9684f967953e1))
+
+
+### Bug Fixes
+
+* catch the watch-along video up faster ([#1131](https://github.com/vicwomg/pikaraoke/issues/1131)) ([4a7fb0a](https://github.com/vicwomg/pikaraoke/commit/4a7fb0a182273914e6b164bc87b76fd025a70290))
+* complete and review the Traditional Chinese (Taiwan) translation ([#1071](https://github.com/vicwomg/pikaraoke/issues/1071)) ([41b0855](https://github.com/vicwomg/pikaraoke/commit/41b0855d4020f6fe29ac5f093ca7ab1e81daedb8))
+* confine delete and rename to the library ([#1032](https://github.com/vicwomg/pikaraoke/issues/1032)) ([4379327](https://github.com/vicwomg/pikaraoke/commit/437932769e9e91fae2e16c17da98aa8024db74f2))
+* correct the score-phrase labels on the Info page ([#958](https://github.com/vicwomg/pikaraoke/issues/958)) ([cf428e3](https://github.com/vicwomg/pikaraoke/commit/cf428e338adebed75e88db1fc2050047f974f763))
+* cut HLS segments to the requested length ([#1107](https://github.com/vicwomg/pikaraoke/issues/1107)) ([4f44cf4](https://github.com/vicwomg/pikaraoke/commit/4f44cf4ecdaa2008e3e12660068231db0d1517df))
+* decide start failures by transcode progress, not a blind deadline ([#987](https://github.com/vicwomg/pikaraoke/issues/987)) ([023c8cb](https://github.com/vicwomg/pikaraoke/commit/023c8cb08243106d667a98ad4b0125722ed558e2)), refs [#985](https://github.com/vicwomg/pikaraoke/issues/985)
+* drop stale position beacon after a skip ([#1113](https://github.com/vicwomg/pikaraoke/issues/1113)) ([b322aca](https://github.com/vicwomg/pikaraoke/commit/b322aca2dc3cdc4a830a6142b0f1752422ce7da9))
+* drop the server-side notification buffer ([#1004](https://github.com/vicwomg/pikaraoke/issues/1004)) ([569ad1b](https://github.com/vicwomg/pikaraoke/commit/569ad1b7c6b87df64b1b7e2dc50bb595764ad69e))
+* elect the splash master by liveness, not first registration ([#984](https://github.com/vicwomg/pikaraoke/issues/984)) ([33e5ea3](https://github.com/vicwomg/pikaraoke/commit/33e5ea396317ffcb0fffd38ba6e7f3b1bcbb1751))
+* end a song the server can see has finished ([#951](https://github.com/vicwomg/pikaraoke/issues/951)) ([6a83c98](https://github.com/vicwomg/pikaraoke/commit/6a83c989a9414d3b55edfd455a5428180583623d))
+* fade the background out before a song starts ([#1084](https://github.com/vicwomg/pikaraoke/issues/1084)) ([7fbc530](https://github.com/vicwomg/pikaraoke/commit/7fbc530af84f0201def7997c8524ee49df6420cf))
+* fix and unify Russian translation (native speaker review) ([#1136](https://github.com/vicwomg/pikaraoke/issues/1136)) ([b6e242f](https://github.com/vicwomg/pikaraoke/commit/b6e242f208aa3fdbd3868272f37eccccec2997d7))
+* fold article placement into name matching ([#936](https://github.com/vicwomg/pikaraoke/issues/936)) ([c53061c](https://github.com/vicwomg/pikaraoke/commit/c53061cba1d27253626aa809adc82441c5e7d027))
+* fold punctuation in the library filter ([#1048](https://github.com/vicwomg/pikaraoke/issues/1048)) ([02cb2ff](https://github.com/vicwomg/pikaraoke/commit/02cb2ff08aac38ed82ce724b6a2eefe3e14cc108))
+* gate end_song on the master splash ([#993](https://github.com/vicwomg/pikaraoke/issues/993)) ([8e677c7](https://github.com/vicwomg/pikaraoke/commit/8e677c70d7e7dc32d74420fcb25c0d45bfe44285))
+* gate the mic socket handlers on admin ([#929](https://github.com/vicwomg/pikaraoke/issues/929)) ([a2eb783](https://github.com/vicwomg/pikaraoke/commit/a2eb783c8f648954e35e56c88f6bdf54693fdcee))
+* give the navbar burger all three bars ([#965](https://github.com/vicwomg/pikaraoke/issues/965)) ([e5b8b70](https://github.com/vicwomg/pikaraoke/commit/e5b8b70b2867779f25105edb696961c37c0ab2f5))
+* guard a cleared ffmpeg process in mp4 stream ([#1034](https://github.com/vicwomg/pikaraoke/issues/1034)) ([5a9f3d8](https://github.com/vicwomg/pikaraoke/commit/5a9f3d8e11e0d48f54bbcc5b536a6f8457b0491b))
+* handle suffix byte ranges in stream route ([#1033](https://github.com/vicwomg/pikaraoke/issues/1033)) ([b77b208](https://github.com/vicwomg/pikaraoke/commit/b77b208c5a234487289ad21d76673c0dec22b1b1))
+* hold the admin to the singer-name rules ([#1130](https://github.com/vicwomg/pikaraoke/issues/1130)) ([8ce5d89](https://github.com/vicwomg/pikaraoke/commit/8ce5d8902ebb3e06eeb46ede00b6918e33d36eac))
+* hold the last CDG frame so video is not shorter than audio ([#945](https://github.com/vicwomg/pikaraoke/issues/945)) ([1b5a04d](https://github.com/vicwomg/pikaraoke/commit/1b5a04d601c9eebf9f41100d31a974009b4a9afe))
+* ignore playback events reported for an already-ended song ([#950](https://github.com/vicwomg/pikaraoke/issues/950)) ([fd7f095](https://github.com/vicwomg/pikaraoke/commit/fd7f095f1b02176364951c78852b443dc8ea5c54))
+* improve splash overlay and clock legibility ([#1079](https://github.com/vicwomg/pikaraoke/issues/1079)) ([80026d0](https://github.com/vicwomg/pikaraoke/commit/80026d0ab0e9ca0398904a8c7023d8aaa8382c09))
+* keep loopback an accepted socket.io origin when --url is set ([#944](https://github.com/vicwomg/pikaraoke/issues/944)) ([cd9eff9](https://github.com/vicwomg/pikaraoke/commit/cd9eff9c6e40b0c0bac4f54730d9396dc46c9711))
+* keep the artist after an interior karaoke bracket ([#968](https://github.com/vicwomg/pikaraoke/issues/968)) ([65db6de](https://github.com/vicwomg/pikaraoke/commit/65db6de4584fcf876dab581f54606198db78051b))
+* keep Wi-Fi page working on SPA revisit ([#1099](https://github.com/vicwomg/pikaraoke/issues/1099)) ([d4f15ca](https://github.com/vicwomg/pikaraoke/commit/d4f15cae7c2122ea677a5c50990791e3e24a7aaf))
+* launch splash over loopback ([#1058](https://github.com/vicwomg/pikaraoke/issues/1058)) ([4144ac5](https://github.com/vicwomg/pikaraoke/commit/4144ac5cc39d38a908550435259c9928ae2f13cc))
+* launch the splash correctly over SSH ([#1114](https://github.com/vicwomg/pikaraoke/issues/1114)) ([fd66641](https://github.com/vicwomg/pikaraoke/commit/fd66641be1348210faceaceb5c08292c380142f9))
+* lazy package init so gevent patches first ([#1126](https://github.com/vicwomg/pikaraoke/issues/1126)) ([119699c](https://github.com/vicwomg/pikaraoke/commit/119699cf55949c7b5b644798c4c3906a64b1068f))
+* leave an iTunes searchable name after tidying ([#937](https://github.com/vicwomg/pikaraoke/issues/937)) ([a9a9657](https://github.com/vicwomg/pikaraoke/commit/a9a96575655527be31fc749239ec50fee6173777))
+* let shutdown and reboot run without root ([#949](https://github.com/vicwomg/pikaraoke/issues/949)) ([883bb16](https://github.com/vicwomg/pikaraoke/commit/883bb16a266f6ebe97ef1466d335bd5de8c648db))
+* light the queue's cogs on hover like the rest ([#955](https://github.com/vicwomg/pikaraoke/issues/955)) ([c714dd1](https://github.com/vicwomg/pikaraoke/commit/c714dd1fc1c3a8ea09a632442544819b907a5c6c))
+* log in under a URL base path ([#918](https://github.com/vicwomg/pikaraoke/issues/918)) ([533565e](https://github.com/vicwomg/pikaraoke/commit/533565efb19af9ec86b9b184c962fa32934b39c2))
+* make Clear reset a letter jump or page ([#940](https://github.com/vicwomg/pikaraoke/issues/940)) ([ded036a](https://github.com/vicwomg/pikaraoke/commit/ded036aaa018c0e110ea1de6e1a75d4b4941af8f))
+* make the score-phrase placeholders legible ([cd92068](https://github.com/vicwomg/pikaraoke/commit/cd92068e7ea0a7e667b2e426318fffd8b11e3a2d))
+* make the score-phrase placeholders legible ([#953](https://github.com/vicwomg/pikaraoke/issues/953)) ([cd92068](https://github.com/vicwomg/pikaraoke/commit/cd92068e7ea0a7e667b2e426318fffd8b11e3a2d))
+* normalize drive casing in the JS test runner ([#1085](https://github.com/vicwomg/pikaraoke/issues/1085)) ([db4237a](https://github.com/vicwomg/pikaraoke/commit/db4237ac798fa79c3d1308673440073cf69a70df))
+* pin Alpine stable and use node in Docker ([#995](https://github.com/vicwomg/pikaraoke/issues/995)) ([85c076c](https://github.com/vicwomg/pikaraoke/commit/85c076c5c686d5a3c8ecc95afccb18ef358ff067))
+* quote the appended karaoke search term ([#941](https://github.com/vicwomg/pikaraoke/issues/941)) ([6595361](https://github.com/vicwomg/pikaraoke/commit/6595361aefdca995998f2de3b68b1f0086fe3148))
+* reconnect home socket without replacing it ([#1006](https://github.com/vicwomg/pikaraoke/issues/1006)) ([9685539](https://github.com/vicwomg/pikaraoke/commit/9685539eec954d4a7cfaef50cb750530b59953b9))
+* render CDG crisp client-side ([#1094](https://github.com/vicwomg/pikaraoke/issues/1094)) ([1a2c84c](https://github.com/vicwomg/pikaraoke/commit/1a2c84cb098a93c08b32501f91be1c09cbd8aedc))
+* require an audio track in the download fallbacks ([#943](https://github.com/vicwomg/pikaraoke/issues/943)) ([75f44f1](https://github.com/vicwomg/pikaraoke/commit/75f44f139ae4190adbf66792075b0d7a1ba0474f))
+* restore the server-side CDG scaling setting ([#1106](https://github.com/vicwomg/pikaraoke/issues/1106)) ([33c7cc3](https://github.com/vicwomg/pikaraoke/commit/33c7cc30db0f6fcdc0cdd984a5a9f78afbd895b7))
+* resume a song a splash loads mid-way through ([#952](https://github.com/vicwomg/pikaraoke/issues/952)) ([16266ce](https://github.com/vicwomg/pikaraoke/commit/16266ceb85b87eda7c33feaf39c4929860c2b21a))
+* retire the unplayable YouTube preview ([#1132](https://github.com/vicwomg/pikaraoke/issues/1132)) ([6d67048](https://github.com/vicwomg/pikaraoke/commit/6d6704808e5ac08c4b9b85d566ea6dd582809a36))
+* reuse recorded duration to skip replay probe ([#1108](https://github.com/vicwomg/pikaraoke/issues/1108)) ([0e7f6d0](https://github.com/vicwomg/pikaraoke/commit/0e7f6d03e3c5141689e6b4bb570e0fa826d92ae9))
+* round footless modal-card bottom corners ([#1035](https://github.com/vicwomg/pikaraoke/issues/1035)) ([193228a](https://github.com/vicwomg/pikaraoke/commit/193228afa73700906f18827798d1637c9e4d8856))
+* scope sessions per room on a shared db ([#1104](https://github.com/vicwomg/pikaraoke/issues/1104)) ([f6b9177](https://github.com/vicwomg/pikaraoke/commit/f6b917796f4f2c8075cf2dbc8c5002ed417d916a))
+* scope song cleanup to the ended stream ([#980](https://github.com/vicwomg/pikaraoke/issues/980)) ([2f660c8](https://github.com/vicwomg/pikaraoke/commit/2f660c8fc7bf87b94c5883487b8189991e75da3e))
+* scope zipped-CDG extraction to the stream ([#983](https://github.com/vicwomg/pikaraoke/issues/983)) ([9f4ae0b](https://github.com/vicwomg/pikaraoke/commit/9f4ae0b6edb2cca7e39158d5729a88c8f3a1127d))
+* **security:** address yt-dlp option injection, arbitrary enqueue, and stored XSS ([#1062](https://github.com/vicwomg/pikaraoke/issues/1062)) ([30b462b](https://github.com/vicwomg/pikaraoke/commit/30b462bf2371d5f65d07d063d0eb2a7e9bf083f2))
+* self-host the Lato font for offline use ([#1100](https://github.com/vicwomg/pikaraoke/issues/1100)) ([174528d](https://github.com/vicwomg/pikaraoke/commit/174528d0250f832070a3e53dc39db06aaf63a880))
+* show singer monogram on queue now-playing line ([#1103](https://github.com/vicwomg/pikaraoke/issues/1103)) ([879c3e5](https://github.com/vicwomg/pikaraoke/commit/879c3e5f34f4045b7c37ee9e3b2d19acb6e29532))
+* show the starting song while it buffers ([#1110](https://github.com/vicwomg/pikaraoke/issues/1110)) ([ddd64e9](https://github.com/vicwomg/pikaraoke/commit/ddd64e9a21ffe40c63d05aca2104a6e981337041))
+* skip the waiting song when autoplay is off ([#1047](https://github.com/vicwomg/pikaraoke/issues/1047)) ([8fe00ff](https://github.com/vicwomg/pikaraoke/commit/8fe00ffca82cb8ade24ff710a1fccb6c35ebbedc))
+* stack notifications instead of one shared slot ([#1003](https://github.com/vicwomg/pikaraoke/issues/1003)) ([2f8bac5](https://github.com/vicwomg/pikaraoke/commit/2f8bac58a3f889164f3bb2abb08387d2e0cf8b77))
+* stack overlapping splash notifications ([#1012](https://github.com/vicwomg/pikaraoke/issues/1012)) ([8dce2d6](https://github.com/vicwomg/pikaraoke/commit/8dce2d6cd609b84aaae6000870bd79026a37285b))
+* stop a skip fade tearing down the next song ([#1117](https://github.com/vicwomg/pikaraoke/issues/1117)) ([5a150d2](https://github.com/vicwomg/pikaraoke/commit/5a150d28901b093cb15c228f9c3d723928eeed2a))
+* stop player controls jolting between songs ([#1044](https://github.com/vicwomg/pikaraoke/issues/1044)) ([1a3f6d0](https://github.com/vicwomg/pikaraoke/commit/1a3f6d0d6c7264b6eb29816093bf47b6382775eb))
+* stop rebuilding splash subtitles on every queue change ([#1050](https://github.com/vicwomg/pikaraoke/issues/1050)) ([c626ced](https://github.com/vicwomg/pikaraoke/commit/c626cedfd51138992b7831a1964fc993d555faa4))
+* stop socket listeners stacking across pages ([#1005](https://github.com/vicwomg/pikaraoke/issues/1005)) ([79fbe22](https://github.com/vicwomg/pikaraoke/commit/79fbe22c6bfac7d3dd0ea080de4ea6e16716c9b4))
+* stop splash timestamp flashing between songs ([#1049](https://github.com/vicwomg/pikaraoke/issues/1049)) ([fcbd000](https://github.com/vicwomg/pikaraoke/commit/fcbd000d00c70d72a71e145bab4df288af60d517))
+* the batch renamer ignored the filename and the order setting ([#935](https://github.com/vicwomg/pikaraoke/issues/935)) ([1e4f39d](https://github.com/vicwomg/pikaraoke/commit/1e4f39d4292751a393496607b1ee6eb29e38f7a2))
+* tidy backing-vocals and on-screen noise ([#967](https://github.com/vicwomg/pikaraoke/issues/967)) ([9bc447c](https://github.com/vicwomg/pikaraoke/commit/9bc447c10e1318da2e30eacecd016ca23e2dbf26))
+* wrap notification text around close button ([#1042](https://github.com/vicwomg/pikaraoke/issues/1042)) ([c54300c](https://github.com/vicwomg/pikaraoke/commit/c54300cdcc0eed9f3247f7edd69cafc680f4729a))
+
+
+### Performance Improvements
+
+* skip the CDG duration re-probe on replay ([#1111](https://github.com/vicwomg/pikaraoke/issues/1111)) ([f046714](https://github.com/vicwomg/pikaraoke/commit/f0467149f0a59cc1c5224401726cb631bf90337c))
+* use the path yt-dlp reports instead of scanning for it ([#969](https://github.com/vicwomg/pikaraoke/issues/969)) ([e89274d](https://github.com/vicwomg/pikaraoke/commit/e89274d9bb177103452ff289c551694812a29696))
+
+
+### Documentation
+
+* add a security policy ([#1002](https://github.com/vicwomg/pikaraoke/issues/1002)) ([6f7a194](https://github.com/vicwomg/pikaraoke/commit/6f7a194fd013eea4eca7453a23bce4906b2df409))
+* add development guide ([#1001](https://github.com/vicwomg/pikaraoke/issues/1001)) ([3b0e46c](https://github.com/vicwomg/pikaraoke/commit/3b0e46cffb3694c66899ea810c9888e3e7f69de6))
+* fix the readme images on PyPI ([#1072](https://github.com/vicwomg/pikaraoke/issues/1072)) ([33bdf7c](https://github.com/vicwomg/pikaraoke/commit/33bdf7c81d813da885a6529a59af925020a15ff8))
+
+
+### Code Refactoring
+
+* move every JSON route under /api ([#917](https://github.com/vicwomg/pikaraoke/issues/917)) ([86bac93](https://github.com/vicwomg/pikaraoke/commit/86bac934297169fbeb81cbdacfad06defec89237))
+
 ## [1.23.0](https://github.com/vicwomg/pikaraoke/compare/1.22.0...1.23.0) (2026-08-28)
 
 
